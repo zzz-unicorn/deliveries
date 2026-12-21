@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Deliveries</title>
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#111827">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Deliveries">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: linear-gradient(#111827 50%, #fff 50%); font: 16px -apple-system, Roboto, Arial, sans-serif; }
+  #app { position: fixed; left: 0; right: 0; top: env(safe-area-inset-top); bottom: env(safe-area-inset-bottom); width: 100%; height: calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom)); border: 0; background: #111827; }
+  #ask { position: fixed; inset: 0; background: #111827; color: #fff; display: flex; align-items: center; justify-content: center; padding: 24px; text-align: center; }
+  #ask[hidden] { display: none; }
+  #ask input { width: 100%; max-width: 340px; margin-top: 18px; padding: 12px; border-radius: 12px; border: 0; font-size: 15px; }
+  #ask button { margin-top: 12px; padding: 12px 28px; border-radius: 12px; border: 0; background: #2563eb; color: #fff; font-weight: 700; font-size: 16px; }
+  #ask p { color: #9ca3af; font-size: 14px; }
+</style>
+</head>
+<body>
+<!-- This page holds no secrets. The code after # in the driver's link (sheet id ~ driver key) never leaves the phone:
+     it is kept on the phone and used to open the Order Chaser driver app below. -->
+<iframe id="app" title="Deliveries" allow="camera; clipboard-write" referrerpolicy="no-referrer"></iframe>
+<div id="ask" hidden><div>
+  <div style="font-size:40px">🚚</div>
+  <h2 style="margin:6px 0">Deliveries</h2>
+  <p>Open the driver link the office sent you, or paste it here.</p>
+  <input id="code" placeholder="Paste the driver link" autocomplete="off">
+  <div><button id="go">Open</button></div>
+  <p id="err" style="color:#fca5a5"></p>
+</div></div>
+<script>
+(function () {
+  function parse(s) {
+    s = String(s || '').trim();
+    if (s.indexOf('#') !== -1) s = s.slice(s.indexOf('#') + 1);
+    var m = s.match(/^([\w-]{20,})~([\w-]{8,})$/);
+    return m ? { id: m[1], key: m[2], code: s } : null;
+  }
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  function open(c) {
+    store('drvCode', c.code);
+    if (location.hash.slice(1) !== c.code) history.replaceState(null, '', '#' + c.code);   // keeps "Add to Home Screen" working
+    document.getElementById('ask').hidden = true;
+    document.getElementById('app').src = 'https://script.google.com/macros/s/' + c.id + '/exec?driver=' + encodeURIComponent(c.key);
+  }
+  var c = parse(location.hash) || parse(store('drvCode'));
+  if (c) { open(c); return; }
+  document.getElementById('ask').hidden = false;
+  document.getElementById('go').onclick = function () {
+    var x = parse(document.getElementById('code').value);
+    if (x) open(x); else document.getElementById('err').textContent = 'That isn\'t a driver link. Ask the office to send it again.';
+  };
+})();
+</script>
+</body></html>
