@@ -50,6 +50,17 @@
     document.getElementById('ask').hidden = true;
     document.getElementById('app').src = 'https://script.google.com/macros/s/' + c.id + '/exec?driver=' + encodeURIComponent(c.key);
   }
+  // The driver app asks this page to keep its sign-in (24 hours), because phones often clear the app's own storage
+  // when it's closed. Only Google's app frames are answered.
+  window.addEventListener('message', function (e) {
+    if (!/^https:\/\/[\w-]+\.googleusercontent\.com$/.test(e.origin)) return;
+    var d = e.data || {};
+    try {
+      if (d.drv === 'get') { var t = localStorage.getItem('drvTok'); if (t) e.source.postMessage({ drv: 'tok', tok: t, name: localStorage.getItem('drvName') || '' }, e.origin); }
+      else if (d.drv === 'set' && d.tok) { localStorage.setItem('drvTok', String(d.tok)); localStorage.setItem('drvName', String(d.name || '')); }
+      else if (d.drv === 'clear') { localStorage.removeItem('drvTok'); localStorage.removeItem('drvName'); }
+    } catch (err) {}
+  });
   var c = parse(location.hash) || parse(store('drvCode'));
   if (c) { open(c); return; }
   document.getElementById('ask').hidden = false;
