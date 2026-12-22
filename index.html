@@ -39,6 +39,8 @@ header{position:sticky;top:0;z-index:5;background:#111827;color:#fff;padding:10p
 .seg{display:flex;background:#e5e7eb;border-radius:10px;padding:3px}
 .seg button{padding:6px 10px;border-radius:8px;font-size:13px;font-weight:600;color:var(--mute)}
 .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+body:has(#sheet.on) #upd{display:none!important}   /* never covers a delivery being filled in */
+.upd{position:fixed;left:12px;right:12px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:30;background:#2563eb;color:#fff;padding:13px;border-radius:12px;text-align:center;font-weight:700;font-size:15px;display:none;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 .qbar{margin:6px 12px 0;padding:9px 12px;border-radius:10px;background:var(--warnbg);color:var(--warn);font-size:14px;display:none}
 .qbar.err{background:var(--badbg);color:var(--bad)}
 main{padding:6px 12px 110px}
@@ -161,7 +163,9 @@ textarea.fld{min-height:64px;resize:vertical}
 <div class="pin" id="pin"><div class="pbox"><div style="font-size:40px">🚚</div><h2>Deliveries</h2><div style="color:#9ca3af;font-size:14px">Enter your driver PIN</div>
   <input id="pinIn" type="tel" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="••••••">
   <div class="err" id="pinErr"></div><button class="save" id="pinGo">Sign in</button>
-  <div style="color:#9ca3af;font-size:13px;margin-top:14px">No PIN? Ask the office.</div></div></div>
+  <div style="color:#9ca3af;font-size:13px;margin-top:14px">No PIN? Ask the office.</div>
+  <div id="pinVer" style="color:#6b7280;font-size:12px;margin-top:22px"></div></div></div>
+<button class="upd" id="upd" type="button"></button>
 
 
 <div id="ask" hidden><div>
@@ -265,7 +269,8 @@ function showWho() { $('who').textContent = driver() ? '👤 ' + driver() + (typ
 $('who').onclick = function () {
   if (!driver()) { needPin(); return; }
   $('panel').innerHTML = '<div class="ph"><h2>' + esc(driver()) + '</h2><button class="x" id="sx">✕</button></div>' +
-    '<div class="box">Signed in on this phone.</div><button class="save" id="lo" style="background:#4b5563">Sign out</button>';
+    '<div class="box">Signed in on this phone.' + (VERSION ? '<div style="color:var(--mute);font-size:13px;margin-top:6px">App version ' + esc(VERSION) + '</div>' : '') + '</div>' +
+    '<button class="save" id="lo" style="background:#4b5563">Sign out</button>';
   $('sheet').classList.add('on'); $('sx').onclick = closeSheet;
   $('lo').onclick = function () { ls('drvName', null); needPin(); };
 };
@@ -701,6 +706,39 @@ window.addEventListener('message', function (e) {
   if (d.drv === 'loc-err') { LOC.state = 'off'; showWho(); }
 });
 
+/* ---- app version, and "Update available" when the office has put a newer page online ----
+   The page on the phone asks for version.json now and then. Reloading keeps everything waiting to upload (it's kept
+   on the phone until the sheet has it), and isn't done while a delivery or note is being filled in. */
+var VERSION = window.__drvVersion || '';
+var UPD = { newer: '', last: 0 };
+if (VERSION) $('pinVer').textContent = 'App version ' + VERSION;
+function busyForm() {
+  if (!$('sheet').classList.contains('on') || !F) return false;
+  var val = function (id) { return $(id) && $(id).value.trim(); };
+  return !!(F.result || F.photos.length || val('by') || val('note') || val('dnText'));
+}
+function checkUpdate() {
+  if (!VERSION || !window.fetch || Date.now() - UPD.last < 60000) return;
+  UPD.last = Date.now();
+  fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (o) {
+    if (!o || !o.v || o.v === VERSION) return;
+    UPD.newer = o.v;
+    $('upd').textContent = '⬆ Update available – tap to reload'; $('upd').style.display = 'block';
+  }).catch(function () {});
+}
+$('upd').onclick = function () {
+  if (busyForm()) { toast('Save or close this delivery first, then tap Update again'); return; }
+  if (SYNC.busy) { toast('Still uploading – tap again in a moment'); return; }
+  $('upd').textContent = 'Updating…';
+  var go = function () { location.reload(); };
+  try {   // put the new page in the phone's copy first, so the reload opens it
+    caches.open('driver-page').then(function (c) { return fetch('./', { cache: 'no-store' }).then(function (r) { if (r.ok) return c.put('./', r); }); }).then(go, go);
+  } catch (e) { go(); }
+};
+setTimeout(checkUpdate, 3000);
+setInterval(function () { if (!document.hidden) checkUpdate(); }, 600000);
+document.addEventListener('visibilitychange', function () { if (!document.hidden) checkUpdate(); });
+
 /* ---- start ---- */
 showWho();
 var START = { waiting: false, go: function () {
@@ -732,6 +770,7 @@ document.addEventListener('visibilitychange', function () {
 });
 </script>
 <script>
+window.__drvVersion = "2026.12.22-2234";
 /* This page holds no secrets. The code after # in the driver's link (sheet id ~ driver key) stays on the phone. */
 (function () {
   if (window.top !== window) return;   // never inside someone else's page
