@@ -265,7 +265,7 @@ function pinGo() {
 }
 $('pinGo').onclick = pinGo;
 $('pinIn').oninput = function () { if ($('pinIn').value.replace(/\D/g, '').length === 6) pinGo(); };   // 6 digits: signs in by itself; shorter PINs: tap Sign in
-function showWho() { $('who').textContent = driver() ? '👤 ' + driver() + (typeof LOC !== 'undefined' && LOC.state === 'on' ? ' · 📍' : '') : 'Not signed in'; }
+function showWho() { $('who').textContent = driver() ? '👤 ' + driver() : 'Not signed in'; }
 $('who').onclick = function () {
   if (!driver()) { needPin(); return; }
   $('panel').innerHTML = '<div class="ph"><h2>' + esc(driver()) + '</h2><button class="x" id="sx">✕</button></div>' +
@@ -770,7 +770,7 @@ document.addEventListener('visibilitychange', function () {
 });
 </script>
 <script>
-window.__drvVersion = "2026.12.22-2234";
+window.__drvVersion = "2026.12.22-2336";
 /* This page holds no secrets. The code after # in the driver's link (sheet id ~ driver key) stays on the phone. */
 (function () {
   if (window.top !== window) return;   // never inside someone else's page
