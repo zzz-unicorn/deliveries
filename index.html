@@ -125,6 +125,9 @@ textarea.fld{min-height:64px;resize:vertical}
 .pin{position:fixed;inset:0;z-index:60;background:#111827;color:#fff;display:none;align-items:center;justify-content:center;padding:24px}
 .pin.on{display:flex}
 .pbox{width:100%;max-width:320px;text-align:center}
+.lang{display:flex;gap:4px;background:rgba(127,127,127,.18);border-radius:999px;padding:4px;width:max-content}
+.lang button{padding:8px 18px;border-radius:999px;font-size:15px;font-weight:600}
+.lang button.on{background:var(--acc);color:#fff}
 .pbox h2{margin:6px 0 4px;font-size:24px}
 .pbox input{width:100%;margin-top:22px;font-size:34px;letter-spacing:10px;text-align:center;padding:12px;border-radius:14px;border:0;background:#1f2937;color:#fff;-webkit-text-security:disc}
 .pbox .err{color:#fca5a5;min-height:20px}
@@ -144,35 +147,36 @@ textarea.fld{min-height:64px;resize:vertical}
 <body>
 <div id="vRun">
   <header>
-    <div class="row"><div class="ttl">Deliveries</div><button class="who" id="who"></button><button class="ib" id="refresh" title="Refresh">⟳</button></div>
+    <div class="row"><div class="ttl" data-i18n="Deliveries">Deliveries</div><button class="who" id="who"></button><button class="ib" id="refresh" title="Refresh">⟳</button></div>
     <div class="row dnav"><button class="ib" id="prev">‹</button><div class="dl" id="dlabel"></div><button class="ib" id="next">›</button></div>
     <div class="vans" id="vans"></div>
   </header>
   <div class="qbar" id="qbar"></div>
   <div class="bar"><div class="prog" id="prog"></div>
-    <div class="seg" id="seg"><button data-f="run" class="on">Orders</button><button data-f="all">All stops</button></div></div>
-  <main id="list"><div class="empty"><span class="spin"></span> Loading the runs…</div></main>
+    <div class="seg" id="seg"><button data-f="run" class="on" data-i18n="Orders">Orders</button><button data-f="all" data-i18n="All stops">All stops</button></div></div>
+  <main id="list"><div class="empty"><span class="spin"></span> <bdi data-i18n="Loading the runs…">Loading the runs…</bdi></div></main>
 </div>
 <div id="vFind" style="display:none">
-  <header><div class="row"><div class="ttl">Find a delivery</div></div></header>
-  <div class="search"><input id="q" placeholder="Customer, number, address or date" enterkeyhint="search"><button id="go">Find</button></div>
-  <div class="hint">Dates like 21/12 or 21/12/2026. Leave it empty for the latest deliveries.</div>
+  <header><div class="row"><div class="ttl" data-i18n="Find a delivery">Find a delivery</div></div></header>
+  <div class="search"><input id="q" data-i18p="Customer, number, address or date" placeholder="Customer, number, address or date" enterkeyhint="search"><button id="go" data-i18n="Find">Find</button></div>
+  <div class="hint" data-i18n="Dates like 21/12 or 21/12/2026. Leave it empty for the latest deliveries.">Dates like 21/12 or 21/12/2026. Leave it empty for the latest deliveries.</div>
   <main id="found"></main>
 </div>
 <div id="vAdmin" style="display:none">
-  <header><div class="row"><div class="ttl">Drivers</div><button class="ib" id="aRefresh" title="Refresh">⟳</button></div></header>
-  <div class="hint" style="padding:10px 14px 0">Locations come in while a driver has the app open. A locked phone stops sending, so check how long ago each one was.</div>
+  <header><div class="row"><div class="ttl" data-i18n="Drivers">Drivers</div><button class="ib" id="aRefresh" title="Refresh">⟳</button></div></header>
+  <div class="hint" style="padding:10px 14px 0" data-i18n="Locations come in while a driver has the app open. A locked phone stops sending, so check how long ago each one was.">Locations come in while a driver has the app open. A locked phone stops sending, so check how long ago each one was.</div>
   <main id="aList"></main>
 </div>
-<nav class="tabs"><button data-v="run" class="on"><span>🚚</span>Runs</button><button data-v="find"><span>🔎</span>Find a delivery</button><button data-v="admin" id="tabAdmin" style="display:none"><span>👁</span>Drivers</button></nav>
+<nav class="tabs"><button data-v="run" class="on"><span>🚚</span><bdi data-i18n="Runs">Runs</bdi></button><button data-v="find"><span>🔎</span><bdi data-i18n="Find a delivery">Find a delivery</bdi></button><button data-v="admin" id="tabAdmin" style="display:none"><span>👁</span><bdi data-i18n="Drivers">Drivers</bdi></button></nav>
 
 <div class="sheet" id="sheet"><div class="panel" id="panel"></div></div>
 <div class="big" id="big"><img id="bigImg" alt=""><button id="bigX">✕</button></div>
 <div class="toast" id="toast"></div>
-<div class="pin" id="pin"><div class="pbox"><div style="font-size:40px">🚚</div><h2>Deliveries</h2><div style="color:#9ca3af;font-size:14px">Enter your driver PIN</div>
+<div class="pin" id="pin"><div class="pbox"><div style="font-size:40px">🚚</div><h2 data-i18n="Deliveries">Deliveries</h2><div style="color:#9ca3af;font-size:14px" data-i18n="Enter your driver PIN">Enter your driver PIN</div>
   <input id="pinIn" type="tel" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="••••••">
-  <div class="err" id="pinErr"></div><button class="save" id="pinGo">Sign in</button>
-  <div style="color:#9ca3af;font-size:13px;margin-top:14px">No PIN? Ask the office.</div>
+  <div class="err" id="pinErr"></div><button class="save" id="pinGo" data-i18n="Sign in">Sign in</button>
+  <div style="color:#9ca3af;font-size:13px;margin-top:14px" data-i18n="No PIN? Ask the office.">No PIN? Ask the office.</div>
+  <div class="lang" data-lang style="margin:18px auto 0"></div>
   <div id="pinVer" style="color:#6b7280;font-size:12px;margin-top:22px"></div></div></div>
 <button class="upd" id="upd" type="button"></button>
 
@@ -180,7 +184,7 @@ textarea.fld{min-height:64px;resize:vertical}
 <div id="ask" hidden><div>
   <div style="font-size:40px">🚚</div>
   <h2 style="margin:6px 0">Deliveries</h2>
-  <p>Open the driver link the office sent you, or paste it here.</p>
+  <p>Open the driver link the office sent you, or paste it here.<br>请打开办公室发给您的司机链接，或粘贴到这里。</p>
   <input id="code" placeholder="Paste the driver link" autocomplete="off">
   <div><button id="codeGo">Open</button></div>
   <p id="askErr" style="color:#fca5a5"></p>
@@ -191,6 +195,163 @@ var S = { date: TODAY, data: null, van: '', filter: 'run' };
 try { S.van = localStorage.getItem('drvVan') || ''; S.filter = localStorage.getItem('drvFilter') || 'run'; } catch (e) {}
 function $(id) { return document.getElementById(id); }
 function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+/* English / Chinese (Simplified). T('English text', {n: 1}) gives the text in the phone's language; anything without a
+   translation stays in English. What is saved on the sheet (results, note types, photo stamps) is always the English one. */
+var ZH = {
+  'Deliveries': '送货',
+  'Orders': '订单',
+  'All stops': '全部站点',
+  'Loading the runs…': '正在加载路线…',
+  'Find a delivery': '查找送货记录',
+  'Customer, number, address or date': '客户、编号、地址或日期',
+  'Find': '查找',
+  'Dates like 21/12 or 21/12/2026. Leave it empty for the latest deliveries.': '日期格式：21/12 或 21/12/2026（日/月）。留空则显示最近的送货记录。',
+  'Drivers': '司机',
+  'Locations come in while a driver has the app open. A locked phone stops sending, so check how long ago each one was.': '司机打开应用时才会发送位置。手机锁屏后会停止发送，请留意每个位置是多久以前的。',
+  'Runs': '路线',
+  'Enter your driver PIN': '请输入司机 PIN 码',
+  'Sign in': '登录',
+  'No PIN? Ask the office.': '没有 PIN 码？请联系办公室。',
+  'Enter your PIN.': '请输入 PIN 码。',
+  'Enter your PIN': '请输入 PIN 码',
+  'Signing in…': '正在登录…',
+  'Hi {n}': '您好，{n}',
+  'Not signed in': '未登录',
+  'Signed in on this phone.': '已在此手机登录。',
+  'App version {v}': '应用版本 {v}',
+  'Sign out': '退出登录',
+  'Ordered': '已下单',
+  'Standing': '固定订单',
+  'Monthly': '每月订单',
+  'No order': '无订单',
+  'Skipping': '本次跳过',
+  'Not due': '未到送货期',
+  'Away': '客户休假',
+  'Order only': '仅下单时送',
+  'No answer': '未回复',
+  'Left': '已放置',
+  'Left at premises': '放在客户处',
+  'Handed over': '当面交付',
+  'Left there': '放在现场',
+  'Not delivered': '未送达',
+  'Delivered': '已送达',
+  'Today': '今天',
+  'Tomorrow': '明天',
+  'Yesterday': '昨天',
+  '<b>{a} of {b}</b> delivered · {c} ordered': '已送 <b>{a}/{b}</b> · {c} 个订单',
+  ', {n} no answer': '，{n} 个未回复',
+  'No runs on {d}.': '{d} 没有路线。',
+  'No confirmed orders on this run yet.<br><br>Tap <b>All stops</b> to see everyone.': '这条路线还没有确认的订单。<br><br>点<b>全部站点</b>查看所有客户。',
+  'How to find it: {n} step': '找路指引：{n} 步',
+  'How to find it: {n} steps': '找路指引：{n} 步',
+  'How to find it · {n} step': '找路指引 · {n} 步',
+  'How to find it · {n} steps': '找路指引 · {n} 步',
+  'How to find it': '找路指引',
+  'No signal – showing the list from earlier': '没有信号，显示的是之前的列表',
+  'Couldn\'t load: {e}': '无法加载：{e}',
+  'Couldn\'t load the runs.': '无法加载路线。',
+  'Try again': '重试',
+  'Up to date ✓': '已是最新 ✓',
+  '✓ {n} delivered': '✓ {n} 已送达',
+  'Undone': '已撤销',
+  'Undo': '撤销',
+  'waiting to upload': '等待上传',
+  'Received by: ': '收货人：',
+  'Left at: ': '放置位置：',
+  'Why: ': '原因：',
+  'Photo': '照片',
+  'Photos': '照片',
+  'stop {n}': '第 {n} 站',
+  'No address on the Order list': '订单列表中没有地址',
+  'Directions': '导航',
+  'Record again': '重新记录',
+  'What happened?': '送货结果？',
+  'Note about this delivery (optional)': '本次送货备注（可选）',
+  'Save': '保存',
+  'Recorded': '已记录',
+  'Add a note': '添加备注',
+  'Add how to find it': '添加找路指引',
+  'New note for every driver': '新备注（所有司机可见）',
+  'e.g. new address, dock 4 round the back, gate code 1234': '例如：新地址、后面 4 号装卸口、大门密码 1234',
+  'Save note': '保存备注',
+  'New step for how to find it': '新的找路步骤',
+  'e.g. Turn into the lane beside the petrol station. Loading door is the green roller door on the left.': '例如：从加油站旁边的小巷进去，装卸门是左边的绿色卷帘门。',
+  'Save step': '保存步骤',
+  'Address change': '地址变更',
+  'Access / passcode': '门禁 / 密码',
+  'Loading dock': '装卸口',
+  'Other': '其他',
+  'Pick what the note is about.': '请选择备注类型。',
+  'Write the note first.': '请先填写备注。',
+  'Write the step or add a photo.': '请填写步骤或添加照片。',
+  'Wait for the photo to finish.': '请等照片处理完成。',
+  'Note saved': '备注已保存',
+  'Step saved': '步骤已保存',
+  'Take photo': '拍照',
+  'or choose from photos': '或从相册选择',
+  'Received by (name)': '收货人姓名',
+  'Where you left it, e.g. back door, cool room': '放在哪里，例如：后门、冷库',
+  'Why not? e.g. closed, no one there': '为什么没送到？例如：关门、没有人',
+  '– needed when no one signs for it': '– 无人签收时必须拍照',
+  'Tap what happened first.': '请先选择送货结果。',
+  'Take a photo of where you left it.': '请拍下放货的位置。',
+  'Say why it wasn\'t delivered.': '请填写未送达的原因。',
+  'Saved – uploading the photo…': '已保存，正在上传照片…',
+  'Saved': '已保存',
+  'No photo': '无照片',
+  'Couldn\'t use that photo.': '无法使用这张照片。',
+  'Couldn\'t read that photo. Try taking it again.': '无法读取这张照片，请重新拍摄。',
+  '{n} thing saved on this phone, ': '{n} 条记录保存在此手机，',
+  '{n} things saved on this phone, ': '{n} 条记录保存在此手机，',
+  'not sent yet ({e}). Will keep trying.': '尚未发送（{e}），会继续重试。',
+  'uploading…': '正在上传…',
+  'Don\'t delete this app.': '请勿删除此应用。',
+  'no signal': '没有信号',
+  'sign in to send': '请登录后发送',
+  'Searching…': '正在查找…',
+  'No deliveries found for "{q}".': '没有找到“{q}”的送货记录。',
+  'No deliveries found yet.': '还没有送货记录。',
+  'Couldn\'t search: {e}': '无法查找：{e}',
+  'just now': '刚刚',
+  '{m} min ago': '{m} 分钟前',
+  '{h} h {m} min ago': '{h} 小时 {m} 分钟前',
+  '{d} days ago': '{d} 天前',
+  'Loading…': '正在加载…',
+  'Map': '地图',
+  'within {n} m': '误差 {n} 米内',
+  'No location yet': '暂无位置',
+  'admin': '管理员',
+  '<b>{a}</b> of {b} delivered today': '今天已送 <b>{a}</b>/{b}',
+  '<b>{a}</b> delivered today': '今天已送 <b>{a}</b>',
+  '{n} not delivered': '{n} 个未送达',
+  'Last: ': '最近：',
+  'No drivers on the Drivers tab.': 'Drivers 工作表里没有司机。',
+  'Update available – tap to reload': '有新版本，点此更新',
+  'Updating…': '正在更新…',
+  'Save or close this delivery first, then tap Update again': '请先保存或关闭当前送货记录，再点更新',
+  'Still uploading – tap again in a moment': '仍在上传，请稍后再点',
+  'No connection': '没有网络连接',
+  'Something went wrong': '出错了',
+  'The office needs to deploy the new Driver script': '需要办公室更新司机程序',
+  'The sheet didn\'t answer. Try again in a minute': '系统没有响应，请一分钟后再试',
+  'This driver link no longer works. Ask the office for the new link.': '此司机链接已失效，请向办公室索取新链接。',
+  'The sheet is busy. Try again in a minute.': '系统繁忙，请一分钟后再试。',
+  'Too many wrong PINs. Wait 15 minutes, then try again.': 'PIN 码错误次数过多，请等 15 分钟再试。',
+  'Too many wrong PINs today. Ask the office for a 6-digit PIN.': '今天 PIN 码错误次数过多，请向办公室索取 6 位 PIN 码。',
+  'Two drivers have this PIN. Ask the office to change one.': '有两位司机使用相同的 PIN 码，请联系办公室更改。',
+  'Wrong PIN.': 'PIN 码错误。',
+  'A photo could not be read.': '有照片无法读取。',
+  'Only admins can see this.': '只有管理员可以查看。',
+  'Photo not found.': '找不到照片。',
+  'Pick what happened.': '请选择送货结果。',
+  'All runs': '所有路线'
+};
+var LANG = 'en';
+try { LANG = localStorage.getItem('drvLang') || (/^zh/i.test(navigator.language || '') ? 'zh' : 'en'); } catch (e) {}
+function T(t, v) {
+  var o = LANG === 'zh' && ZH.hasOwnProperty(t) ? ZH[t] : t;
+  return v ? String(o).replace(/\{(\w)\}/g, function (m, k) { return k in v ? v[k] : m; }) : o;
+}
 var LSM = {};   // used when the phone's storage is blocked or full
 function ls(k, v) {
   try { if (v === undefined) { var x = localStorage.getItem(k); return x === null && k in LSM ? LSM[k] : x; } if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); }
@@ -215,7 +376,7 @@ function dmy(s) { var m = String(s || '').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/
 function fmt(d) { return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear(); }
 function addDays(s, n) { var d = dmy(s); d.setDate(d.getDate() + n); return fmt(d); }
 var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-function nice(s) { var d = dmy(s); return d ? DAYS[d.getDay()] + ' ' + d.getDate() + ' ' + MON[d.getMonth()] : s; }
+function nice(s) { var d = dmy(s); return d && LANG === 'zh' ? (d.getMonth() + 1) + '月' + d.getDate() + '日 星期' + '日一二三四五六'.charAt(d.getDay()) : d ? DAYS[d.getDay()] + ' ' + d.getDate() + ' ' + MON[d.getMonth()] : s; }
 function nowHm() { var d = new Date(); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
 
 /* ---- driver PIN (a sign-in lasts 24 hours; the name comes from the office's Drivers tab) ---- */
@@ -258,28 +419,30 @@ function needPin() {
 }
 function pinGo() {
   var v = $('pinIn').value.replace(/\D/g, '');
-  if (v.length < 4) { $('pinErr').textContent = 'Enter your PIN.'; return; }
+  if (v.length < 4) { $('pinErr').textContent = T('Enter your PIN.'); return; }
   if ($('pinGo').disabled) return;
-  $('pinGo').disabled = true; $('pinErr').textContent = ''; $('pinGo').innerHTML = '<span class="spin" style="border-color:rgba(255,255,255,.3);border-top-color:#fff"></span> Signing in…';
+  $('pinGo').disabled = true; $('pinErr').textContent = ''; $('pinGo').innerHTML = '<span class="spin" style="border-color:rgba(255,255,255,.3);border-top-color:#fff"></span> ' + T('Signing in…');
   $('pinIn').blur();
   var want = S.date;
   run('drvLogin', v, want).then(function (r) {
-    $('pinGo').disabled = false; $('pinGo').textContent = 'Sign in';
+    $('pinGo').disabled = false; $('pinGo').textContent = T('Sign in');
     TOK = r.tok; ls('drvTok', r.tok); ls('drvName', r.name); toPage({ drv: 'set', tok: r.tok, name: r.name });
     $('pin').classList.remove('on'); showWho();
-    toast('Hi ' + r.name);
+    toast(T('Hi {n}', { n: r.name }));
     if (r.list && want === S.date) { S.data = r.list; ls('drvList_' + want, JSON.stringify(r.list)); setMe(r.list.me); locStart(); render(); } else load();
     sync();
-  }, function (e) { $('pinGo').disabled = false; $('pinGo').textContent = 'Sign in'; $('pinIn').value = ''; $('pinErr').textContent = e.message; $('pinIn').focus(); });
+  }, function (e) { $('pinGo').disabled = false; $('pinGo').textContent = T('Sign in'); $('pinIn').value = ''; $('pinErr').textContent = T(e.message); $('pinIn').focus(); });
 }
 $('pinGo').onclick = pinGo;
 $('pinIn').oninput = function () { if ($('pinIn').value.replace(/\D/g, '').length === 6) pinGo(); };   // 6 digits: signs in by itself; shorter PINs: tap Sign in
-function showWho() { $('who').textContent = driver() ? '👤 ' + driver() : 'Not signed in'; }
+function showWho() { $('who').textContent = driver() ? '👤 ' + driver() : T('Not signed in'); }
 $('who').onclick = function () {
   if (!driver()) { needPin(); return; }
   $('panel').innerHTML = '<div class="ph"><h2>' + esc(driver()) + '</h2><button class="x" id="sx">✕</button></div>' +
-    '<div class="box">Signed in on this phone.' + (VERSION ? '<div style="color:var(--mute);font-size:13px;margin-top:6px">App version ' + esc(VERSION) + '</div>' : '') + '</div>' +
-    '<button class="save" id="lo" style="background:#4b5563">Sign out</button>';
+    '<div class="box"><div class="lbl">Language · 语言</div><div class="lang" data-lang style="margin-top:8px"></div></div>' +
+    '<div class="box">' + T('Signed in on this phone.') + (VERSION ? '<div style="color:var(--mute);font-size:13px;margin-top:6px">' + T('App version {v}', { v: esc(VERSION) }) + '</div>' : '') + '</div>' +
+    '<button class="save" id="lo" style="background:#4b5563">' + T('Sign out') + '</button>';
+  langButtons();
   $('sheet').classList.add('on'); $('sx').onclick = closeSheet;
   $('lo').onclick = function () { ls('drvName', null); needPin(); };
 };
@@ -302,8 +465,8 @@ function lastPod(s) { var p = (s.pods || []).concat(pendingFor(s.ref)); return p
 function podTag(p) {
   var w = p.pending ? ' ⏳' : '';
   if (p.result === 'Handed over') return '<span class="tag t-done">✓ ' + esc(p.time.slice(-5)) + (p.photos && p.photos.length ? ' 📷' : '') + w + '</span>';
-  if (p.result === 'Left at premises') return '<span class="tag t-left">✓ Left ' + esc(p.time.slice(-5)) + (p.photos && p.photos.length ? ' 📷' : '') + w + '</span>';
-  return '<span class="tag t-bad">✗ Not delivered' + w + '</span>';
+  if (p.result === 'Left at premises') return '<span class="tag t-left">✓ ' + T('Left') + ' ' + esc(p.time.slice(-5)) + (p.photos && p.photos.length ? ' 📷' : '') + w + '</span>';
+  return '<span class="tag t-bad">✗ ' + T('Not delivered') + w + '</span>';
 }
 
 /* ---- the run list ---- */
@@ -313,7 +476,7 @@ function vans() {
   return v;
 }
 function render() {
-  $('dlabel').innerHTML = esc(nice(S.date)) + '<small>' + (S.date === TODAY ? 'Today' : S.date === addDays(TODAY, 1) ? 'Tomorrow' : S.date === addDays(TODAY, -1) ? 'Yesterday' : esc(S.date)) + '</small>';
+  $('dlabel').innerHTML = esc(nice(S.date)) + '<small>' + (S.date === TODAY ? T('Today') : S.date === addDays(TODAY, 1) ? T('Tomorrow') : S.date === addDays(TODAY, -1) ? T('Yesterday') : esc(S.date)) + '</small>';
   [].forEach.call(document.querySelectorAll('#seg button'), function (b) { b.classList.toggle('on', b.getAttribute('data-f') === S.filter); });
   if (!S.data) return;
   var vs = vans();
@@ -326,10 +489,10 @@ function render() {
   var todo = stops.filter(function (s) { return kind(s).go === 1; });   // confirmed orders only
   var done = todo.filter(function (s) { var p = lastPod(s); return p && p.result !== 'Not delivered'; }).length;
   var orders = stops.filter(function (s) { return kind(s).go === 1; }).length, unsure = stops.filter(function (s) { return kind(s).go === 2; }).length;
-  $('prog').innerHTML = stops.length ? '<b>' + done + ' of ' + todo.length + '</b> delivered · ' + orders + ' ordered' + (unsure ? ', ' + unsure + ' no answer' : '') : '';
+  $('prog').innerHTML = stops.length ? T('<b>{a} of {b}</b> delivered · {c} ordered', { a: done, b: todo.length, c: orders }) + (unsure ? T(', {n} no answer', { n: unsure }) : '') : '';
   var show = S.filter === 'all' ? stops : stops.filter(function (s) { return kind(s).go === 1 || lastPod(s); });
-  if (!vs.length) { $('list').innerHTML = '<div class="empty">No runs on ' + esc(nice(S.date)) + '.</div>'; return; }
-  if (!show.length) { $('list').innerHTML = '<div class="empty">No confirmed orders on this run yet.<br><br>Tap <b>All stops</b> to see everyone.</div>'; return; }
+  if (!vs.length) { $('list').innerHTML = '<div class="empty">' + T('No runs on {d}.', { d: esc(nice(S.date)) }) + '</div>'; return; }
+  if (!show.length) { $('list').innerHTML = '<div class="empty">' + T('No confirmed orders on this run yet.<br><br>Tap <b>All stops</b> to see everyone.') + '</div>'; return; }
   var nextDone = false;
   $('list').innerHTML = show.map(function (s) {
     var k = kind(s), p = lastPod(s), nx = !p && k.go === 1 && S.date === TODAY && !nextDone && (nextDone = true);
@@ -337,11 +500,11 @@ function render() {
     var ad = [s.address, s.suburb].filter(Boolean).join(', ');
     var dn = dnotesOf(s), steps = dn.filter(isGuide).length;
     var note = [s.runNote, s.notes].concat(dn.filter(function (n) { return !isGuide(n); }).map(function (n) { return DN_ICON[n.type] + ' ' + n.text; })).filter(Boolean).join('\n');
-    if (steps) note = '🧭 How to find it: ' + steps + ' step' + (steps === 1 ? '' : 's') + (note ? '\n' + note : '');
+    if (steps) note = '🧭 ' + T(steps === 1 ? 'How to find it: {n} step' : 'How to find it: {n} steps', { n: steps }) + (note ? '\n' + note : '');
     return '<button class="' + cls + '" data-ref="' + esc(s.ref) + '"><div class="seq">' + esc(s.seq || '–') + '</div><div class="sb"><div class="nm">' + esc(s.name) + '</div>' +
       (ad ? '<div class="ad">' + esc(ad) + '</div>' : '') + (note ? '<div class="nt">' + esc(note.length > 120 ? note.slice(0, 118) + '…' : note) + '</div>' : '') + '</div>' +
-      '<div class="rt">' + (p ? podTag(p) : '<span class="tag t-' + k.c + '">' + k.t + '</span>') +
-      (!p && k.go === 1 && S.date === TODAY ? '<span class="qd" role="button" data-q="' + esc(s.ref) + '">✓ Delivered</span>' : '') + '</div></button>';
+      '<div class="rt">' + (p ? podTag(p) : '<span class="tag t-' + k.c + '">' + T(k.t) + '</span>') +
+      (!p && k.go === 1 && S.date === TODAY ? '<span class="qd" role="button" data-q="' + esc(s.ref) + '">✓ ' + T('Delivered') + '</span>' : '') + '</div></button>';
   }).join('');
 }
 function load(quiet) {
@@ -349,7 +512,7 @@ function load(quiet) {
   if (!S.data || S.data.date !== S.date) {
     S.data = null;
     if (cached) { try { S.data = JSON.parse(cached); } catch (e) {} }
-    if (!S.data) $('list').innerHTML = '<div class="empty"><span class="spin"></span> Loading the runs…</div>';
+    if (!S.data) $('list').innerHTML = '<div class="empty"><span class="spin"></span> ' + T('Loading the runs…') + '</div>';
     render();
   }
   var want = S.date;
@@ -369,8 +532,8 @@ function load(quiet) {
     }
     return true;
   }, function (e) {
-    if (!quiet) toast(S.data ? 'No signal – showing the list from earlier' : 'Couldn\'t load: ' + e.message);
-    if (!S.data) $('list').innerHTML = '<div class="empty">Couldn\'t load the runs.<br>' + esc(e.message) + '<br><br><button class="lk" onclick="load()">Try again</button></div>';
+    if (!quiet) toast(S.data ? T('No signal – showing the list from earlier') : T('Couldn\'t load: {e}', { e: T(e.message) }));
+    if (!S.data) $('list').innerHTML = '<div class="empty">' + T('Couldn\'t load the runs.') + '<br>' + esc(T(e.message)) + '<br><br><button class="lk" onclick="load()">' + T('Try again') + '</button></div>';
     return false;
   });
 }
@@ -379,7 +542,7 @@ $('next').onclick = function () { S.date = addDays(S.date, 1); load(); };
 $('refresh').onclick = function () {   // spins while it fetches, then says so
   var b = $('refresh'); if (b.classList.contains('busy')) return;
   b.classList.add('busy'); sync();
-  load(true).then(function (ok) { b.classList.remove('busy'); toast(ok ? 'Up to date ✓' : 'No signal – showing the list from earlier'); });
+  load(true).then(function (ok) { b.classList.remove('busy'); toast(ok ? T('Up to date ✓') : T('No signal – showing the list from earlier')); });
 };
 $('vans').onclick = function (e) { var b = e.target.closest('.van'); if (!b) return; S.van = b.getAttribute('data-v'); ls('drvVan', S.van); render(); window.scrollTo(0, 0); };
 $('seg').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; S.filter = b.getAttribute('data-f'); ls('drvFilter', S.filter); render(); };
@@ -396,12 +559,12 @@ function quickDone(ref) {
     at: Date.now(), driver: driver(), photos: [], name: s.name, vehicle: s.vehicle, hold: Date.now() + HOLD_MS };
   qPut(it).then(function () {
     render(); nextStop(ref);
-    toastUndo('✓ ' + s.name + ' delivered', function () { qDel(it.uid).then(function () { render(); toast('Undone'); }); });
+    toastUndo(T('✓ {n} delivered', { n: s.name }), function () { qDel(it.uid).then(function () { render(); toast(T('Undone')); }); });
     clearTimeout(SYNC.timer); SYNC.timer = setTimeout(sync, HOLD_MS + 300);
   });
 }
 function toastUndo(t, undo) {
-  var el = $('toast'); el.innerHTML = esc(t) + ' <button class="undo" id="undoBtn">Undo</button>'; el.style.display = 'block';
+  var el = $('toast'); el.innerHTML = esc(t) + ' <button class="undo" id="undoBtn">' + T('Undo') + '</button>'; el.style.display = 'block';
   var used = false;
   $('undoBtn').onclick = function () { if (used) return; used = true; el.style.display = 'none'; undo(); };
   clearTimeout(toast.t); toast.t = setTimeout(function () { el.style.display = 'none'; }, HOLD_MS);
@@ -415,11 +578,11 @@ $('sheet').onclick = function (e) { if (e.target === $('sheet')) closeSheet(); }
 function mapUrl(s) { return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([s.address, s.suburb, 'NSW'].filter(Boolean).join(', ')); }
 function phones(s) { return (String(s.phone || '').match(/\+?\d[\d ]{7,}\d/g) || []).map(function (p) { return p.replace(/\s/g, ''); }).filter(function (p, i, a) { return a.indexOf(p) === i; }); }
 function podHtml(p) {
-  return '<div class="pod"><b>' + esc(p.result) + '</b> · ' + esc(p.time) + (p.driver ? ' · ' + esc(p.driver) : '') + (p.pending ? ' · <i>waiting to upload</i>' : '') +
-    (p.by ? '<br>' + (p.result === 'Handed over' ? 'Received by: ' : p.result === 'Left at premises' ? 'Left at: ' : 'Why: ') + esc(p.by) : '') +
+  return '<div class="pod"><b>' + esc(T(p.result)) + '</b> · ' + esc(p.time) + (p.driver ? ' · ' + esc(p.driver) : '') + (p.pending ? ' · <i>' + T('waiting to upload') + '</i>' : '') +
+    (p.by ? '<br>' + (p.result === 'Handed over' ? T('Received by: ') : p.result === 'Left at premises' ? T('Left at: ') : T('Why: ')) + esc(p.by) : '') +
     (p.note ? '<br>' + esc(p.note) : '') +
     ((p.photos && p.photos.length) || (p.local && p.local.length) ? '<div class="thumbs">' + (p.local || []).map(function (u) { return '<button data-src="' + u + '"><img src="' + u + '"></button>'; }).join('') +
-      (p.local ? '' : p.photos.map(function (id) { return '<button data-pid="' + esc(id) + '">Photo</button>'; }).join('')) + '</div>' : '') + '</div>';
+      (p.local ? '' : p.photos.map(function (id) { return '<button data-pid="' + esc(id) + '">' + T('Photo') + '</button>'; }).join('')) + '</div>' : '') + '</div>';
 }
 function openStop(ref) {
   var s = stopOf(ref); if (!s) return;
@@ -428,32 +591,32 @@ function openStop(ref) {
   F = { ref: ref, result: '', photos: [], busy: false };
   $('panel').innerHTML =
     '<div class="ph"><h2>' + esc(s.name) + '</h2><button class="x" id="sx">✕</button></div>' +
-    '<div style="color:var(--mute);font-size:14px;margin-top:2px">' + esc(s.vehicle) + ' · stop ' + esc(s.seq || '–') + (s.id ? ' · #' + esc(s.id) : '') + ' · <span class="tag t-' + k.c + '">' + k.t + '</span></div>' +
-    '<div class="box">' + (ad ? '<div>' + esc(ad) + '</div>' : '<div style="color:var(--mute)">No address on the Order list</div>') +
-      '<div class="links">' + (ad ? '<a class="lk" target="_blank" href="' + mapUrl(s) + '">🧭 Directions</a>' : '') +
+    '<div style="color:var(--mute);font-size:14px;margin-top:2px">' + esc(s.vehicle) + ' · ' + T('stop {n}', { n: esc(s.seq || '–') }) + (s.id ? ' · #' + esc(s.id) : '') + ' · <span class="tag t-' + k.c + '">' + T(k.t) + '</span></div>' +
+    '<div class="box">' + (ad ? '<div>' + esc(ad) + '</div>' : '<div style="color:var(--mute)">' + T('No address on the Order list') + '</div>') +
+      '<div class="links">' + (ad ? '<a class="lk" target="_blank" href="' + mapUrl(s) + '">🧭 ' + T('Directions') + '</a>' : '') +
       phones(s).map(function (p) { return '<a class="lk" href="tel:' + esc(p) + '">📞 ' + esc(p) + '</a>'; }).join('') + '</div>' +
-      (s.runNote ? '<div class="nt" style="margin-top:10px">Today: ' + esc(s.runNote) + '</div>' : '') +
+      (s.runNote ? '<div class="nt" style="margin-top:10px">' + T('Today') + ': ' + esc(s.runNote) + '</div>' : '') +
       (s.notes ? '<div class="nt" style="margin-top:8px">' + linky(s.notes) + '</div>' : '') +
       '<div id="dnList">' + dnHtml(s) + '</div>' +
       '<button class="lk" id="gOpen" style="margin-top:10px;display:none"></button><div id="gWrap" style="display:none"><div id="gList">' + guideHtml(s) + '</div></div></div>' +
-    '<div class="box"><div class="lbl">' + (pods.length ? 'Record again' : 'What happened?') + '</div>' +
-      '<div class="res" id="res"><button data-r="Handed over"><span>🤝</span>Handed over</button><button data-r="Left at premises"><span>📦</span>Left there</button><button data-r="Not delivered"><span>✗</span>Not delivered</button></div>' +
+    '<div class="box"><div class="lbl">' + (pods.length ? T('Record again') : T('What happened?')) + '</div>' +
+      '<div class="res" id="res"><button data-r="Handed over"><span>🤝</span>' + T('Handed over') + '</button><button data-r="Left at premises"><span>📦</span>' + T('Left there') + '</button><button data-r="Not delivered"><span>✗</span>' + T('Not delivered') + '</button></div>' +
       '<input class="fld" id="by" style="display:none">' +
-      '<div id="fmore" style="display:none"><div class="lbl" style="margin-top:14px">Photos <span id="pneed" style="text-transform:none;font-weight:600"></span></div>' +
+      '<div id="fmore" style="display:none"><div class="lbl" style="margin-top:14px">' + T('Photos') + ' <span id="pneed" style="text-transform:none;font-weight:600"></span></div>' +
       '<div class="cam" id="cam"></div>' +
-      '<textarea class="fld" id="note" placeholder="Note about this delivery (optional)"></textarea></div>' +
+      '<textarea class="fld" id="note" placeholder="' + T('Note about this delivery (optional)') + '"></textarea></div>' +
       '<div class="err" id="ferr"></div>' +
-      '<button class="save" id="fsave">Save</button></div>' +
-    (pods.length ? '<div class="box"><div class="lbl">Recorded</div>' + pods.map(podHtml).join('') + '</div>' : '') +
-    '<div class="extra"><button class="lk" id="dnAdd">＋ Add a note</button><button class="lk" id="gAdd">🧭 Add how to find it</button></div>' +
-    '<div class="box" id="dnForm" style="display:none"><div class="lbl">New note for every driver</div>' +
-      '<div class="dnt" id="dnType">' + DN_TYPES.filter(function (t) { return t !== DN_GUIDE; }).map(function (t) { return '<button data-t="' + t + '">' + DN_ICON[t] + ' ' + t + '</button>'; }).join('') + '</div>' +
-      '<textarea class="fld" id="dnText" placeholder="e.g. new address, dock 4 round the back, gate code 1234"></textarea>' +
-      '<div class="err" id="dnErr"></div><button class="save" id="dnSave" style="margin-top:8px;padding:12px;font-size:15px">Save note</button></div>' +
-    '<div class="box" id="gForm" style="display:none"><div class="lbl">🧭 New step for how to find it</div>' +
-      '<textarea class="fld" id="gText" placeholder="e.g. Turn into the lane beside the petrol station. Loading door is the green roller door on the left."></textarea>' +
+      '<button class="save" id="fsave">' + T('Save') + '</button></div>' +
+    (pods.length ? '<div class="box"><div class="lbl">' + T('Recorded') + '</div>' + pods.map(podHtml).join('') + '</div>' : '') +
+    '<div class="extra"><button class="lk" id="dnAdd">＋ ' + T('Add a note') + '</button><button class="lk" id="gAdd">🧭 ' + T('Add how to find it') + '</button></div>' +
+    '<div class="box" id="dnForm" style="display:none"><div class="lbl">' + T('New note for every driver') + '</div>' +
+      '<div class="dnt" id="dnType">' + DN_TYPES.filter(function (t) { return t !== DN_GUIDE; }).map(function (t) { return '<button data-t="' + t + '">' + DN_ICON[t] + ' ' + T(t) + '</button>'; }).join('') + '</div>' +
+      '<textarea class="fld" id="dnText" placeholder="' + T('e.g. new address, dock 4 round the back, gate code 1234') + '"></textarea>' +
+      '<div class="err" id="dnErr"></div><button class="save" id="dnSave" style="margin-top:8px;padding:12px;font-size:15px">' + T('Save note') + '</button></div>' +
+    '<div class="box" id="gForm" style="display:none"><div class="lbl">🧭 ' + T('New step for how to find it') + '</div>' +
+      '<textarea class="fld" id="gText" placeholder="' + T('e.g. Turn into the lane beside the petrol station. Loading door is the green roller door on the left.') + '"></textarea>' +
       '<div class="cam" id="gCam"></div>' +
-      '<div class="err" id="gErr"></div><button class="save" id="gSave" style="margin-top:8px;padding:12px;font-size:15px">Save step</button></div>';
+      '<div class="err" id="gErr"></div><button class="save" id="gSave" style="margin-top:8px;padding:12px;font-size:15px">' + T('Save step') + '</button></div>';
   $('sheet').classList.add('on');
   $('panel').scrollTop = 0;
   $('sx').onclick = closeSheet;
@@ -467,21 +630,21 @@ function openStop(ref) {
     [].forEach.call(document.querySelectorAll('#dnType button'), function (x) { x.classList.toggle('on', x === b); }); $('dnErr').textContent = ''; };
   $('dnSave').onclick = function () {
     var t = $('dnText').value.trim();
-    if (!dnType) { $('dnErr').textContent = 'Pick what the note is about.'; return; }
-    if (!t) { $('dnErr').textContent = 'Write the note first.'; $('dnText').focus(); return; }
+    if (!dnType) { $('dnErr').textContent = T('Pick what the note is about.'); return; }
+    if (!t) { $('dnErr').textContent = T('Write the note first.'); $('dnText').focus(); return; }
     var it = { kind: 'note', uid: 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), ref: ref, date: S.date, type: dnType, text: t, at: Date.now(),
       name: s.name, vehicle: s.vehicle };
     $('dnSave').disabled = true;
     qPut(it).then(function () {
       $('dnList').innerHTML = dnHtml(s); $('dnText').value = ''; $('dnForm').style.display = 'none';
-      $('dnSave').disabled = false; render(); toast('Note saved'); sync();
+      $('dnSave').disabled = false; render(); toast(T('Note saved')); sync();
     });
   };
   $('gAdd').onclick = function () { $('dnForm').style.display = 'none'; $('gForm').style.display = 'block'; if (dnotesOf(s).filter(isGuide).length) { $('gWrap').style.display = 'block'; guideBtn(s); } drawGCam(); $('gText').focus(); };
   $('gSave').onclick = function () {
     var t = $('gText').value.trim();
-    if (!t && !G.photos.length) { $('gErr').textContent = 'Write the step or add a photo.'; return; }
-    if (G.busy) { $('gErr').textContent = 'Wait for the photo to finish.'; return; }
+    if (!t && !G.photos.length) { $('gErr').textContent = T('Write the step or add a photo.'); return; }
+    if (G.busy) { $('gErr').textContent = T('Wait for the photo to finish.'); return; }
     var it = { kind: 'note', uid: 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), ref: ref, date: S.date, type: DN_GUIDE, text: t, at: Date.now(),
       name: s.name, vehicle: s.vehicle, photos: G.photos.slice() };
     $('gSave').disabled = true;
@@ -489,7 +652,7 @@ function openStop(ref) {
       G = { photos: [] };
       $('gList').innerHTML = guideHtml(s); loadThumbs($('gList')); $('gWrap').style.display = 'block'; guideBtn(s);
       $('gText').value = ''; $('gForm').style.display = 'none';
-      $('gSave').disabled = false; render(); toast('Step saved'); sync();
+      $('gSave').disabled = false; render(); toast(T('Step saved')); sync();
     });
   };
   G = { photos: [] };
@@ -500,8 +663,8 @@ function openStop(ref) {
 var G = { photos: [] };   // the step being written
 function drawGCam() {
   var h = G.photos.map(function (u, i) { return '<div class="shot"><img src="' + u + '" data-src="' + u + '"><button data-i="' + i + '">✕</button></div>'; }).join('');
-  if (G.photos.length < 3) h += '<label class="add"><span>📷</span>Take photo<input type="file" accept="image/*" capture="environment" id="gCamIn"></label>' +
-    '<label class="gal">or choose from photos<input type="file" accept="image/*" id="gGalIn"></label>';
+  if (G.photos.length < 3) h += '<label class="add"><span>📷</span>' + T('Take photo') + '<input type="file" accept="image/*" capture="environment" id="gCamIn"></label>' +
+    '<label class="gal">' + T('or choose from photos') + '<input type="file" accept="image/*" id="gGalIn"></label>';
   $('gCam').innerHTML = h;
   [].forEach.call(document.querySelectorAll('#gCam .shot button'), function (b) { b.onclick = function () { G.photos.splice(+b.getAttribute('data-i'), 1); drawGCam(); }; });
   [].forEach.call(document.querySelectorAll('#gCam .shot img'), function (im) { im.onclick = function () { showBig(im.getAttribute('data-src')); }; });
@@ -513,24 +676,24 @@ function addGPhoto(file) {
   shrink(file, (s ? s.name + (s.id ? ' #' + s.id : '') + ' · ' : '') + 'how to find it').then(function (u) {
     form.busy = false; if (G !== form) return;
     G.photos.push(u); drawGCam(); $('gErr').textContent = '';
-  }, function (e) { form.busy = false; if (G === form) { drawGCam(); $('gErr').textContent = e.message; } });
+  }, function (e) { form.busy = false; if (G === form) { drawGCam(); $('gErr').textContent = T(e.message); } });
 }
 function isGuide(n) { return n.type === DN_GUIDE; }
 function guideBtn(s) {   // "🧭 How to find it · 3 steps" - only for customers that have a guide
   var n = dnotesOf(s).filter(isGuide).length, b = $('gOpen'); if (!b) return;
   b.style.display = n ? '' : 'none';
-  b.textContent = '🧭 How to find it · ' + n + ' step' + (n === 1 ? '' : 's') + ($('gWrap').style.display === 'none' ? '  ›' : '  ▾');
+  b.textContent = '🧭 ' + T(n === 1 ? 'How to find it · {n} step' : 'How to find it · {n} steps', { n: n }) + ($('gWrap').style.display === 'none' ? '  ›' : '  ▾');
 }
 function guideHtml(s) {
   var list = dnotesOf(s).filter(isGuide);
   if (!list.length) return '';
   return list.map(function (n, i) {
     var th = (n.local || []).map(function (u) { return '<button data-src="' + u + '"><img src="' + u + '"></button>'; }).join('') +
-      (n.photos || []).map(function (id) { return '<button data-pid="' + esc(id) + '">Photo</button>'; }).join('');
+      (n.photos || []).map(function (id) { return '<button data-pid="' + esc(id) + '">' + T('Photo') + '</button>'; }).join('');
     return '<div class="pod gstep"><div class="gn">' + (i + 1) + '</div><div style="flex:1;min-width:0">' +
       (n.text ? '<div style="white-space:pre-wrap">' + linky(n.text) + '</div>' : '') +
       (th ? '<div class="thumbs">' + th + '</div>' : '') +
-      '<div style="color:var(--mute);font-size:12px;margin-top:4px">' + (n.pending ? '<i>waiting to upload</i>' : esc(n.at) + (n.driver ? ' · ' + esc(n.driver) : '')) + '</div></div></div>';
+      '<div style="color:var(--mute);font-size:12px;margin-top:4px">' + (n.pending ? '<i>' + T('waiting to upload') + '</i>' : esc(n.at) + (n.driver ? ' · ' + esc(n.driver) : '')) + '</div></div></div>';
   }).join('');
 }
 /* text with web links (e.g. a Google Maps link) made tappable */
@@ -555,7 +718,7 @@ function dnHtml(s) {
   var list = dnotesOf(s).filter(function (n) { return !isGuide(n); });
   if (!list.length) return '';
   return list.map(function (n) {
-    return '<div class="pod"><b>' + (DN_ICON[n.type] || '📝') + ' ' + esc(n.type) + '</b> · ' + (n.pending ? '<i>waiting to upload</i>' : esc(n.at) + (n.driver ? ' · ' + esc(n.driver) : '')) +
+    return '<div class="pod"><b>' + (DN_ICON[n.type] || '📝') + ' ' + esc(T(n.type)) + '</b> · ' + (n.pending ? '<i>' + T('waiting to upload') + '</i>' : esc(n.at) + (n.driver ? ' · ' + esc(n.driver) : '')) +
       '<div style="white-space:pre-wrap;margin-top:2px">' + linky(n.text) + '</div></div>';
   }).join('');
 }
@@ -563,14 +726,14 @@ function pick(r) {
   F.result = r;
   [].forEach.call(document.querySelectorAll('#res button'), function (b) { b.classList.toggle('on', b.getAttribute('data-r') === r); });
   var by = $('by'); by.style.display = 'block'; $('fmore').style.display = 'block';
-  by.placeholder = r === 'Handed over' ? 'Received by (name)' : r === 'Left at premises' ? 'Where you left it, e.g. back door, cool room' : 'Why not? e.g. closed, no one there';
-  $('pneed').textContent = r === 'Left at premises' ? '– needed when no one signs for it' : '';
+  by.placeholder = r === 'Handed over' ? T('Received by (name)') : r === 'Left at premises' ? T('Where you left it, e.g. back door, cool room') : T('Why not? e.g. closed, no one there');
+  $('pneed').textContent = r === 'Left at premises' ? T('– needed when no one signs for it') : '';
   $('ferr').textContent = '';
 }
 function drawCam() {
   var h = F.photos.map(function (u, i) { return '<div class="shot"><img src="' + u + '" data-src="' + u + '"><button data-i="' + i + '">✕</button></div>'; }).join('');
-  if (F.photos.length < 3) h += '<label class="add"><span>📷</span>Take photo<input type="file" accept="image/*" capture="environment" id="camIn"></label>' +
-    '<label class="gal">or choose from photos<input type="file" accept="image/*" id="galIn"></label>';
+  if (F.photos.length < 3) h += '<label class="add"><span>📷</span>' + T('Take photo') + '<input type="file" accept="image/*" capture="environment" id="camIn"></label>' +
+    '<label class="gal">' + T('or choose from photos') + '<input type="file" accept="image/*" id="galIn"></label>';
   $('cam').innerHTML = h;
   [].forEach.call(document.querySelectorAll('#cam .shot button'), function (b) { b.onclick = function () { F.photos.splice(+b.getAttribute('data-i'), 1); drawCam(); }; });
   [].forEach.call(document.querySelectorAll('#cam .shot img'), function (im) { im.onclick = function () { showBig(im.getAttribute('data-src')); }; });
@@ -582,7 +745,7 @@ function addPhoto(file) {
   shrink(file, fmt(new Date()) + ' ' + nowHm() + ' · ' + (s ? s.name + (s.id ? ' #' + s.id : '') + ' · ' + s.vehicle + ' stop ' + (s.seq || '–') : '') + (driver() ? ' · ' + driver() : '')).then(function (u) {
     if (F !== form) return;
     F.photos.push(u); drawCam(); $('ferr').textContent = '';
-  }, function (e) { if (F === form) { drawCam(); $('ferr').textContent = e.message; } });
+  }, function (e) { if (F === form) { drawCam(); $('ferr').textContent = T(e.message); } });
 }
 /* Smaller JPEG (longest side 1280px, about 100-250 KB) with the date, time, run and customer printed along the bottom */
 function shrink(file, stamp) {
@@ -609,16 +772,16 @@ function shrink(file, stamp) {
 function saveStop() {
   if (!F || F.busy) return;
   var s = stopOf(F.ref), by = $('by').value.trim(), note = $('note').value.trim();
-  if (!F.result) { $('ferr').textContent = 'Tap what happened first.'; return; }
-  if (F.result === 'Left at premises' && !F.photos.length) { $('ferr').textContent = 'Take a photo of where you left it.'; return; }
-  if (F.result === 'Not delivered' && !by && !note) { $('ferr').textContent = 'Say why it wasn\'t delivered.'; $('by').focus(); return; }
+  if (!F.result) { $('ferr').textContent = T('Tap what happened first.'); return; }
+  if (F.result === 'Left at premises' && !F.photos.length) { $('ferr').textContent = T('Take a photo of where you left it.'); return; }
+  if (F.result === 'Not delivered' && !by && !note) { $('ferr').textContent = T('Say why it wasn\'t delivered.'); $('by').focus(); return; }
   F.busy = true; $('fsave').disabled = true;
   var it = { uid: 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), ref: F.ref, date: S.date, result: F.result, by: by, note: note,
     at: Date.now(), driver: driver(), photos: F.photos.slice(), name: s ? s.name : '', vehicle: s ? s.vehicle : '' };
   qPut(it).then(function () {
     closeSheet();
     render();
-    toast(it.photos.length ? 'Saved – uploading the photo…' : 'Saved');
+    toast(it.photos.length ? T('Saved – uploading the photo…') : T('Saved'));
     sync();
     nextStop(it.ref);
   });
@@ -638,7 +801,7 @@ function loadThumbs(root) {
     if (!id) return;
     if (PCACHE[id]) { b.innerHTML = '<img src="' + PCACHE[id] + '">'; return; }
     b.innerHTML = '<span class="spin"></span>';
-    run('drvPhoto', id).then(function (u) { PCACHE[id] = u; b.innerHTML = '<img src="' + u + '">'; }, function () { b.textContent = 'No photo'; });
+    run('drvPhoto', id).then(function (u) { PCACHE[id] = u; b.innerHTML = '<img src="' + u + '">'; }, function () { b.textContent = T('No photo'); });
   });
 }
 function showBig(u) { $('bigImg').src = u; $('big').classList.add('on'); }
@@ -683,7 +846,7 @@ function showQ() {
   var now = Date.now(), n = QLIST.filter(function (x) { return !(x.hold > now); }).length, el = $('qbar');
   if (!n) { el.style.display = 'none'; return; }
   el.style.display = 'block'; el.className = 'qbar' + (SYNC.err ? ' err' : '');
-  el.innerHTML = '⏳ ' + n + (n === 1 ? ' thing' : ' things') + ' saved on this phone, ' + (SYNC.err ? 'not sent yet (' + esc(SYNC.err) + '). Will keep trying.' : 'uploading…') + ' <b>Don\'t delete this app.</b>';
+  el.innerHTML = '⏳ ' + T(n === 1 ? '{n} thing saved on this phone, ' : '{n} things saved on this phone, ', { n: n }) + (SYNC.err ? T('not sent yet ({e}). Will keep trying.', { e: esc(T(SYNC.err)) }) : T('uploading…')) + ' <b>' + T('Don\'t delete this app.') + '</b>';
 }
 function sync() {
   if (SYNC.busy) return;
@@ -725,15 +888,15 @@ window.addEventListener('online', function () { sync(); load(true); });
 /* ---- find a delivery ---- */
 function find() {
   var q = $('q').value.trim();
-  $('found').innerHTML = '<div class="empty"><span class="spin"></span> Searching…</div>';
+  $('found').innerHTML = '<div class="empty"><span class="spin"></span> ' + T('Searching…') + '</div>';
   run('drvFind', q).then(function (rows) {
-    if (!rows.length) { $('found').innerHTML = '<div class="empty">No deliveries found' + (q ? ' for "' + esc(q) + '"' : ' yet') + '.</div>'; return; }
+    if (!rows.length) { $('found').innerHTML = '<div class="empty">' + (q ? T('No deliveries found for "{q}".', { q: esc(q) }) : T('No deliveries found yet.')) + '</div>'; return; }
     $('found').innerHTML = rows.map(function (p) {
       return '<div class="box"><div style="display:flex;gap:8px;align-items:flex-start"><div style="flex:1"><div class="nm">' + esc(p.name) + (p.id ? ' <span style="color:var(--mute);font-weight:400">#' + esc(p.id) + '</span>' : '') + '</div>' +
         '<div class="ad">' + esc(nice(p.date)) + ' · ' + esc(p.vehicle) + (p.address ? ' · ' + esc(p.address) : '') + '</div></div></div>' + podHtml(p) + '</div>';
     }).join('');
     loadThumbs($('found'));
-  }, function (e) { $('found').innerHTML = '<div class="empty">Couldn\'t search: ' + esc(e.message) + '</div>'; });
+  }, function (e) { $('found').innerHTML = '<div class="empty">' + T('Couldn\'t search: {e}', { e: esc(T(e.message)) }) + '</div>'; });
 }
 $('go').onclick = find;
 $('q').onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); $('q').blur(); find(); } };
@@ -760,27 +923,27 @@ function setMe(me) {
 }
 function ago(ms) {
   var m = Math.round(ms / 60000);
-  if (m < 1) return 'just now'; if (m < 60) return m + ' min ago';
-  var h = Math.floor(m / 60); if (h < 24) return h + ' h ' + (m % 60) + ' min ago';
-  return Math.floor(h / 24) + ' days ago';
+  if (m < 1) return T('just now'); if (m < 60) return T('{m} min ago', { m: m });
+  var h = Math.floor(m / 60); if (h < 24) return T('{h} h {m} min ago', { h: h, m: m % 60 });
+  return T('{d} days ago', { d: Math.floor(h / 24) });
 }
 function overview() {
   if (ADMIN.busy) return; ADMIN.busy = true;
   $('aRefresh').classList.add('busy');
-  if (!$('aList').innerHTML) $('aList').innerHTML = '<div class="empty"><span class="spin"></span> Loading…</div>';
+  if (!$('aList').innerHTML) $('aList').innerHTML = '<div class="empty"><span class="spin"></span> ' + T('Loading…') + '</div>';
   run('drvOverview').then(function (o) {
     ADMIN.busy = false; $('aRefresh').classList.remove('busy');
     $('aList').innerHTML = o.drivers.length ? o.drivers.map(function (d) {
       var l = d.loc, age = l ? o.now - l.at : 0, cls = !l ? 'd-off' : age < 5 * 60000 ? 'd-on' : age < 60 * 60000 ? 'd-mid' : 'd-off';
-      var where = l ? '<a class="lk" target="_blank" href="https://www.google.com/maps/search/?api=1&query=' + l.lat + ',' + l.lng + '">📍 Map</a> <span style="color:var(--mute);font-size:14px">' + ago(age) + (l.acc ? ' · within ' + l.acc + ' m' : '') + '</span>' :
-        '<span style="color:var(--mute);font-size:14px">No location yet</span>';
-      return '<div class="box"><div style="display:flex;align-items:center;gap:8px"><div class="nm" style="flex:1"><span class="dot ' + cls + '"></span>' + esc(d.name) + (d.admin ? ' <span class="tag t-grey">admin</span>' : '') + '</div></div>' +
-        '<div class="ad">' + esc(d.runs) + (d.vansToday && d.vansToday.length ? ' · today: ' + esc(d.vansToday.join(', ')) : '') + '</div>' +
+      var where = l ? '<a class="lk" target="_blank" href="https://www.google.com/maps/search/?api=1&query=' + l.lat + ',' + l.lng + '">📍 ' + T('Map') + '</a> <span style="color:var(--mute);font-size:14px">' + ago(age) + (l.acc ? ' · ' + T('within {n} m', { n: l.acc }) : '') + '</span>' :
+        '<span style="color:var(--mute);font-size:14px">' + T('No location yet') + '</span>';
+      return '<div class="box"><div style="display:flex;align-items:center;gap:8px"><div class="nm" style="flex:1"><span class="dot ' + cls + '"></span>' + esc(d.name) + (d.admin ? ' <span class="tag t-grey">' + T('admin') + '</span>' : '') + '</div></div>' +
+        '<div class="ad">' + esc(T(d.runs)) + (d.vansToday && d.vansToday.length ? ' · ' + T('Today') + ': ' + esc(d.vansToday.join(', ')) : '') + '</div>' +
         '<div style="margin-top:8px">' + where + '</div>' +
-        '<div style="margin-top:8px;font-size:14px"><b>' + d.delivered + '</b>' + (d.ordered !== null ? ' of ' + d.ordered : '') + ' delivered today' + (d.notDelivered ? ' · <span style="color:var(--bad)">' + d.notDelivered + ' not delivered</span>' : '') +
-        (d.last ? '<br><span style="color:var(--mute)">Last: ' + esc(d.last.time) + ' ' + esc(d.last.name) + ' (' + esc(d.last.result) + ')</span>' : '') + '</div></div>';
-    }).join('') : '<div class="empty">No drivers on the Drivers tab.</div>';
-  }, function (e) { ADMIN.busy = false; $('aRefresh').classList.remove('busy'); if (!e.pin) $('aList').innerHTML = '<div class="empty">Couldn\'t load: ' + esc(e.message) + '</div>'; });
+        '<div style="margin-top:8px;font-size:14px">' + (d.ordered !== null ? T('<b>{a}</b> of {b} delivered today', { a: d.delivered, b: d.ordered }) : T('<b>{a}</b> delivered today', { a: d.delivered })) + (d.notDelivered ? ' · <span style="color:var(--bad)">' + T('{n} not delivered', { n: d.notDelivered }) + '</span>' : '') +
+        (d.last ? '<br><span style="color:var(--mute)">' + T('Last: ') + esc(d.last.time) + ' ' + esc(d.last.name) + ' (' + esc(T(d.last.result)) + ')</span>' : '') + '</div></div>';
+    }).join('') : '<div class="empty">' + T('No drivers on the Drivers tab.') + '</div>';
+  }, function (e) { ADMIN.busy = false; $('aRefresh').classList.remove('busy'); if (!e.pin) $('aList').innerHTML = '<div class="empty">' + T('Couldn\'t load: {e}', { e: esc(T(e.message)) }) + '</div>'; });
 }
 $('aRefresh').onclick = overview;
 setInterval(function () { if (ADMIN.open && !document.hidden) overview(); }, 60000);
@@ -816,7 +979,7 @@ window.addEventListener('message', function (e) {
    on the phone until the sheet has it), and isn't done while a delivery or note is being filled in. */
 var VERSION = window.__drvVersion || '';
 var UPD = { newer: '', last: 0 };
-if (VERSION) $('pinVer').textContent = 'App version ' + VERSION;
+if (VERSION) $('pinVer').textContent = T('App version {v}', { v: VERSION });
 function busyForm() {
   if (!$('sheet').classList.contains('on') || !F) return false;
   var val = function (id) { return $(id) && $(id).value.trim(); };
@@ -828,13 +991,13 @@ function checkUpdate() {
   fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (o) {
     if (!o || !o.v || o.v === VERSION) return;
     UPD.newer = o.v;
-    $('upd').textContent = '⬆ Update available – tap to reload'; $('upd').style.display = 'block';
+    $('upd').textContent = '⬆ ' + T('Update available – tap to reload'); $('upd').style.display = 'block';
   }).catch(function () {});
 }
 $('upd').onclick = function () {
-  if (busyForm()) { toast('Save or close this delivery first, then tap Update again'); return; }
-  if (SYNC.busy) { toast('Still uploading – tap again in a moment'); return; }
-  $('upd').textContent = 'Updating…';
+  if (busyForm()) { toast(T('Save or close this delivery first, then tap Update again')); return; }
+  if (SYNC.busy) { toast(T('Still uploading – tap again in a moment')); return; }
+  $('upd').textContent = T('Updating…');
   var go = function () { location.reload(); };
   try {   // put the new page in the phone's copy first, so the reload opens it
     caches.open('driver-page').then(function (c) { return fetch('./', { cache: 'no-store' }).then(function (r) { if (r.ok) return c.put('./', r); }); }).then(go, go);
@@ -843,6 +1006,31 @@ $('upd').onclick = function () {
 setTimeout(checkUpdate, 3000);
 setInterval(function () { if (!document.hidden) checkUpdate(); }, 600000);
 document.addEventListener('visibilitychange', function () { if (!document.hidden) checkUpdate(); });
+
+/* ---- language: each phone keeps its own (stays after signing out) ---- */
+function langButtons() {
+  [].forEach.call(document.querySelectorAll('[data-lang]'), function (d) {
+    d.innerHTML = '<button data-l="en"' + (LANG === 'en' ? ' class="on"' : '') + '>English</button><button data-l="zh"' + (LANG === 'zh' ? ' class="on"' : '') + '>中文</button>';
+    d.onclick = function (e) { var b = e.target.closest('button'); if (b) setLang(b.getAttribute('data-l')); };
+  });
+}
+function showLang() {   // the fixed parts of the page
+  document.documentElement.lang = LANG === 'zh' ? 'zh-Hans' : 'en';
+  [].forEach.call(document.querySelectorAll('[data-i18n]'), function (x) { x.textContent = T(x.getAttribute('data-i18n')); });
+  [].forEach.call(document.querySelectorAll('[data-i18p]'), function (x) { x.placeholder = T(x.getAttribute('data-i18p')); });
+  if (VERSION) $('pinVer').textContent = T('App version {v}', { v: VERSION });
+  if (UPD.newer) $('upd').textContent = '⬆ ' + T('Update available – tap to reload');
+  langButtons();
+}
+function setLang(l) {
+  LANG = l === 'zh' ? 'zh' : 'en'; ls('drvLang', LANG);
+  showLang(); showWho(); showQ(); render();
+  $('pinErr').textContent = ''; $('found').innerHTML = ''; $('aList').innerHTML = '';
+  if ($('vFind').style.display !== 'none') find();
+  if (ADMIN.open) overview();
+  if ($('sheet').classList.contains('on') && !F) $('who').onclick();   // the panel with this switch
+}
+showLang();
 
 /* ---- start ---- */
 showWho();
@@ -875,7 +1063,7 @@ document.addEventListener('visibilitychange', function () {
 });
 </script>
 <script>
-window.__drvVersion = "2026.12.23-2158";
+window.__drvVersion = "2026.12.23-2214";
 /* This page holds no secrets. The code after # in the driver's link (sheet id ~ driver key) stays on the phone. */
 (function () {
   if (window.top !== window) return;   // never inside someone else's page
@@ -918,7 +1106,7 @@ window.__drvVersion = "2026.12.23-2158";
     document.getElementById('ask').hidden = false;
     document.getElementById('codeGo').onclick = function () {
       var x = parse(document.getElementById('code').value);
-      if (x) start(x); else document.getElementById('askErr').textContent = 'That isn\'t a driver link. Ask the office to send it again.';
+      if (x) start(x); else document.getElementById('askErr').textContent = 'That isn\'t a driver link. Ask the office to send it again. 这不是司机链接，请联系办公室重新发送。';
     };
   }
   // keeps a copy of this page on the phone, so it opens straight away and without signal
