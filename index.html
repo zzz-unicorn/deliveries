@@ -15,141 +15,184 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
+<script>/* light or dark before anything is drawn (same rule as showTheme in Driver.gs) */
+(function () { var t = 'auto'; try { t = localStorage.getItem('drvTheme') || t; } catch (e) {} document.documentElement.setAttribute('data-theme', t === 'dark' || (t !== 'light' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'); })();</script>
 <style>
-:root{--bg:#f3f4f6;--card:#fff;--ink:#111827;--mute:#6b7280;--line:#e5e7eb;--acc:#2563eb;--ok:#16a34a;--okbg:#dcfce7;--warn:#b45309;--warnbg:#fef3c7;--bad:#dc2626;--badbg:#fee2e2;--grey:#9ca3af;--greybg:#f3f4f6;--left:#0369a1;--leftbg:#e0f2fe}
+:root{--bg:#f4f5f7;--card:#fff;--ink:#0d1320;--mute:#5a6373;--line:#e3e6eb;--fill:#eceef2;--acc:#1d5bea;--accbg:#e8effe;--btn:#1d5bea;--ok:#12703a;--okbg:#dcf5e5;--warn:#a34a06;--warnbg:#fdf0d5;--bad:#c81e1e;--badbg:#fde6e6;--left:#0369a1;--leftbg:#dff1fc;--bar:rgba(244,245,247,.88);--veil:rgba(13,19,32,.45);--spin:rgba(13,19,32,.15);color-scheme:light}
+[data-theme=dark]{--bg:#0b0e14;--card:#151a23;--ink:#eef1f6;--mute:#98a2b3;--line:#262d3a;--fill:#1f2632;--acc:#8ab0ff;--accbg:#1a2744;--btn:#2b66ee;--ok:#5bd68a;--okbg:#12301f;--warn:#f5c469;--warnbg:#33270f;--bad:#ff8f8f;--badbg:#3a1a1d;--left:#74c7f7;--leftbg:#0f2c3e;--bar:rgba(11,14,20,.88);--veil:rgba(0,0,0,.65);--spin:rgba(255,255,255,.2);color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
-button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",Roboto,"PingFang SC","Noto Sans SC","Microsoft YaHei",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
 input,textarea{font:inherit;color:inherit}
-header{position:sticky;top:0;z-index:5;background:#111827;color:#fff;padding:10px 12px 8px;padding-top:max(10px,env(safe-area-inset-top))}
+input::placeholder,textarea::placeholder{color:var(--mute);opacity:.8}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+header{position:sticky;top:0;z-index:5;background:var(--bar);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top))}
 .row{display:flex;align-items:center;gap:8px}
-.ttl{font-weight:700;font-size:18px;flex:1}
-.who{font-size:13px;background:rgba(255,255,255,.14);border-radius:999px;padding:5px 10px}
-.ib{width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.12);font-size:18px;display:flex;align-items:center;justify-content:center}
-.dnav{margin-top:8px}
-.dnav .dl{flex:1;text-align:center;font-weight:600}
-.dnav .dl small{display:block;font-weight:400;opacity:.7;font-size:12px}
-.vans{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px;scrollbar-width:none}
+.ttl{font-weight:750;font-size:22px;letter-spacing:-.02em;flex:1;min-height:40px;display:flex;align-items:center}
+.who{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;background:var(--fill);border-radius:999px;height:40px;padding:0 13px 0 10px;max-width:120px}
+.who .i{width:18px;height:18px;color:var(--mute)}
+.who span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ib{width:40px;height:40px;border-radius:50%;background:var(--fill);display:flex;align-items:center;justify-content:center;flex:none;padding:0}
+.ib:active,.who:active,.van:active,.lk:active{opacity:.65}
+.dnav{flex:1;min-width:0;gap:2px}
+.dnav .ib{background:none;width:34px}
+.dnav .ib:first-child{margin-left:-10px}
+.dnav .dl{font-weight:750;font-size:18px;letter-spacing:-.01em;line-height:1.15;white-space:nowrap}
+.dnav .dl small{display:block;font-weight:500;color:var(--mute);font-size:13px;letter-spacing:0}
+.vans{display:flex;gap:8px;overflow-x:auto;margin:10px -14px 0;padding:0 14px;scrollbar-width:none}
+.vans:empty{display:none}
 .vans::-webkit-scrollbar{display:none}
-.van{flex:none;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.12);font-weight:600;font-size:15px;white-space:nowrap}
-.van.on{background:#fff;color:#111827}
-.bar{padding:10px 12px 4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.van{flex:none;height:40px;padding:0 16px;border-radius:999px;background:var(--fill);font-weight:600;font-size:15px;white-space:nowrap}
+.van.on{background:var(--ink);color:var(--bg)}
+.meter{height:4px;border-radius:4px;background:var(--fill);margin:10px 0 0;overflow:hidden}
+.meter i{display:block;height:100%;width:0;border-radius:4px;background:#22a55b;transition:width .35s}
+.bar{padding:10px 14px 4px;display:flex;align-items:center;gap:8px}
 .prog{flex:1;font-size:14px;color:var(--mute)}
-.prog b{color:var(--ink)}
-.seg{display:flex;background:#e5e7eb;border-radius:10px;padding:3px}
-.seg button{padding:6px 10px;border-radius:8px;font-size:13px;font-weight:600;color:var(--mute)}
-.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.prog b{color:var(--ink);font-size:16px}
+.seg,.lang{display:flex;background:var(--fill);border-radius:999px;padding:3px}
+.seg button{padding:7px 12px;border-radius:999px;font-size:13px;font-weight:600;color:var(--mute);white-space:nowrap}
+.seg button.on,.lang button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+[data-theme=dark] .seg button.on,[data-theme=dark] .lang button.on{background:#3a4456}
+.lang button{flex:1;padding:10px 18px;border-radius:999px;font-size:15px;font-weight:600;color:var(--mute);white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:6px}
+.lang button .i{width:17px;height:17px}
 body:has(#sheet.on) #upd{display:none!important}   /* never covers a delivery being filled in */
-.upd{position:fixed;left:12px;right:12px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:30;background:#2563eb;color:#fff;padding:13px;border-radius:12px;text-align:center;font-weight:700;font-size:15px;display:none;box-shadow:0 4px 14px rgba(0,0,0,.25)}
-.qbar{margin:6px 12px 0;padding:9px 12px;border-radius:10px;background:var(--warnbg);color:var(--warn);font-size:14px;display:none}
+.upd{position:fixed;left:14px;right:14px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:30;background:var(--btn);color:#fff;padding:14px;border-radius:16px;text-align:center;font-weight:700;font-size:15px;display:none;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.qbar{margin:6px 14px 0;padding:10px 14px;border-radius:14px;background:var(--warnbg);color:var(--warn);font-size:14px;display:none}
 .qbar.err{background:var(--badbg);color:var(--bad)}
-main{padding:6px 12px 110px}
-.stop{display:flex;gap:10px;background:var(--card);border-radius:14px;padding:12px;margin:8px 0;box-shadow:0 1px 2px rgba(0,0,0,.06);align-items:flex-start;width:100%;text-align:left}
+main{padding:6px 14px 120px}
+.stop{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin:8px 0;width:100%;text-align:left;cursor:pointer}
+.stop:active{background:var(--fill)}
+.st{display:flex;gap:12px;align-items:center}
 .stop.no{opacity:.55}
-.stop.next{box-shadow:0 0 0 3px var(--acc)}
-.rt{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
-.qd{display:inline-block;background:var(--ok);color:#fff;font-weight:700;font-size:15px;border-radius:10px;padding:10px 14px;white-space:nowrap}
+.stop.done,.stop.left{background:none}
+.stop.done .nm,.stop.left .nm{color:var(--mute);font-weight:600}
+.stop.next{border:2px solid var(--btn);padding:15px 14px 14px;margin:12px 0;cursor:pointer}
+.stop.next .st{align-items:flex-start}
+.stop.next .nm{font-size:20px;letter-spacing:-.01em;line-height:1.25}
+.stop.next .ad{font-size:15px}
+.stop.next .seq{background:var(--btn);color:#fff}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.act{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:14px;background:var(--fill);color:var(--ink);font-weight:650;font-size:16px;text-decoration:none;padding:0 8px}
+.act:only-child,.act.wide{grid-column:1/-1}
+.act.go{background:#15803d;color:#fff}
+.act:active,.qd:active{opacity:.75}
+.rt{flex:none;display:flex;align-items:center;gap:8px}
+.qd.rd{width:46px;height:46px;margin:-3px -4px -3px 0;border-radius:50%;background:var(--okbg);color:var(--ok);display:flex;align-items:center;justify-content:center;padding:0}
+.qd.rd .i{width:22px;height:22px;stroke-width:2.6}
 .extra{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
-.undo{background:#fff;color:#111827;font-weight:700;border-radius:999px;padding:4px 12px;margin-left:8px;font-size:14px}
-.seq{flex:none;width:34px;height:34px;border-radius:10px;background:var(--greybg);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:var(--mute)}
+.undo{background:var(--bg);color:var(--ink);font-weight:700;border-radius:999px;padding:8px 16px;margin:-4px -8px -4px 10px;font-size:14px}
+.seq{flex:none;width:34px;height:34px;border-radius:50%;background:var(--fill);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:var(--mute)}
 .stop.done .seq{background:var(--okbg);color:var(--ok)}
 .stop.left .seq{background:var(--leftbg);color:var(--left)}
 .stop.fail .seq{background:var(--badbg);color:var(--bad)}
 .sb{flex:1;min-width:0}
-.nm{font-weight:650;font-size:16px}
-.ad{color:var(--mute);font-size:14px;margin-top:2px}
-.gstep{display:flex;gap:10px;align-items:flex-start}
-.gn{flex:none;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center}
+.nm{font-weight:650;font-size:17px;overflow-wrap:anywhere}
+.ad{color:var(--mute);font-size:14px;margin-top:1px}
+.gstep{display:flex;gap:12px;align-items:flex-start}
+.gn{flex:none;width:28px;height:28px;border-radius:50%;background:var(--btn);color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center}
 .ilk{color:var(--acc);word-break:break-all}
-.dnt{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.dnt button{background:#fff;border:2px solid var(--line);border-radius:999px;padding:7px 11px;font-size:14px;font-weight:600}
-.dnt button.on{border-color:var(--acc);background:#eff6ff;color:var(--acc)}
-.nt{font-size:13px;margin-top:4px;color:#92400e;background:#fffbeb;border-radius:6px;padding:3px 6px;display:inline-block;white-space:pre-wrap}
-.tag{flex:none;font-size:12px;font-weight:700;border-radius:999px;padding:4px 9px;white-space:nowrap}
-.t-ok{background:var(--okbg);color:var(--ok)}
+.dnt,.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.dnt button,.chips button{background:var(--fill);border:2px solid transparent;border-radius:999px;padding:8px 13px;font-size:14px;font-weight:600}
+.dnt button.on,.chips button.on{border-color:var(--acc);background:var(--accbg);color:var(--acc)}
+.nt{font-size:14px;margin-top:6px;color:var(--warn);background:var(--warnbg);border-radius:10px;padding:5px 9px;display:inline-block;white-space:pre-wrap;overflow-wrap:anywhere}
+.tag{flex:none;display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.t-ok,.t-done{background:var(--okbg);color:var(--ok)}
 .t-warn{background:var(--warnbg);color:var(--warn)}
-.t-grey{background:var(--greybg);color:var(--mute)}
+.t-grey{background:var(--fill);color:var(--mute)}
 .t-bad{background:var(--badbg);color:var(--bad)}
 .t-left{background:var(--leftbg);color:var(--left)}
-.t-done{background:var(--ok);color:#fff}
-.empty{text-align:center;color:var(--mute);padding:40px 10px}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:6}
-nav.tabs button{flex:1;padding:10px 0 12px;font-size:13px;font-weight:600;color:var(--mute)}
-nav.tabs button span{display:block;font-size:20px}
+.empty{text-align:center;color:var(--mute);padding:56px 16px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--bar);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav.tabs button{flex:1;padding:10px 0;font-size:12px;font-weight:600;color:var(--mute)}
+nav.tabs button .i{width:24px;height:24px;margin:0 auto 3px}
 nav.tabs button.on{color:var(--acc)}
-.sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45);display:none;align-items:flex-end}
+.sheet{position:fixed;inset:0;z-index:20;background:var(--veil);display:none;align-items:flex-end}
 .sheet.on{display:flex}
-.panel{background:var(--bg);width:100%;max-height:94vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:14px 14px calc(24px + env(safe-area-inset-bottom))}
-.ph{display:flex;align-items:flex-start;gap:10px}
-.ph h2{margin:0;font-size:20px;flex:1}
-.x{width:36px;height:36px;border-radius:50%;background:#e5e7eb;font-size:18px}
-.box{background:#fff;border-radius:12px;padding:12px;margin-top:10px}
-.lbl{font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.03em;margin-bottom:6px}
-.links{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-.lk{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:10px;background:#eff6ff;color:var(--acc);font-weight:600;font-size:14px;text-decoration:none}
+.panel{background:var(--bg);width:100%;max-height:94vh;overflow-y:auto;overscroll-behavior:contain;border-radius:26px 26px 0 0;padding:20px 14px calc(24px + env(safe-area-inset-bottom));animation:up .2s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.ph{display:flex;align-items:center;gap:10px}
+.ph h2{margin:0;font-size:22px;letter-spacing:-.02em;line-height:1.2;flex:1}
+.x{width:40px;height:40px;border-radius:50%;background:var(--fill);display:flex;align-items:center;justify-content:center;flex:none;padding:0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:10px}
+.lbl{font-size:14px;font-weight:650;color:var(--mute);margin-bottom:8px}
+.links{display:flex;gap:8px;flex-wrap:wrap}
+.links:not(:empty){margin-top:12px}
+.links .lk{flex:1;justify-content:center;min-height:46px;white-space:nowrap}
+.lk{display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border-radius:12px;background:var(--accbg);color:var(--acc);font-weight:650;font-size:15px;text-decoration:none}
+.lk .i{width:18px;height:18px}
 .res{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
-.res button{background:#fff;border:2px solid var(--line);border-radius:12px;padding:12px 6px;font-weight:650;font-size:14px}
-.res button span{display:block;font-size:22px;margin-bottom:2px}
+.res button{background:var(--fill);border:2px solid transparent;border-radius:16px;padding:14px 4px;font-weight:650;font-size:14px;line-height:1.2}
+.res button .i{width:26px;height:26px;margin:0 auto 7px}
 .res button.on[data-r="Handed over"]{border-color:var(--ok);background:var(--okbg);color:var(--ok)}
 .res button.on[data-r="Left at premises"]{border-color:var(--left);background:var(--leftbg);color:var(--left)}
 .res button.on[data-r="Not delivered"]{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
-.fld{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:#fff;margin-top:8px;font-size:16px}
-textarea.fld{min-height:64px;resize:vertical}
-.cam{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.shot{position:relative;width:86px;height:86px;border-radius:10px;overflow:hidden;background:#ddd}
+.fld,.search input{width:100%;border:1px solid var(--line);border-radius:14px;padding:13px 14px;background:var(--bg);margin-top:10px;font-size:16px;color:var(--ink)}
+textarea.fld{min-height:64px;resize:none}
+.cam{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#gCam{margin-top:10px}
+.shot{position:relative;width:88px;height:88px;border-radius:14px;overflow:hidden;background:var(--fill)}
 .shot img{width:100%;height:100%;object-fit:cover;display:block}
-.shot button{position:absolute;top:3px;right:3px;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:14px}
-.add{width:86px;height:86px;border-radius:10px;border:2px dashed #cbd5e1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--mute);position:relative;overflow:hidden}
-.add span{font-size:26px}
-.add input{position:absolute;inset:0;opacity:0;font-size:0}
-.gal{font-size:13px;color:var(--acc);position:relative;overflow:hidden;padding:6px 2px}
-.gal input{position:absolute;inset:0;opacity:0;font-size:0}
-.save{width:100%;margin-top:14px;padding:15px;border-radius:12px;background:var(--acc);color:#fff;font-weight:700;font-size:17px}
-.save:disabled{background:#93c5fd}
+.shot button{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.85);color:#fff;font-size:14px;padding:0}
+.add{width:88px;height:88px;border-radius:14px;background:var(--accbg);color:var(--acc);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:13px;font-weight:650;position:relative;overflow:hidden}
+.add .i{width:26px;height:26px}
+.add input,.gal input{position:absolute;inset:0;opacity:0;font-size:0}
+.gal{font-size:14px;font-weight:600;color:var(--acc);position:relative;overflow:hidden;padding:12px 4px}
+.save{width:100%;margin-top:14px;min-height:54px;padding:14px;border-radius:16px;background:var(--btn);color:#fff;font-weight:700;font-size:17px}
+#fsave{position:sticky;bottom:0;z-index:2;box-shadow:0 0 0 6px var(--card)}   /* always in reach */
+#note{min-height:50px;height:50px}
+.save:active{opacity:.8}
+.save:disabled{opacity:.55}
+.save.quiet{background:var(--fill);color:var(--ink)}
 .err{color:var(--bad);font-size:14px;margin-top:8px}
-.pod{border-top:1px solid var(--line);padding-top:8px;margin-top:8px;font-size:14px}
+.err:empty{margin:0}
+.pod{border-top:1px solid var(--line);padding-top:10px;margin-top:10px;font-size:15px}
 .pod:first-of-type{border-top:0;margin-top:0;padding-top:0}
-.thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
-.thumbs button{width:72px;height:72px;border-radius:8px;background:#e5e7eb;overflow:hidden;padding:0;font-size:11px;color:var(--mute)}
+#dnList:not(:empty),#gWrap{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.thumbs button{width:76px;height:76px;border-radius:12px;background:var(--fill);overflow:hidden;padding:0;font-size:12px;color:var(--mute)}
 .thumbs img{width:100%;height:100%;object-fit:cover;display:block}
 .big{position:fixed;inset:0;z-index:40;background:#000;display:none;align-items:center;justify-content:center}
 .big.on{display:flex}
 .big img{max-width:100%;max-height:100%}
-.big button{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;font-size:20px}
-.search{display:flex;gap:8px;padding:12px}
-.search input{flex:1;border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:16px;background:#fff}
-.search button{background:var(--acc);color:#fff;border-radius:10px;padding:0 16px;font-weight:700}
-.hint{color:var(--mute);font-size:13px;padding:0 14px}
-.toast button{pointer-events:auto}
-.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;z-index:50;display:none;max-width:90%;text-align:center}
-.pin{position:fixed;inset:0;z-index:60;background:#111827;color:#fff;display:none;align-items:center;justify-content:center;padding:24px}
+.big button{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:50%;background:rgba(60,60,60,.7);color:#fff;font-size:20px}
+.search{display:flex;gap:8px;padding:6px 14px 10px}
+.search input{flex:1;min-width:0;margin:0;background:var(--card)}
+.search button{background:var(--btn);color:#fff;border-radius:14px;padding:0 18px;font-weight:700}
+.hint{color:var(--mute);font-size:14px;padding:0 14px}
+.toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:999px;font-size:15px;font-weight:600;z-index:50;display:none;width:max-content;max-width:92%;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.pin{position:fixed;inset:0;z-index:60;background:var(--bg);display:none;align-items:center;justify-content:center;padding:24px;overflow-y:auto}
 .pin.on{display:flex}
-.pbox{width:100%;max-width:320px;text-align:center}
-.lang{display:flex;gap:4px;background:rgba(127,127,127,.18);border-radius:999px;padding:4px;width:max-content}
-.lang button{padding:8px 18px;border-radius:999px;font-size:15px;font-weight:600}
-.lang button.on{background:var(--acc);color:#fff}
-.pbox h2{margin:6px 0 4px;font-size:24px}
-.pbox input{width:100%;margin-top:22px;font-size:34px;letter-spacing:10px;text-align:center;padding:12px;border-radius:14px;border:0;background:#1f2937;color:#fff;-webkit-text-security:disc}
-.pbox .err{color:#fca5a5;min-height:20px}
-#refresh.busy{animation:sp 0.8s linear infinite;opacity:.7}
-.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:1px}
-.d-on{background:#16a34a}.d-mid{background:#f59e0b}.d-off{background:#9ca3af}
-.spin{display:inline-block;width:16px;height:16px;border:2px solid rgba(0,0,0,.15);border-top-color:var(--acc);border-radius:50%;animation:sp 0.8s linear infinite;vertical-align:-3px}
+.pbox{width:100%;max-width:320px;text-align:center;color:var(--mute);font-size:15px}
+.logo{width:72px;height:72px;border-radius:22px;background:var(--btn);color:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+.logo .i{width:38px;height:38px}
+.pbox h2{margin:0 0 4px;font-size:28px;letter-spacing:-.02em;color:var(--ink)}
+.pbox input{width:100%;margin-top:22px;font-size:34px;letter-spacing:10px;text-align:center;padding:12px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);-webkit-text-security:disc}
+.pbox .err{min-height:20px}
+.pbox .lang{margin:20px auto 0;width:max-content}
+.busy .i{animation:sp .8s linear infinite;opacity:.7}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:1px}
+.d-on{background:#22a55b}.d-mid{background:#f59e0b}.d-off{background:#9ca3af}
+.spin{display:inline-block;width:18px;height:18px;border:2px solid var(--spin);border-top-color:var(--acc);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-3px}
+.save .spin{border-color:rgba(255,255,255,.35);border-top-color:#fff}
 @keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.panel{animation:none}.meter i{transition:none}}
 
-#ask{position:fixed;inset:0;z-index:99;background:#111827;color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}
+#ask{position:fixed;inset:0;z-index:99;background:var(--bg);color:var(--ink);display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}
 #ask[hidden]{display:none}
-#ask input{width:100%;max-width:340px;margin-top:18px;padding:12px;border-radius:12px;border:0;font-size:16px;color:#111827}
-#ask button{margin-top:12px;padding:12px 28px;border-radius:12px;background:#2563eb;color:#fff;font-weight:700}
-#ask p{color:#9ca3af;font-size:14px}
+#ask input{width:100%;max-width:340px;margin-top:18px;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:16px;color:var(--ink)}
+#ask button{margin-top:12px;padding:12px 28px;border-radius:14px;background:var(--btn);color:#fff;font-weight:700}
+#ask p{color:var(--mute);font-size:14px}
 </style>
 </head>
 <body>
+<svg style="display:none"><symbol id="i-truck" viewBox="0 0 24 24"><path d="M2 6h12v11H2zM14 10h4l4 4v3h-8M7 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M16 3.5a4 4 0 0 1 0 7M22 21v-1a6 6 0 0 0-4-5.6"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-.7 5M20 4v7h-7"/></symbol><symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol><symbol id="i-nav" viewBox="0 0 24 24"><path d="M21 3L3 10.5l7.5 3L13.5 21z"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><path d="M6 3h3l2 5-2.5 1.5a12 12 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11"/></symbol><symbol id="i-hand" viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM3 21a8 8 0 0 1 10-7.7M14.5 18.5l2.5 2.5 4.5-5"/></symbol><symbol id="i-box" viewBox="0 0 24 24"><path d="M12 2.5l8.5 4.7v9.6L12 21.5l-8.5-4.7V7.2zM3.5 7.2L12 12l8.5-4.8M12 12v9.5"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-cam" viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v12H3zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-sign" viewBox="0 0 24 24"><path d="M12 3v18M5 5h12l3 3-3 3H5z"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><path d="M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21.5s7-6.5 7-11.5a7 7 0 0 0-14 0c0 5 7 11.5 7 11.5zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></symbol></svg>
 <div id="vRun">
   <header>
-    <div class="row"><div class="ttl" data-i18n="Deliveries">Deliveries</div><button class="who" id="who"></button><button class="ib" id="refresh" title="Refresh">⟳</button></div>
-    <div class="row dnav"><button class="ib" id="prev">‹</button><div class="dl" id="dlabel"></div><button class="ib" id="next">›</button></div>
+    <div class="row"><div class="row dnav"><button class="ib" id="prev" aria-label="Previous day"><svg class="i" aria-hidden="true"><use href="#i-prev"/></svg></button><div class="dl" id="dlabel"></div><button class="ib" id="next" aria-label="Next day"><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button></div>
+      <button class="who" id="who"></button><button class="ib" id="refresh" title="Refresh"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg></button></div>
     <div class="vans" id="vans"></div>
+    <div class="meter"><i id="meter"></i></div>
   </header>
   <div class="qbar" id="qbar"></div>
   <div class="bar"><div class="prog" id="prog"></div>
@@ -163,36 +206,54 @@ textarea.fld{min-height:64px;resize:vertical}
   <main id="found"></main>
 </div>
 <div id="vAdmin" style="display:none">
-  <header><div class="row"><div class="ttl" data-i18n="Drivers">Drivers</div><button class="ib" id="aRefresh" title="Refresh">⟳</button></div></header>
+  <header><div class="row"><div class="ttl" data-i18n="Drivers">Drivers</div><button class="ib" id="aRefresh" title="Refresh"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg></button></div></header>
   <div class="hint" style="padding:10px 14px 0" data-i18n="Locations come in while a driver has the app open. A locked phone stops sending, so check how long ago each one was.">Locations come in while a driver has the app open. A locked phone stops sending, so check how long ago each one was.</div>
   <main id="aList"></main>
 </div>
-<nav class="tabs"><button data-v="run" class="on"><span>🚚</span><bdi data-i18n="Runs">Runs</bdi></button><button data-v="find"><span>🔎</span><bdi data-i18n="Find a delivery">Find a delivery</bdi></button><button data-v="admin" id="tabAdmin" style="display:none"><span>👁</span><bdi data-i18n="Drivers">Drivers</bdi></button></nav>
+<nav class="tabs"><button data-v="run" class="on"><svg class="i" aria-hidden="true"><use href="#i-truck"/></svg><bdi data-i18n="Runs">Runs</bdi></button><button data-v="find"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><bdi data-i18n="Find a delivery">Find a delivery</bdi></button><button data-v="admin" id="tabAdmin" style="display:none"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg><bdi data-i18n="Drivers">Drivers</bdi></button></nav>
 
 <div class="sheet" id="sheet"><div class="panel" id="panel"></div></div>
 <div class="big" id="big"><img id="bigImg" alt=""><button id="bigX">✕</button></div>
 <div class="toast" id="toast"></div>
-<div class="pin" id="pin"><div class="pbox"><div style="font-size:40px">🚚</div><h2 data-i18n="Deliveries">Deliveries</h2><div style="color:#9ca3af;font-size:14px" data-i18n="Enter your driver PIN">Enter your driver PIN</div>
+<div class="pin" id="pin"><div class="pbox"><div class="logo"><svg class="i" aria-hidden="true"><use href="#i-truck"/></svg></div><h2 data-i18n="Deliveries">Deliveries</h2><div data-i18n="Enter your driver PIN">Enter your driver PIN</div>
   <input id="pinIn" type="tel" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="••••••">
   <div class="err" id="pinErr"></div><button class="save" id="pinGo" data-i18n="Sign in">Sign in</button>
-  <div style="color:#9ca3af;font-size:13px;margin-top:14px" data-i18n="No PIN? Ask the office.">No PIN? Ask the office.</div>
-  <div class="lang" data-lang style="margin:18px auto 0"></div>
-  <div id="pinVer" style="color:#6b7280;font-size:12px;margin-top:22px"></div></div></div>
+  <div style="margin-top:16px" data-i18n="No PIN? Ask the office.">No PIN? Ask the office.</div>
+  <div class="lang" data-lang></div>
+  <div id="pinVer" style="font-size:13px;margin-top:20px"></div></div></div>
 <button class="upd" id="upd" type="button"></button>
 
 
 <div id="ask" hidden><div>
-  <div style="font-size:40px">🚚</div>
+  <div class="logo"><svg class="i"><use href="#i-truck"/></svg></div>
   <h2 style="margin:6px 0">Deliveries</h2>
   <p>Open the driver link the office sent you, or paste it here.<br>请打开办公室发给您的司机链接，或粘贴到这里。</p>
   <input id="code" placeholder="Paste the driver link" autocomplete="off">
   <div><button id="codeGo">Open</button></div>
-  <p id="askErr" style="color:#fca5a5"></p>
+  <p id="askErr" style="color:var(--bad)"></p>
 </div></div>
 <script type="text/plain" id="main">
 var KEY = window.__drvKey, TODAY = window.__drvToday(), PAGE = "", INIT = null, TOK = '';
 var S = { date: TODAY, data: null, van: '', filter: 'run' };
 try { S.van = localStorage.getItem('drvVan') || ''; S.filter = localStorage.getItem('drvFilter') || 'run'; } catch (e) {}
+function ic(n) { return '<svg class="i" aria-hidden="true"><use href="#i-' + n + '"/></svg>'; }
+/* Light / dark: each phone keeps its own choice; Auto follows the phone */
+var THEME = 'auto', DARKQ = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
+try { THEME = localStorage.getItem('drvTheme') || 'auto'; } catch (e) {}
+function showTheme() {
+  var dark = THEME === 'dark' || (THEME !== 'light' && !!DARKQ && DARKQ.matches), m = document.querySelector('meta[name="theme-color"]');
+  document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  if (m) m.content = dark ? '#0b0e14' : '#f4f5f7';
+}
+showTheme();
+if (DARKQ && DARKQ.addEventListener) DARKQ.addEventListener('change', showTheme);
+function setTheme(t) { THEME = t; ls('drvTheme', t); showTheme(); themeButtons(); }
+function themeButtons() {
+  [].forEach.call(document.querySelectorAll('[data-themes]'), function (d) {
+    d.innerHTML = [['auto', '', T('Auto')], ['light', ic('sun'), T('Light')], ['dark', ic('moon'), T('Dark')]].map(function (x) { return '<button data-m="' + x[0] + '"' + (THEME === x[0] ? ' class="on"' : '') + '>' + x[1] + x[2] + '</button>'; }).join('');
+    d.onclick = function (e) { var b = e.target.closest('button'); if (b) setTheme(b.getAttribute('data-m')); };
+  });
+}
 function $(id) { return document.getElementById(id); }
 function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 /* English / Chinese (Simplified). T('English text', {n: 1}) gives the text in the phone's language; anything without a
@@ -238,7 +299,19 @@ var ZH = {
   'Today': '今天',
   'Tomorrow': '明天',
   'Yesterday': '昨天',
-  '<b>{a} of {b}</b> delivered · {c} ordered': '已送 <b>{a}/{b}</b> · {c} 个订单',
+  '<b>{a} of {b}</b> delivered': '已送 <b>{a}/{b}</b>',
+  'Appearance': '外观',
+  'Auto': '自动',
+  'Light': '浅色',
+  'Dark': '深色',
+  'Call': '打电话',
+  'Front door': '前门',
+  'Back door': '后门',
+  'Cool room': '冷库',
+  'Closed': '关门',
+  'No one there': '没有人',
+  'No access': '无法进入',
+  'Refused': '拒收',
   ', {n} no answer': '，{n} 个未回复',
   'No runs on {d}.': '{d} 没有路线。',
   'No confirmed orders on this run yet.<br><br>Tap <b>All stops</b> to see everyone.': '这条路线还没有确认的订单。<br><br>点<b>全部站点</b>查看所有客户。',
@@ -377,6 +450,10 @@ function fmt(d) { return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMont
 function addDays(s, n) { var d = dmy(s); d.setDate(d.getDate() + n); return fmt(d); }
 var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 function nice(s) { var d = dmy(s); return d && LANG === 'zh' ? (d.getMonth() + 1) + '月' + d.getDate() + '日 星期' + '日一二三四五六'.charAt(d.getDay()) : d ? DAYS[d.getDay()] + ' ' + d.getDate() + ' ' + MON[d.getMonth()] : s; }
+function niceShort(s) {   // for the top of the screen: "Thu 17 Dec"
+  var d = dmy(s); if (!d) return s;
+  return LANG === 'zh' ? (d.getMonth() + 1) + '月' + d.getDate() + '日 周' + '日一二三四五六'.charAt(d.getDay()) : DAYS[d.getDay()].slice(0, 3) + ' ' + d.getDate() + ' ' + MON[d.getMonth()];
+}
 function nowHm() { var d = new Date(); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
 
 /* ---- driver PIN (a sign-in lasts 24 hours; the name comes from the office's Drivers tab) ---- */
@@ -421,7 +498,7 @@ function pinGo() {
   var v = $('pinIn').value.replace(/\D/g, '');
   if (v.length < 4) { $('pinErr').textContent = T('Enter your PIN.'); return; }
   if ($('pinGo').disabled) return;
-  $('pinGo').disabled = true; $('pinErr').textContent = ''; $('pinGo').innerHTML = '<span class="spin" style="border-color:rgba(255,255,255,.3);border-top-color:#fff"></span> ' + T('Signing in…');
+  $('pinGo').disabled = true; $('pinErr').textContent = ''; $('pinGo').innerHTML = '<span class="spin"></span> ' + T('Signing in…');
   $('pinIn').blur();
   var want = S.date;
   run('drvLogin', v, want).then(function (r) {
@@ -435,14 +512,15 @@ function pinGo() {
 }
 $('pinGo').onclick = pinGo;
 $('pinIn').oninput = function () { if ($('pinIn').value.replace(/\D/g, '').length === 6) pinGo(); };   // 6 digits: signs in by itself; shorter PINs: tap Sign in
-function showWho() { $('who').textContent = driver() ? '👤 ' + driver() : T('Not signed in'); }
+function showWho() { $('who').innerHTML = ic('user') + '<span>' + (driver() ? esc(driver()) : T('Not signed in')) + '</span>'; }
 $('who').onclick = function () {
   if (!driver()) { needPin(); return; }
-  $('panel').innerHTML = '<div class="ph"><h2>' + esc(driver()) + '</h2><button class="x" id="sx">✕</button></div>' +
-    '<div class="box"><div class="lbl">Language · 语言</div><div class="lang" data-lang style="margin-top:8px"></div></div>' +
+  $('panel').innerHTML = '<div class="ph"><h2>' + esc(driver()) + '</h2><button class="x" id="sx">' + ic('x') + '</button></div>' +
+    '<div class="box"><div class="lbl">Language · 语言</div><div class="lang" data-lang></div></div>' +
+    '<div class="box"><div class="lbl">' + T('Appearance') + '</div><div class="lang" data-themes></div></div>' +
     '<div class="box">' + T('Signed in on this phone.') + (VERSION ? '<div style="color:var(--mute);font-size:13px;margin-top:6px">' + T('App version {v}', { v: esc(VERSION) }) + '</div>' : '') + '</div>' +
-    '<button class="save" id="lo" style="background:#4b5563">' + T('Sign out') + '</button>';
-  langButtons();
+    '<button class="save quiet" id="lo">' + T('Sign out') + '</button>';
+  langButtons(); themeButtons();
   $('sheet').classList.add('on'); $('sx').onclick = closeSheet;
   $('lo').onclick = function () { ls('drvName', null); needPin(); };
 };
@@ -476,37 +554,53 @@ function vans() {
   return v;
 }
 function render() {
-  $('dlabel').innerHTML = esc(nice(S.date)) + '<small>' + (S.date === TODAY ? T('Today') : S.date === addDays(TODAY, 1) ? T('Tomorrow') : S.date === addDays(TODAY, -1) ? T('Yesterday') : esc(S.date)) + '</small>';
+  $('dlabel').innerHTML = esc(niceShort(S.date)) + '<small>' + (S.date === TODAY ? T('Today') : S.date === addDays(TODAY, 1) ? T('Tomorrow') : S.date === addDays(TODAY, -1) ? T('Yesterday') : esc(S.date)) + '</small>';
   [].forEach.call(document.querySelectorAll('#seg button'), function (b) { b.classList.toggle('on', b.getAttribute('data-f') === S.filter); });
   if (!S.data) return;
   var vs = vans();
   if (vs.length && vs.indexOf(S.van) === -1) S.van = vs[0];
-  $('vans').innerHTML = vs.map(function (v) {
+  $('vans').innerHTML = vs.length < 2 ? '' : vs.map(function (v) {
     var n = S.data.stops.filter(function (s) { return s.vehicle === v && kind(s).go === 1; }).length;
     return '<button class="van' + (v === S.van ? ' on' : '') + '" data-v="' + esc(v) + '">' + esc(v) + ' · ' + n + '</button>';
   }).join('') || '';
   var stops = S.data.stops.filter(function (s) { return s.vehicle === S.van; });
   var todo = stops.filter(function (s) { return kind(s).go === 1; });   // confirmed orders only
   var done = todo.filter(function (s) { var p = lastPod(s); return p && p.result !== 'Not delivered'; }).length;
-  var orders = stops.filter(function (s) { return kind(s).go === 1; }).length, unsure = stops.filter(function (s) { return kind(s).go === 2; }).length;
-  $('prog').innerHTML = stops.length ? T('<b>{a} of {b}</b> delivered · {c} ordered', { a: done, b: todo.length, c: orders }) + (unsure ? T(', {n} no answer', { n: unsure }) : '') : '';
+  $('meter').style.width = (todo.length ? 100 * done / todo.length : 0) + '%';
+  var unsure = stops.filter(function (s) { return kind(s).go === 2; }).length;
+  $('prog').innerHTML = stops.length ? (vs.length < 2 ? esc(S.van) + ' · ' : '') + T('<b>{a} of {b}</b> delivered', { a: done, b: todo.length }) + (unsure ? T(', {n} no answer', { n: unsure }) : '') : '';
   var show = S.filter === 'all' ? stops : stops.filter(function (s) { return kind(s).go === 1 || lastPod(s); });
   if (!vs.length) { $('list').innerHTML = '<div class="empty">' + T('No runs on {d}.', { d: esc(nice(S.date)) }) + '</div>'; return; }
   if (!show.length) { $('list').innerHTML = '<div class="empty">' + T('No confirmed orders on this run yet.<br><br>Tap <b>All stops</b> to see everyone.') + '</div>'; return; }
-  var nextDone = false;
+  var nextRef = S.date === TODAY ? nextOf(show) : '';
   $('list').innerHTML = show.map(function (s) {
-    var k = kind(s), p = lastPod(s), nx = !p && k.go === 1 && S.date === TODAY && !nextDone && (nextDone = true);
+    var k = kind(s), p = lastPod(s), quick = !p && k.go === 1 && S.date === TODAY, nx = s.ref === nextRef, over = p && p.result !== 'Not delivered', ph = nx ? phones(s)[0] : '';
     var cls = 'stop' + (nx ? ' next' : '') + (!k.go && !p ? ' no' : '') + (k.go === 2 ? ' unsure' : '') + (p ? (p.result === 'Handed over' ? ' done' : p.result === 'Left at premises' ? ' left' : ' fail') : '');
     var ad = [s.address, s.suburb].filter(Boolean).join(', ');
     var dn = dnotesOf(s), steps = dn.filter(isGuide).length;
     var note = [s.runNote, s.notes].concat(dn.filter(function (n) { return !isGuide(n); }).map(function (n) { return DN_ICON[n.type] + ' ' + n.text; })).filter(Boolean).join('\n');
     if (steps) note = '🧭 ' + T(steps === 1 ? 'How to find it: {n} step' : 'How to find it: {n} steps', { n: steps }) + (note ? '\n' + note : '');
-    return '<button class="' + cls + '" data-ref="' + esc(s.ref) + '"><div class="seq">' + esc(s.seq || '–') + '</div><div class="sb"><div class="nm">' + esc(s.name) + '</div>' +
-      (ad ? '<div class="ad">' + esc(ad) + '</div>' : '') + (note ? '<div class="nt">' + esc(note.length > 120 ? note.slice(0, 118) + '…' : note) + '</div>' : '') + '</div>' +
-      '<div class="rt">' + (p ? podTag(p) : '<span class="tag t-' + k.c + '">' + T(k.t) + '</span>') +
-      (!p && k.go === 1 && S.date === TODAY ? '<span class="qd" role="button" data-q="' + esc(s.ref) + '">✓ ' + T('Delivered') + '</span>' : '') + '</div></button>';
+    return '<div role="button" tabindex="0" class="' + cls + '" data-ref="' + esc(s.ref) + '"><div class="st"><div class="seq">' + esc(s.seq || '–') + '</div><div class="sb"><div class="nm">' + esc(s.name) + '</div>' +
+      (ad && !over ? '<div class="ad">' + esc(ad) + '</div>' : '') + (note && !over ? '<div class="nt">' + esc(note.length > 120 ? note.slice(0, 118) + '…' : note) + '</div>' : '') + '</div>' +
+      '<div class="rt">' + (p ? podTag(p) : k.go === 1 && S.filter !== 'all' ? '' : '<span class="tag t-' + k.c + '">' + T(k.t) + '</span>') +
+      (quick && !nx ? '<button class="qd rd" data-q="' + esc(s.ref) + '" aria-label="' + T('Delivered') + '">' + ic('check') + '</button>' : '') + '</div></div>' +
+      (nx ? '<div class="acts">' + (ad ? '<a class="act" target="_blank" href="' + mapUrl(s) + '">' + ic('nav') + T('Directions') + '</a>' : '') +
+        (ph ? '<a class="act" href="tel:' + esc(ph) + '">' + ic('phone') + T('Call') + '</a>' : '') + '</div>' +
+        '<div class="acts" style="margin-top:8px"><button class="act lf" data-q="' + esc(s.ref) + '">' + ic('cam') + T('Left there') + '</button>' +
+        '<button class="act go qd" data-q="' + esc(s.ref) + '">' + ic('check') + T('Delivered') + '</button></div>' : '') + '</div>';
   }).join('');
+  var at = S.date + '|' + S.van;
+  if (nextRef && render.at !== at) { if (document.querySelector('.stop.done,.stop.left,.stop.fail')) toNext(); render.at = at; }   // part-way through a run: open at the next stop
 }
+/* The next stop: the first one still to do after the last one recorded (drivers don't always start at stop 1) */
+function nextOf(show) {
+  var last = -1, when = '';
+  show.forEach(function (s, i) { var p = lastPod(s), t = p ? String(p.time).slice(-5) : ''; if (p && t >= when) { when = t; last = i; } });
+  var todo = function (s) { return kind(s).go === 1 && !lastPod(s); };
+  var n = show.filter(function (s, i) { return i > last && todo(s); })[0] || show.filter(todo)[0];
+  return n ? n.ref : '';
+}
+function toNext() { setTimeout(function () { var n = document.querySelector('.stop.next'); if (n && n.scrollIntoView) n.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 30); }
 function load(quiet) {
   var cached = ls('drvList_' + S.date);
   if (!S.data || S.data.date !== S.date) {
@@ -548,8 +642,15 @@ $('vans').onclick = function (e) { var b = e.target.closest('.van'); if (!b) ret
 $('seg').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; S.filter = b.getAttribute('data-f'); ls('drvFilter', S.filter); render(); };
 $('list').onclick = function (e) {
   var q = e.target.closest('.qd'); if (q) { e.stopPropagation(); quickDone(q.getAttribute('data-q')); return; }
+  if (e.target.closest('a')) return;   // Directions, Call
+  var l = e.target.closest('.lf');
+  if (l) {   // "Left there": straight to the camera, since it needs a photo
+    openStop(l.getAttribute('data-q')); if (!F) return;
+    pick('Left at premises'); $('camIn').click(); return;
+  }
   var b = e.target.closest('.stop'); if (!b) return; openStop(b.getAttribute('data-ref'));
 };
+$('list').onkeydown = function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('stop')) { e.preventDefault(); openStop(e.target.getAttribute('data-ref')); } };
 /* One tap "✓ Delivered" (handed over, no photo) from the list. It waits 5 seconds before uploading, so Undo can take it back. */
 var HOLD_MS = 5000;
 function quickDone(ref) {
@@ -579,7 +680,7 @@ function mapUrl(s) { return 'https://www.google.com/maps/search/?api=1&query=' +
 function phones(s) { return (String(s.phone || '').match(/\+?\d[\d ]{7,}\d/g) || []).map(function (p) { return p.replace(/\s/g, ''); }).filter(function (p, i, a) { return a.indexOf(p) === i; }); }
 function podHtml(p) {
   return '<div class="pod"><b>' + esc(T(p.result)) + '</b> · ' + esc(p.time) + (p.driver ? ' · ' + esc(p.driver) : '') + (p.pending ? ' · <i>' + T('waiting to upload') + '</i>' : '') +
-    (p.by ? '<br>' + (p.result === 'Handed over' ? T('Received by: ') : p.result === 'Left at premises' ? T('Left at: ') : T('Why: ')) + esc(p.by) : '') +
+    (p.by ? '<br>' + (p.result === 'Handed over' ? T('Received by: ') : p.result === 'Left at premises' ? T('Left at: ') : T('Why: ')) + esc((CHIPS[p.result] || []).indexOf(p.by) !== -1 ? T(p.by) : p.by) : '') +
     (p.note ? '<br>' + esc(p.note) : '') +
     ((p.photos && p.photos.length) || (p.local && p.local.length) ? '<div class="thumbs">' + (p.local || []).map(function (u) { return '<button data-src="' + u + '"><img src="' + u + '"></button>'; }).join('') +
       (p.local ? '' : p.photos.map(function (id) { return '<button data-pid="' + esc(id) + '">' + T('Photo') + '</button>'; }).join('')) + '</div>' : '') + '</div>';
@@ -590,33 +691,33 @@ function openStop(ref) {
   var k = kind(s), ad = [s.address, s.suburb].filter(Boolean).join(', '), pods = (s.pods || []).concat(pendingFor(ref));
   F = { ref: ref, result: '', photos: [], busy: false };
   $('panel').innerHTML =
-    '<div class="ph"><h2>' + esc(s.name) + '</h2><button class="x" id="sx">✕</button></div>' +
+    '<div class="ph"><h2>' + esc(s.name) + '</h2><button class="x" id="sx">' + ic('x') + '</button></div>' +
     '<div style="color:var(--mute);font-size:14px;margin-top:2px">' + esc(s.vehicle) + ' · ' + T('stop {n}', { n: esc(s.seq || '–') }) + (s.id ? ' · #' + esc(s.id) : '') + ' · <span class="tag t-' + k.c + '">' + T(k.t) + '</span></div>' +
     '<div class="box">' + (ad ? '<div>' + esc(ad) + '</div>' : '<div style="color:var(--mute)">' + T('No address on the Order list') + '</div>') +
-      '<div class="links">' + (ad ? '<a class="lk" target="_blank" href="' + mapUrl(s) + '">🧭 ' + T('Directions') + '</a>' : '') +
-      phones(s).map(function (p) { return '<a class="lk" href="tel:' + esc(p) + '">📞 ' + esc(p) + '</a>'; }).join('') + '</div>' +
+      '<div class="links">' + (ad ? '<a class="lk" target="_blank" href="' + mapUrl(s) + '">' + ic('nav') + T('Directions') + '</a>' : '') +
+      phones(s).map(function (p) { return '<a class="lk" href="tel:' + esc(p) + '">' + ic('phone') + esc(p) + '</a>'; }).join('') + '</div>' +
       (s.runNote ? '<div class="nt" style="margin-top:10px">' + T('Today') + ': ' + esc(s.runNote) + '</div>' : '') +
       (s.notes ? '<div class="nt" style="margin-top:8px">' + linky(s.notes) + '</div>' : '') +
       '<div id="dnList">' + dnHtml(s) + '</div>' +
       '<button class="lk" id="gOpen" style="margin-top:10px;display:none"></button><div id="gWrap" style="display:none"><div id="gList">' + guideHtml(s) + '</div></div></div>' +
     '<div class="box"><div class="lbl">' + (pods.length ? T('Record again') : T('What happened?')) + '</div>' +
-      '<div class="res" id="res"><button data-r="Handed over"><span>🤝</span>' + T('Handed over') + '</button><button data-r="Left at premises"><span>📦</span>' + T('Left there') + '</button><button data-r="Not delivered"><span>✗</span>' + T('Not delivered') + '</button></div>' +
-      '<input class="fld" id="by" style="display:none">' +
-      '<div id="fmore" style="display:none"><div class="lbl" style="margin-top:14px">' + T('Photos') + ' <span id="pneed" style="text-transform:none;font-weight:600"></span></div>' +
+      '<div class="res" id="res"><button data-r="Handed over">' + ic('hand') + T('Handed over') + '</button><button data-r="Left at premises">' + ic('box') + T('Left there') + '</button><button data-r="Not delivered">' + ic('x') + T('Not delivered') + '</button></div>' +
+      '<div class="chips" id="chips" style="display:none"></div><input class="fld" id="by" style="display:none">' +
+      '<div id="fmore" style="display:none"><div class="lbl" style="margin-top:14px">' + T('Photos') + ' <span id="pneed"></span></div>' +
       '<div class="cam" id="cam"></div>' +
       '<textarea class="fld" id="note" placeholder="' + T('Note about this delivery (optional)') + '"></textarea></div>' +
       '<div class="err" id="ferr"></div>' +
       '<button class="save" id="fsave">' + T('Save') + '</button></div>' +
     (pods.length ? '<div class="box"><div class="lbl">' + T('Recorded') + '</div>' + pods.map(podHtml).join('') + '</div>' : '') +
-    '<div class="extra"><button class="lk" id="dnAdd">＋ ' + T('Add a note') + '</button><button class="lk" id="gAdd">🧭 ' + T('Add how to find it') + '</button></div>' +
+    '<div class="extra"><button class="lk" id="dnAdd">' + ic('plus') + T('Add a note') + '</button><button class="lk" id="gAdd">' + ic('sign') + T('Add how to find it') + '</button></div>' +
     '<div class="box" id="dnForm" style="display:none"><div class="lbl">' + T('New note for every driver') + '</div>' +
       '<div class="dnt" id="dnType">' + DN_TYPES.filter(function (t) { return t !== DN_GUIDE; }).map(function (t) { return '<button data-t="' + t + '">' + DN_ICON[t] + ' ' + T(t) + '</button>'; }).join('') + '</div>' +
       '<textarea class="fld" id="dnText" placeholder="' + T('e.g. new address, dock 4 round the back, gate code 1234') + '"></textarea>' +
-      '<div class="err" id="dnErr"></div><button class="save" id="dnSave" style="margin-top:8px;padding:12px;font-size:15px">' + T('Save note') + '</button></div>' +
-    '<div class="box" id="gForm" style="display:none"><div class="lbl">🧭 ' + T('New step for how to find it') + '</div>' +
+      '<div class="err" id="dnErr"></div><button class="save" id="dnSave">' + T('Save note') + '</button></div>' +
+    '<div class="box" id="gForm" style="display:none"><div class="lbl">' + T('New step for how to find it') + '</div>' +
       '<textarea class="fld" id="gText" placeholder="' + T('e.g. Turn into the lane beside the petrol station. Loading door is the green roller door on the left.') + '"></textarea>' +
       '<div class="cam" id="gCam"></div>' +
-      '<div class="err" id="gErr"></div><button class="save" id="gSave" style="margin-top:8px;padding:12px;font-size:15px">' + T('Save step') + '</button></div>';
+      '<div class="err" id="gErr"></div><button class="save" id="gSave">' + T('Save step') + '</button></div>';
   $('sheet').classList.add('on');
   $('panel').scrollTop = 0;
   $('sx').onclick = closeSheet;
@@ -663,7 +764,7 @@ function openStop(ref) {
 var G = { photos: [] };   // the step being written
 function drawGCam() {
   var h = G.photos.map(function (u, i) { return '<div class="shot"><img src="' + u + '" data-src="' + u + '"><button data-i="' + i + '">✕</button></div>'; }).join('');
-  if (G.photos.length < 3) h += '<label class="add"><span>📷</span>' + T('Take photo') + '<input type="file" accept="image/*" capture="environment" id="gCamIn"></label>' +
+  if (G.photos.length < 3) h += '<label class="add">' + ic('cam') + T('Take photo') + '<input type="file" accept="image/*" capture="environment" id="gCamIn"></label>' +
     '<label class="gal">' + T('or choose from photos') + '<input type="file" accept="image/*" id="gGalIn"></label>';
   $('gCam').innerHTML = h;
   [].forEach.call(document.querySelectorAll('#gCam .shot button'), function (b) { b.onclick = function () { G.photos.splice(+b.getAttribute('data-i'), 1); drawGCam(); }; });
@@ -682,7 +783,7 @@ function isGuide(n) { return n.type === DN_GUIDE; }
 function guideBtn(s) {   // "🧭 How to find it · 3 steps" - only for customers that have a guide
   var n = dnotesOf(s).filter(isGuide).length, b = $('gOpen'); if (!b) return;
   b.style.display = n ? '' : 'none';
-  b.textContent = '🧭 ' + T(n === 1 ? 'How to find it · {n} step' : 'How to find it · {n} steps', { n: n }) + ($('gWrap').style.display === 'none' ? '  ›' : '  ▾');
+  b.innerHTML = ic('sign') + T(n === 1 ? 'How to find it · {n} step' : 'How to find it · {n} steps', { n: n }) + ($('gWrap').style.display === 'none' ? '  ›' : '  ▾');
 }
 function guideHtml(s) {
   var list = dnotesOf(s).filter(isGuide);
@@ -722,17 +823,25 @@ function dnHtml(s) {
       '<div style="white-space:pre-wrap;margin-top:2px">' + linky(n.text) + '</div></div>';
   }).join('');
 }
+var CHIPS = { 'Left at premises': ['Front door', 'Back door', 'Cool room', 'Loading dock'], 'Not delivered': ['Closed', 'No one there', 'No access', 'Refused'] };
 function pick(r) {
   F.result = r;
   [].forEach.call(document.querySelectorAll('#res button'), function (b) { b.classList.toggle('on', b.getAttribute('data-r') === r); });
   var by = $('by'); by.style.display = 'block'; $('fmore').style.display = 'block';
   by.placeholder = r === 'Handed over' ? T('Received by (name)') : r === 'Left at premises' ? T('Where you left it, e.g. back door, cool room') : T('Why not? e.g. closed, no one there');
+  var ch = CHIPS[r] || [];   // common answers, one tap instead of typing
+  $('chips').style.display = ch.length ? '' : 'none';
+  $('chips').innerHTML = ch.map(function (t) { return '<button data-c="' + t + '">' + T(t) + '</button>'; }).join('');
+  if (by.value && Object.keys(CHIPS).some(function (k) { return k !== r && CHIPS[k].some(function (t) { return T(t) === by.value; }); })) by.value = '';
+  var mark = function () { [].forEach.call($('chips').children, function (b) { b.classList.toggle('on', by.value === T(b.getAttribute('data-c'))); }); };
+  $('chips').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; var t = T(b.getAttribute('data-c')); by.value = by.value === t ? '' : t; mark(); $('ferr').textContent = ''; };
+  by.oninput = mark; mark();
   $('pneed').textContent = r === 'Left at premises' ? T('– needed when no one signs for it') : '';
   $('ferr').textContent = '';
 }
 function drawCam() {
   var h = F.photos.map(function (u, i) { return '<div class="shot"><img src="' + u + '" data-src="' + u + '"><button data-i="' + i + '">✕</button></div>'; }).join('');
-  if (F.photos.length < 3) h += '<label class="add"><span>📷</span>' + T('Take photo') + '<input type="file" accept="image/*" capture="environment" id="camIn"></label>' +
+  if (F.photos.length < 3) h += '<label class="add">' + ic('cam') + T('Take photo') + '<input type="file" accept="image/*" capture="environment" id="camIn"></label>' +
     '<label class="gal">' + T('or choose from photos') + '<input type="file" accept="image/*" id="galIn"></label>';
   $('cam').innerHTML = h;
   [].forEach.call(document.querySelectorAll('#cam .shot button'), function (b) { b.onclick = function () { F.photos.splice(+b.getAttribute('data-i'), 1); drawCam(); }; });
@@ -775,6 +884,7 @@ function saveStop() {
   if (!F.result) { $('ferr').textContent = T('Tap what happened first.'); return; }
   if (F.result === 'Left at premises' && !F.photos.length) { $('ferr').textContent = T('Take a photo of where you left it.'); return; }
   if (F.result === 'Not delivered' && !by && !note) { $('ferr').textContent = T('Say why it wasn\'t delivered.'); $('by').focus(); return; }
+  (CHIPS[F.result] || []).forEach(function (t) { if (by === T(t)) by = t; });   // the sheet gets the English one
   F.busy = true; $('fsave').disabled = true;
   var it = { uid: 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), ref: F.ref, date: S.date, result: F.result, by: by, note: note,
     at: Date.now(), driver: driver(), photos: F.photos.slice(), name: s ? s.name : '', vehicle: s ? s.vehicle : '' };
@@ -787,6 +897,7 @@ function saveStop() {
   });
 }
 function nextStop(ref) {   // scroll to the next stop still to do
+  if (document.querySelector('.stop.next')) { toNext(); return; }
   var b = document.querySelector('.stop[data-ref="' + ref + '"]'); if (!b) return;
   var n = b.nextElementSibling; while (n && (n.classList.contains('done') || n.classList.contains('left') || n.classList.contains('no') || n.classList.contains('unsure'))) n = n.nextElementSibling;
   if (n && n.scrollIntoView) n.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -935,7 +1046,7 @@ function overview() {
     ADMIN.busy = false; $('aRefresh').classList.remove('busy');
     $('aList').innerHTML = o.drivers.length ? o.drivers.map(function (d) {
       var l = d.loc, age = l ? o.now - l.at : 0, cls = !l ? 'd-off' : age < 5 * 60000 ? 'd-on' : age < 60 * 60000 ? 'd-mid' : 'd-off';
-      var where = l ? '<a class="lk" target="_blank" href="https://www.google.com/maps/search/?api=1&query=' + l.lat + ',' + l.lng + '">📍 ' + T('Map') + '</a> <span style="color:var(--mute);font-size:14px">' + ago(age) + (l.acc ? ' · ' + T('within {n} m', { n: l.acc }) : '') + '</span>' :
+      var where = l ? '<a class="lk" target="_blank" href="https://www.google.com/maps/search/?api=1&query=' + l.lat + ',' + l.lng + '">' + ic('pin') + T('Map') + '</a> <span style="color:var(--mute);font-size:14px">' + ago(age) + (l.acc ? ' · ' + T('within {n} m', { n: l.acc }) : '') + '</span>' :
         '<span style="color:var(--mute);font-size:14px">' + T('No location yet') + '</span>';
       return '<div class="box"><div style="display:flex;align-items:center;gap:8px"><div class="nm" style="flex:1"><span class="dot ' + cls + '"></span>' + esc(d.name) + (d.admin ? ' <span class="tag t-grey">' + T('admin') + '</span>' : '') + '</div></div>' +
         '<div class="ad">' + esc(T(d.runs)) + (d.vansToday && d.vansToday.length ? ' · ' + T('Today') + ': ' + esc(d.vansToday.join(', ')) : '') + '</div>' +
@@ -1063,7 +1174,7 @@ document.addEventListener('visibilitychange', function () {
 });
 </script>
 <script>
-window.__drvVersion = "2026.12.23-2214";
+window.__drvVersion = "2026.12.23-2227";
 /* This page holds no secrets. The code after # in the driver's link (sheet id ~ driver key) stays on the phone. */
 (function () {
   if (window.top !== window) return;   // never inside someone else's page

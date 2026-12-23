@@ -1,4 +1,4 @@
-// Page version 2026.12.23-2214
+// Page version 2026.12.23-2227
 // Keeps the driver page on the phone: opens from the phone's copy at once, and fetches any new version for next time.
 // Only this page's own files are kept. Runs, deliveries and photos never go through here.
 var NAME = 'driver-page';
