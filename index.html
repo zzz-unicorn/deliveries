@@ -46,6 +46,11 @@ body:has(#sheet.on) #upd{display:none!important}   /* never covers a delivery be
 main{padding:6px 12px 110px}
 .stop{display:flex;gap:10px;background:var(--card);border-radius:14px;padding:12px;margin:8px 0;box-shadow:0 1px 2px rgba(0,0,0,.06);align-items:flex-start;width:100%;text-align:left}
 .stop.no{opacity:.55}
+.stop.next{box-shadow:0 0 0 3px var(--acc)}
+.rt{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.qd{display:inline-block;background:var(--ok);color:#fff;font-weight:700;font-size:15px;border-radius:10px;padding:10px 14px;white-space:nowrap}
+.extra{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
+.undo{background:#fff;color:#111827;font-weight:700;border-radius:999px;padding:4px 12px;margin-left:8px;font-size:14px}
 .seq{flex:none;width:34px;height:34px;border-radius:10px;background:var(--greybg);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:var(--mute)}
 .stop.done .seq{background:var(--okbg);color:var(--ok)}
 .stop.left .seq{background:var(--leftbg);color:var(--left)}
@@ -53,6 +58,9 @@ main{padding:6px 12px 110px}
 .sb{flex:1;min-width:0}
 .nm{font-weight:650;font-size:16px}
 .ad{color:var(--mute);font-size:14px;margin-top:2px}
+.gstep{display:flex;gap:10px;align-items:flex-start}
+.gn{flex:none;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center}
+.ilk{color:var(--acc);word-break:break-all}
 .dnt{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .dnt button{background:#fff;border:2px solid var(--line);border-radius:999px;padding:7px 11px;font-size:14px;font-weight:600}
 .dnt button.on{border-color:var(--acc);background:#eff6ff;color:var(--acc)}
@@ -112,6 +120,7 @@ textarea.fld{min-height:64px;resize:vertical}
 .search input{flex:1;border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:16px;background:#fff}
 .search button{background:var(--acc);color:#fff;border-radius:10px;padding:0 16px;font-weight:700}
 .hint{color:var(--mute);font-size:13px;padding:0 14px}
+.toast button{pointer-events:auto}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;z-index:50;display:none;max-width:90%;text-align:center}
 .pin{position:fixed;inset:0;z-index:60;background:#111827;color:#fff;display:none;align-items:center;justify-content:center;padding:24px}
 .pin.on{display:flex}
@@ -321,14 +330,18 @@ function render() {
   var show = S.filter === 'all' ? stops : stops.filter(function (s) { return kind(s).go === 1 || lastPod(s); });
   if (!vs.length) { $('list').innerHTML = '<div class="empty">No runs on ' + esc(nice(S.date)) + '.</div>'; return; }
   if (!show.length) { $('list').innerHTML = '<div class="empty">No confirmed orders on this run yet.<br><br>Tap <b>All stops</b> to see everyone.</div>'; return; }
+  var nextDone = false;
   $('list').innerHTML = show.map(function (s) {
-    var k = kind(s), p = lastPod(s);
-    var cls = 'stop' + (!k.go && !p ? ' no' : '') + (k.go === 2 ? ' unsure' : '') + (p ? (p.result === 'Handed over' ? ' done' : p.result === 'Left at premises' ? ' left' : ' fail') : '');
+    var k = kind(s), p = lastPod(s), nx = !p && k.go === 1 && S.date === TODAY && !nextDone && (nextDone = true);
+    var cls = 'stop' + (nx ? ' next' : '') + (!k.go && !p ? ' no' : '') + (k.go === 2 ? ' unsure' : '') + (p ? (p.result === 'Handed over' ? ' done' : p.result === 'Left at premises' ? ' left' : ' fail') : '');
     var ad = [s.address, s.suburb].filter(Boolean).join(', ');
-    var note = [s.runNote, s.notes].concat(dnotesOf(s).map(function (n) { return DN_ICON[n.type] + ' ' + n.text; })).filter(Boolean).join('\n');
+    var dn = dnotesOf(s), steps = dn.filter(isGuide).length;
+    var note = [s.runNote, s.notes].concat(dn.filter(function (n) { return !isGuide(n); }).map(function (n) { return DN_ICON[n.type] + ' ' + n.text; })).filter(Boolean).join('\n');
+    if (steps) note = '🧭 How to find it: ' + steps + ' step' + (steps === 1 ? '' : 's') + (note ? '\n' + note : '');
     return '<button class="' + cls + '" data-ref="' + esc(s.ref) + '"><div class="seq">' + esc(s.seq || '–') + '</div><div class="sb"><div class="nm">' + esc(s.name) + '</div>' +
       (ad ? '<div class="ad">' + esc(ad) + '</div>' : '') + (note ? '<div class="nt">' + esc(note.length > 120 ? note.slice(0, 118) + '…' : note) + '</div>' : '') + '</div>' +
-      (p ? podTag(p) : '<span class="tag t-' + k.c + '">' + k.t + '</span>') + '</button>';
+      '<div class="rt">' + (p ? podTag(p) : '<span class="tag t-' + k.c + '">' + k.t + '</span>') +
+      (!p && k.go === 1 && S.date === TODAY ? '<span class="qd" role="button" data-q="' + esc(s.ref) + '">✓ Delivered</span>' : '') + '</div></button>';
   }).join('');
 }
 function load(quiet) {
@@ -370,7 +383,29 @@ $('refresh').onclick = function () {   // spins while it fetches, then says so
 };
 $('vans').onclick = function (e) { var b = e.target.closest('.van'); if (!b) return; S.van = b.getAttribute('data-v'); ls('drvVan', S.van); render(); window.scrollTo(0, 0); };
 $('seg').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; S.filter = b.getAttribute('data-f'); ls('drvFilter', S.filter); render(); };
-$('list').onclick = function (e) { var b = e.target.closest('.stop'); if (!b) return; openStop(b.getAttribute('data-ref')); };
+$('list').onclick = function (e) {
+  var q = e.target.closest('.qd'); if (q) { e.stopPropagation(); quickDone(q.getAttribute('data-q')); return; }
+  var b = e.target.closest('.stop'); if (!b) return; openStop(b.getAttribute('data-ref'));
+};
+/* One tap "✓ Delivered" (handed over, no photo) from the list. It waits 5 seconds before uploading, so Undo can take it back. */
+var HOLD_MS = 5000;
+function quickDone(ref) {
+  var s = stopOf(ref); if (!s) return;
+  if (!driver()) { needPin(); return; }
+  var it = { uid: 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), ref: ref, date: S.date, result: 'Handed over', by: '', note: '',
+    at: Date.now(), driver: driver(), photos: [], name: s.name, vehicle: s.vehicle, hold: Date.now() + HOLD_MS };
+  qPut(it).then(function () {
+    render(); nextStop(ref);
+    toastUndo('✓ ' + s.name + ' delivered', function () { qDel(it.uid).then(function () { render(); toast('Undone'); }); });
+    clearTimeout(SYNC.timer); SYNC.timer = setTimeout(sync, HOLD_MS + 300);
+  });
+}
+function toastUndo(t, undo) {
+  var el = $('toast'); el.innerHTML = esc(t) + ' <button class="undo" id="undoBtn">Undo</button>'; el.style.display = 'block';
+  var used = false;
+  $('undoBtn').onclick = function () { if (used) return; used = true; el.style.display = 'none'; undo(); };
+  clearTimeout(toast.t); toast.t = setTimeout(function () { el.style.display = 'none'; }, HOLD_MS);
+}
 
 /* ---- one stop ---- */
 var F = null;   // the form being filled in
@@ -398,27 +433,35 @@ function openStop(ref) {
       '<div class="links">' + (ad ? '<a class="lk" target="_blank" href="' + mapUrl(s) + '">🧭 Directions</a>' : '') +
       phones(s).map(function (p) { return '<a class="lk" href="tel:' + esc(p) + '">📞 ' + esc(p) + '</a>'; }).join('') + '</div>' +
       (s.runNote ? '<div class="nt" style="margin-top:10px">Today: ' + esc(s.runNote) + '</div>' : '') +
-      (s.notes ? '<div class="nt" style="margin-top:8px">' + esc(s.notes) + '</div>' : '') + '</div>' +
-    '<div class="box"><div class="lbl">Notes from drivers</div><div id="dnList">' + dnHtml(s) + '</div>' +
-      '<button class="lk" id="dnAdd" style="margin-top:8px">＋ Add a note</button><div id="dnForm" style="display:none">' +
-      '<div class="dnt" id="dnType">' + DN_TYPES.map(function (t, i) { return '<button data-t="' + t + '"' + (i === 0 ? '' : '') + '>' + DN_ICON[t] + ' ' + t + '</button>'; }).join('') + '</div>' +
-      '<textarea class="fld" id="dnText" placeholder="e.g. new address, dock 4 round the back, gate code 1234"></textarea>' +
-      '<div class="err" id="dnErr"></div><button class="save" id="dnSave" style="margin-top:8px;padding:12px;font-size:15px">Save note</button></div></div>' +
-    (pods.length ? '<div class="box"><div class="lbl">Recorded</div>' + pods.map(podHtml).join('') + '</div>' : '') +
+      (s.notes ? '<div class="nt" style="margin-top:8px">' + linky(s.notes) + '</div>' : '') +
+      '<div id="dnList">' + dnHtml(s) + '</div>' +
+      '<button class="lk" id="gOpen" style="margin-top:10px;display:none"></button><div id="gWrap" style="display:none"><div id="gList">' + guideHtml(s) + '</div></div></div>' +
     '<div class="box"><div class="lbl">' + (pods.length ? 'Record again' : 'What happened?') + '</div>' +
       '<div class="res" id="res"><button data-r="Handed over"><span>🤝</span>Handed over</button><button data-r="Left at premises"><span>📦</span>Left there</button><button data-r="Not delivered"><span>✗</span>Not delivered</button></div>' +
       '<input class="fld" id="by" style="display:none">' +
-      '<div class="lbl" style="margin-top:14px">Photos <span id="pneed" style="text-transform:none;font-weight:600"></span></div>' +
+      '<div id="fmore" style="display:none"><div class="lbl" style="margin-top:14px">Photos <span id="pneed" style="text-transform:none;font-weight:600"></span></div>' +
       '<div class="cam" id="cam"></div>' +
-      '<textarea class="fld" id="note" placeholder="Note about this delivery (optional)"></textarea>' +
+      '<textarea class="fld" id="note" placeholder="Note about this delivery (optional)"></textarea></div>' +
       '<div class="err" id="ferr"></div>' +
-      '<button class="save" id="fsave">Save</button></div>';
+      '<button class="save" id="fsave">Save</button></div>' +
+    (pods.length ? '<div class="box"><div class="lbl">Recorded</div>' + pods.map(podHtml).join('') + '</div>' : '') +
+    '<div class="extra"><button class="lk" id="dnAdd">＋ Add a note</button><button class="lk" id="gAdd">🧭 Add how to find it</button></div>' +
+    '<div class="box" id="dnForm" style="display:none"><div class="lbl">New note for every driver</div>' +
+      '<div class="dnt" id="dnType">' + DN_TYPES.filter(function (t) { return t !== DN_GUIDE; }).map(function (t) { return '<button data-t="' + t + '">' + DN_ICON[t] + ' ' + t + '</button>'; }).join('') + '</div>' +
+      '<textarea class="fld" id="dnText" placeholder="e.g. new address, dock 4 round the back, gate code 1234"></textarea>' +
+      '<div class="err" id="dnErr"></div><button class="save" id="dnSave" style="margin-top:8px;padding:12px;font-size:15px">Save note</button></div>' +
+    '<div class="box" id="gForm" style="display:none"><div class="lbl">🧭 New step for how to find it</div>' +
+      '<textarea class="fld" id="gText" placeholder="e.g. Turn into the lane beside the petrol station. Loading door is the green roller door on the left."></textarea>' +
+      '<div class="cam" id="gCam"></div>' +
+      '<div class="err" id="gErr"></div><button class="save" id="gSave" style="margin-top:8px;padding:12px;font-size:15px">Save step</button></div>';
   $('sheet').classList.add('on');
   $('panel').scrollTop = 0;
   $('sx').onclick = closeSheet;
   $('res').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; pick(b.getAttribute('data-r')); };
   $('fsave').onclick = saveStop;
-  $('dnAdd').onclick = function () { $('dnAdd').style.display = 'none'; $('dnForm').style.display = 'block'; $('dnText').focus(); };
+  $('dnAdd').onclick = function () { $('gForm').style.display = 'none'; $('dnForm').style.display = 'block'; $('dnText').focus(); };
+  $('gOpen').onclick = function () { var w = $('gWrap'), on = w.style.display === 'none'; w.style.display = on ? 'block' : 'none'; guideBtn(s); };
+  guideBtn(s);
   var dnType = '';
   $('dnType').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; dnType = b.getAttribute('data-t');
     [].forEach.call(document.querySelectorAll('#dnType button'), function (x) { x.classList.toggle('on', x === b); }); $('dnErr').textContent = ''; };
@@ -430,15 +473,73 @@ function openStop(ref) {
       name: s.name, vehicle: s.vehicle };
     $('dnSave').disabled = true;
     qPut(it).then(function () {
-      $('dnList').innerHTML = dnHtml(s); $('dnText').value = ''; $('dnForm').style.display = 'none'; $('dnAdd').style.display = '';
+      $('dnList').innerHTML = dnHtml(s); $('dnText').value = ''; $('dnForm').style.display = 'none';
       $('dnSave').disabled = false; render(); toast('Note saved'); sync();
     });
   };
+  $('gAdd').onclick = function () { $('dnForm').style.display = 'none'; $('gForm').style.display = 'block'; if (dnotesOf(s).filter(isGuide).length) { $('gWrap').style.display = 'block'; guideBtn(s); } drawGCam(); $('gText').focus(); };
+  $('gSave').onclick = function () {
+    var t = $('gText').value.trim();
+    if (!t && !G.photos.length) { $('gErr').textContent = 'Write the step or add a photo.'; return; }
+    if (G.busy) { $('gErr').textContent = 'Wait for the photo to finish.'; return; }
+    var it = { kind: 'note', uid: 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), ref: ref, date: S.date, type: DN_GUIDE, text: t, at: Date.now(),
+      name: s.name, vehicle: s.vehicle, photos: G.photos.slice() };
+    $('gSave').disabled = true;
+    qPut(it).then(function () {
+      G = { photos: [] };
+      $('gList').innerHTML = guideHtml(s); loadThumbs($('gList')); $('gWrap').style.display = 'block'; guideBtn(s);
+      $('gText').value = ''; $('gForm').style.display = 'none';
+      $('gSave').disabled = false; render(); toast('Step saved'); sync();
+    });
+  };
+  G = { photos: [] };
   drawCam();
   loadThumbs($('panel'));
 }
-var DN_TYPES = ['Address change', 'Access / passcode', 'Loading dock', 'Other'];
-var DN_ICON = { 'Address change': '📍', 'Access / passcode': '🔑', 'Loading dock': '🚛', 'Other': '📝' };
+/* ---- "How to find it": a customer's steps, in order, each with up to 3 photos ---- */
+var G = { photos: [] };   // the step being written
+function drawGCam() {
+  var h = G.photos.map(function (u, i) { return '<div class="shot"><img src="' + u + '" data-src="' + u + '"><button data-i="' + i + '">✕</button></div>'; }).join('');
+  if (G.photos.length < 3) h += '<label class="add"><span>📷</span>Take photo<input type="file" accept="image/*" capture="environment" id="gCamIn"></label>' +
+    '<label class="gal">or choose from photos<input type="file" accept="image/*" id="gGalIn"></label>';
+  $('gCam').innerHTML = h;
+  [].forEach.call(document.querySelectorAll('#gCam .shot button'), function (b) { b.onclick = function () { G.photos.splice(+b.getAttribute('data-i'), 1); drawGCam(); }; });
+  [].forEach.call(document.querySelectorAll('#gCam .shot img'), function (im) { im.onclick = function () { showBig(im.getAttribute('data-src')); }; });
+  ['gCamIn', 'gGalIn'].forEach(function (id) { var el = $(id); if (el) el.onchange = function () { var f = el.files && el.files[0]; if (f) addGPhoto(f); }; });
+}
+function addGPhoto(file) {
+  var s = F && stopOf(F.ref), form = G;
+  G.busy = true; $('gCam').insertAdjacentHTML('beforeend', '<span class="spin"></span>');
+  shrink(file, (s ? s.name + (s.id ? ' #' + s.id : '') + ' · ' : '') + 'how to find it').then(function (u) {
+    form.busy = false; if (G !== form) return;
+    G.photos.push(u); drawGCam(); $('gErr').textContent = '';
+  }, function (e) { form.busy = false; if (G === form) { drawGCam(); $('gErr').textContent = e.message; } });
+}
+function isGuide(n) { return n.type === DN_GUIDE; }
+function guideBtn(s) {   // "🧭 How to find it · 3 steps" - only for customers that have a guide
+  var n = dnotesOf(s).filter(isGuide).length, b = $('gOpen'); if (!b) return;
+  b.style.display = n ? '' : 'none';
+  b.textContent = '🧭 How to find it · ' + n + ' step' + (n === 1 ? '' : 's') + ($('gWrap').style.display === 'none' ? '  ›' : '  ▾');
+}
+function guideHtml(s) {
+  var list = dnotesOf(s).filter(isGuide);
+  if (!list.length) return '';
+  return list.map(function (n, i) {
+    var th = (n.local || []).map(function (u) { return '<button data-src="' + u + '"><img src="' + u + '"></button>'; }).join('') +
+      (n.photos || []).map(function (id) { return '<button data-pid="' + esc(id) + '">Photo</button>'; }).join('');
+    return '<div class="pod gstep"><div class="gn">' + (i + 1) + '</div><div style="flex:1;min-width:0">' +
+      (n.text ? '<div style="white-space:pre-wrap">' + linky(n.text) + '</div>' : '') +
+      (th ? '<div class="thumbs">' + th + '</div>' : '') +
+      '<div style="color:var(--mute);font-size:12px;margin-top:4px">' + (n.pending ? '<i>waiting to upload</i>' : esc(n.at) + (n.driver ? ' · ' + esc(n.driver) : '')) + '</div></div></div>';
+  }).join('');
+}
+/* text with web links (e.g. a Google Maps link) made tappable */
+function linky(t) {
+  return esc(t).replace(/https?:\/\/[^\s<>"']+/g, function (u) { var v = u.replace(/[.,)]+$/, ''); return '<a class="ilk" target="_blank" rel="noopener noreferrer" href="' + v + '">' + v + '</a>' + u.slice(v.length); });
+}
+var DN_GUIDE = 'How to find it';
+var DN_TYPES = [DN_GUIDE, 'Address change', 'Access / passcode', 'Loading dock', 'Other'];
+var DN_ICON = { 'How to find it': '🧭', 'Address change': '📍', 'Access / passcode': '🔑', 'Loading dock': '🚛', 'Other': '📝' };
 /* A customer's driver notes: from the sheet (by customer number) plus any still waiting to upload */
 function dnotesOf(s) {
   var mine = (s.dnotes || []).slice(), have = {};
@@ -446,22 +547,22 @@ function dnotesOf(s) {
   QLIST.forEach(function (x) {
     if (x.kind !== 'note' || have[x.uid]) return;
     var o = S.data && S.data.stops.filter(function (y) { return y.ref === x.ref; })[0];
-    if (x.ref === s.ref || (o && o.id && o.id === s.id)) mine.push({ type: x.type, text: x.text, driver: driver(), at: '', pending: true, uid: x.uid });
+    if (x.ref === s.ref || (o && o.id && o.id === s.id)) mine.push({ type: x.type, text: x.text, driver: driver(), at: '', pending: true, uid: x.uid, local: x.photos || [] });
   });
   return mine;
 }
 function dnHtml(s) {
-  var list = dnotesOf(s);
-  if (!list.length) return '<div style="color:var(--mute);font-size:14px">None yet. Add one for a new address, loading dock, gate or door code…</div>';
+  var list = dnotesOf(s).filter(function (n) { return !isGuide(n); });
+  if (!list.length) return '';
   return list.map(function (n) {
     return '<div class="pod"><b>' + (DN_ICON[n.type] || '📝') + ' ' + esc(n.type) + '</b> · ' + (n.pending ? '<i>waiting to upload</i>' : esc(n.at) + (n.driver ? ' · ' + esc(n.driver) : '')) +
-      '<div style="white-space:pre-wrap;margin-top:2px">' + esc(n.text) + '</div></div>';
+      '<div style="white-space:pre-wrap;margin-top:2px">' + linky(n.text) + '</div></div>';
   }).join('');
 }
 function pick(r) {
   F.result = r;
   [].forEach.call(document.querySelectorAll('#res button'), function (b) { b.classList.toggle('on', b.getAttribute('data-r') === r); });
-  var by = $('by'); by.style.display = 'block';
+  var by = $('by'); by.style.display = 'block'; $('fmore').style.display = 'block';
   by.placeholder = r === 'Handed over' ? 'Received by (name)' : r === 'Left at premises' ? 'Where you left it, e.g. back door, cool room' : 'Why not? e.g. closed, no one there';
   $('pneed').textContent = r === 'Left at premises' ? '– needed when no one signs for it' : '';
   $('ferr').textContent = '';
@@ -579,7 +680,7 @@ function pendingFor(ref) {
 }
 var SYNC = { busy: false, timer: null, err: '' };
 function showQ() {
-  var n = QLIST.length, el = $('qbar');
+  var now = Date.now(), n = QLIST.filter(function (x) { return !(x.hold > now); }).length, el = $('qbar');
   if (!n) { el.style.display = 'none'; return; }
   el.style.display = 'block'; el.className = 'qbar' + (SYNC.err ? ' err' : '');
   el.innerHTML = '⏳ ' + n + (n === 1 ? ' thing' : ' things') + ' saved on this phone, ' + (SYNC.err ? 'not sent yet (' + esc(SYNC.err) + '). Will keep trying.' : 'uploading…') + ' <b>Don\'t delete this app.</b>';
@@ -589,9 +690,13 @@ function sync() {
   clearTimeout(SYNC.timer);
   qLoad().then(function (list) {
     showQ();
-    if (!list.length) return;
+    var now = Date.now(), ready = list.filter(function (x) { return !(x.hold > now); });
+    if (!ready.length) {
+      if (list.length) SYNC.timer = setTimeout(sync, Math.min.apply(null, list.map(function (x) { return x.hold; })) - now + 300);
+      return;
+    }
     SYNC.busy = true;
-    var it = list[0];
+    var it = ready[0];
     run(it.kind === 'note' ? 'drvNote' : 'drvSave', it).then(function (r) {
       return qDel(it.uid).then(function () {
         SYNC.busy = false; SYNC.err = '';
@@ -599,7 +704,7 @@ function sync() {
           var o = stopOf(it.ref);
           S.data.stops.forEach(function (y) { if (y.ref === it.ref || (o && o.id && y.id === o.id)) y.dnotes = (y.dnotes || []).filter(function (n) { return n.uid !== r.note.uid; }).concat([r.note]); });
           ls('drvList_' + S.data.date, JSON.stringify(S.data));
-          if ($('dnList') && F && (F.ref === it.ref)) $('dnList').innerHTML = dnHtml(o);
+          if ($('dnList') && F && (F.ref === it.ref)) { $('dnList').innerHTML = dnHtml(o); $('gList').innerHTML = guideHtml(o); loadThumbs($('gList')); guideBtn(o); }
         }
         if (S.data && S.data.date === it.date && r && r.pod) {
           var s = stopOf(it.ref); if (s) { s.pods = (s.pods || []).filter(function (p) { return p.uid !== r.pod.uid; }).concat([r.pod]); ls('drvList_' + S.data.date, JSON.stringify(S.data)); }
@@ -715,7 +820,7 @@ if (VERSION) $('pinVer').textContent = 'App version ' + VERSION;
 function busyForm() {
   if (!$('sheet').classList.contains('on') || !F) return false;
   var val = function (id) { return $(id) && $(id).value.trim(); };
-  return !!(F.result || F.photos.length || val('by') || val('note') || val('dnText'));
+  return !!(F.result || F.photos.length || G.photos.length || val('by') || val('note') || val('dnText') || val('gText'));
 }
 function checkUpdate() {
   if (!VERSION || !window.fetch || Date.now() - UPD.last < 60000) return;
@@ -770,7 +875,7 @@ document.addEventListener('visibilitychange', function () {
 });
 </script>
 <script>
-window.__drvVersion = "2026.12.22-2336";
+window.__drvVersion = "2026.12.23-2158";
 /* This page holds no secrets. The code after # in the driver's link (sheet id ~ driver key) stays on the phone. */
 (function () {
   if (window.top !== window) return;   // never inside someone else's page
