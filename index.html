@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head>
-<!-- Made from Driver.gs by build-driver-page.js: change it there, not here. -->
+<!-- Made from tools/driver-app/page.html by build-driver-page.js: change it there, not here. -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Deliveries</title>
@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
-<script>/* light or dark before anything is drawn (same rule as showTheme in Driver.gs) */
+<script>/* light or dark before anything is drawn (same rule as showTheme in page.html) */
 (function () { var t = 'auto'; try { t = localStorage.getItem('drvTheme') || t; } catch (e) {} document.documentElement.setAttribute('data-theme', t === 'dark' || (t !== 'light' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'); })();</script>
 <style>
 :root{--bg:#f4f5f7;--card:#fff;--ink:#0d1320;--mute:#5a6373;--line:#e3e6eb;--fill:#eceef2;--acc:#1d5bea;--accbg:#e8effe;--btn:#1d5bea;--ok:#12703a;--okbg:#dcf5e5;--warn:#a34a06;--warnbg:#fdf0d5;--bad:#c81e1e;--badbg:#fde6e6;--left:#0369a1;--leftbg:#dff1fc;--bar:rgba(244,245,247,.88);--veil:rgba(13,19,32,.45);--spin:rgba(13,19,32,.15);color-scheme:light}
@@ -89,6 +89,7 @@ main{padding:6px 14px 120px}
 .sb{flex:1;min-width:0}
 .nm{font-weight:650;font-size:17px;overflow-wrap:anywhere}
 .ad{color:var(--mute);font-size:14px;margin-top:1px}
+.pk{display:flex;align-items:center;gap:5px;color:var(--ink)}.pk svg{width:16px;height:16px;flex:none}
 .gstep{display:flex;gap:12px;align-items:flex-start}
 .gn{flex:none;width:28px;height:28px;border-radius:50%;background:var(--btn);color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center}
 .ilk{color:var(--acc);word-break:break-all}
@@ -344,6 +345,9 @@ var ZH = {
   'stop {n}': '第 {n} 站',
   'No address on the Order list': '订单列表中没有地址',
   'Directions': '导航',
+  'Directions go to the parking spot': '导航会带你到停车点',
+  'Park at: {p}': '停车点：{p}',
+  'Shop on map': '店铺位置',
   'Record again': '重新记录',
   'What happened?': '送货结果？',
   'Note about this delivery (optional)': '本次送货备注（可选）',
@@ -588,10 +592,10 @@ function render() {
     var note = [s.runNote, s.notes].concat(dn.filter(function (n) { return !isGuide(n); }).map(function (n) { return DN_ICON[n.type] + ' ' + n.text; })).filter(Boolean).join('\n');
     if (steps) note = '🧭 ' + T(steps === 1 ? 'How to find it: {n} step' : 'How to find it: {n} steps', { n: steps }) + (note ? '\n' + note : '');
     return '<div role="button" tabindex="0" class="' + cls + '" data-ref="' + esc(s.ref) + '"><div class="st"><div class="seq">' + esc(s.seq || '–') + '</div><div class="sb"><div class="nm">' + esc(s.name) + '</div>' +
-      (ad && !over ? '<div class="ad">' + esc(ad) + '</div>' : '') + (note && !over ? '<div class="nt">' + esc(note.length > 120 ? note.slice(0, 118) + '…' : note) + '</div>' : '') + '</div>' +
+      (ad && !over ? '<div class="ad">' + esc(ad) + '</div>' : '') + (nx ? parkLine(s) : '') + (note && !over ? '<div class="nt">' + esc(note.length > 120 ? note.slice(0, 118) + '…' : note) + '</div>' : '') + '</div>' +
       '<div class="rt">' + (p ? podTag(p) : k.go === 1 && S.filter !== 'all' ? '' : '<span class="tag t-' + k.c + '">' + T(k.t) + '</span>') +
       (quick && !nx ? '<button class="qd rd" data-q="' + esc(s.ref) + '" aria-label="' + T('Delivered') + '">' + ic('check') + '</button>' : '') + '</div></div>' +
-      (nx ? '<div class="acts">' + (ad ? '<a class="act" target="_blank" href="' + mapUrl(s) + '">' + ic('nav') + T('Directions') + '</a>' : '') +
+      (nx ? '<div class="acts">' + (ad || s.park ? '<a class="act" target="_blank" href="' + goUrl(s) + '">' + ic('nav') + T('Directions') + '</a>' : '') +
         (ph ? '<a class="act" href="tel:' + esc(ph) + '">' + ic('phone') + T('Call') + '</a>' : '') + '</div>' +
         '<div class="acts" style="margin-top:8px"><button class="act lf" data-q="' + esc(s.ref) + '">' + ic('cam') + T('Left there') + '</button>' +
         '<button class="act go qd" data-q="' + esc(s.ref) + '">' + ic('check') + T('Delivered') + '</button></div>' : '') + '</div>';
@@ -683,6 +687,16 @@ var F = null;   // the form being filled in
 function stopOf(ref) { return S.data && S.data.stops.filter(function (s) { return s.ref === ref; })[0]; }
 function closeSheet() { $('sheet').classList.remove('on'); F = null; }
 $('sheet').onclick = function (e) { if (e.target === $('sheet')) closeSheet(); };
+/* Where Directions goes: the parking spot (a Google Maps link, "lat, lng" or a street address) if the office set one, else the shop */
+function goUrl(s) {
+  var p = String(s.park || ''); if (!p) return mapUrl(s);
+  if (/^https:\/\//.test(p)) return esc(p);
+  return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(/^-?\d+\.\d+, -?\d/.test(p) ? p.replace(' ', '') : [p, p.indexOf(',') === -1 ? s.suburb : '', 'NSW'].filter(Boolean).join(', '));
+}
+function parkLine(s) {
+  var p = String(s.park || ''); if (!p) return '';
+  return '<div class="ad pk">' + ic('pin') + (/^https:|^-?\d+\.\d+, -?\d/.test(p) ? T('Directions go to the parking spot') : T('Park at: {p}', { p: esc(p) })) + '</div>';
+}
 function mapUrl(s) { return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([s.address, s.suburb, 'NSW'].filter(Boolean).join(', ')); }
 function phones(s) { return (String(s.phone || '').match(/\+?\d[\d ]{7,}\d/g) || []).map(function (p) { return p.replace(/\s/g, ''); }).filter(function (p, i, a) { return a.indexOf(p) === i; }); }
 /* Undo after the first 5 seconds: inside the delivered stop, tapped twice */
@@ -715,8 +729,9 @@ function openStop(ref) {
   $('panel').innerHTML =
     '<div class="ph"><h2>' + esc(s.name) + '</h2><button class="x" id="sx">' + ic('x') + '</button></div>' +
     '<div style="color:var(--mute);font-size:14px;margin-top:2px">' + esc(s.vehicle) + ' · ' + T('stop {n}', { n: esc(s.seq || '–') }) + (s.id ? ' · #' + esc(s.id) : '') + ' · <span class="tag t-' + k.c + '">' + T(k.t) + '</span></div>' +
-    '<div class="box">' + (ad ? '<div>' + esc(ad) + '</div>' : '<div style="color:var(--mute)">' + T('No address on the Order list') + '</div>') +
-      '<div class="links">' + (ad ? '<a class="lk" target="_blank" href="' + mapUrl(s) + '">' + ic('nav') + T('Directions') + '</a>' : '') +
+    '<div class="box">' + (ad ? '<div>' + esc(ad) + '</div>' : '<div style="color:var(--mute)">' + T('No address on the Order list') + '</div>') + parkLine(s) +
+      '<div class="links">' + (ad || s.park ? '<a class="lk" target="_blank" href="' + goUrl(s) + '">' + ic('nav') + T('Directions') + '</a>' : '') +
+      (ad && s.park ? '<a class="lk" target="_blank" href="' + mapUrl(s) + '">' + ic('pin') + T('Shop on map') + '</a>' : '') +
       phones(s).map(function (p) { return '<a class="lk" href="tel:' + esc(p) + '">' + ic('phone') + esc(p) + '</a>'; }).join('') + '</div>' +
       (s.runNote ? '<div class="nt" style="margin-top:10px">' + T('Today') + ': ' + esc(s.runNote) + '</div>' : '') +
       (s.notes ? '<div class="nt" style="margin-top:8px">' + linky(s.notes) + '</div>' : '') +
@@ -1198,7 +1213,7 @@ document.addEventListener('visibilitychange', function () {
 });
 </script>
 <script>
-window.__drvVersion = "2026.12.23-2237";
+window.__drvVersion = "2026.12.26-1203";
 /* This page holds no secrets. The code after # in the driver's link (sheet id ~ driver key) stays on the phone. */
 (function () {
   if (window.top !== window) return;   // never inside someone else's page
