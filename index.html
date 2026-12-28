@@ -91,6 +91,13 @@ main{padding:6px 14px 120px}
 .ad{color:var(--mute);font-size:14px;margin-top:1px}
 .pk{display:flex;align-items:center;gap:5px;color:var(--ink)}.pk svg{width:16px;height:16px;flex:none}
 .gstep{display:flex;gap:12px;align-items:flex-start}
+.gstep .thumbs button{flex:1 1 130px;height:190px;max-width:340px}
+.sr{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+.sr:first-child{border-top:0;padding-top:2px}
+.sr .fld{flex:1;min-width:0;margin:0;min-height:88px}
+.sr .shot,.sr .gn{flex:none}
+.srb{display:flex;flex-direction:column;gap:6px;flex:none}
+.srb button{width:40px;height:41px;border-radius:12px;background:var(--fill);color:var(--ink);font-size:16px;font-weight:700;padding:0}
 .gn{flex:none;width:28px;height:28px;border-radius:50%;background:var(--btn);color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center}
 .ilk{color:var(--acc);word-break:break-all}
 .dnt,.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
@@ -137,10 +144,11 @@ textarea.fld{min-height:64px;resize:none}
 .shot{position:relative;width:88px;height:88px;border-radius:14px;overflow:hidden;background:var(--fill)}
 .shot img{width:100%;height:100%;object-fit:cover;display:block}
 .shot button{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.85);color:#fff;font-size:14px;padding:0}
-.add{width:88px;height:88px;border-radius:14px;background:var(--accbg);color:var(--acc);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:13px;font-weight:650;position:relative;overflow:hidden}
+.add{text-align:center;line-height:1.15;width:88px;height:88px;border-radius:14px;background:var(--accbg);color:var(--acc);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:13px;font-weight:650;position:relative;overflow:hidden}
 .add .i{width:26px;height:26px}
-.add input,.gal input{position:absolute;inset:0;opacity:0;font-size:0}
-.gal{font-size:14px;font-weight:600;color:var(--acc);position:relative;overflow:hidden;padding:12px 4px}
+.add input{position:absolute;inset:0;opacity:0;font-size:0}
+.cam .adding{font-size:14px;color:var(--mute)}
+.addrow{display:flex;gap:10px;margin-top:6px}.addrow .add{flex:1;width:auto;height:72px}
 .save{width:100%;margin-top:14px;min-height:54px;padding:14px;border-radius:16px;background:var(--btn);color:#fff;font-weight:700;font-size:17px}
 #fsave{position:sticky;bottom:0;z-index:2;box-shadow:0 0 0 6px var(--card)}   /* always in reach */
 #note{min-height:50px;height:50px}
@@ -189,7 +197,7 @@ textarea.fld{min-height:64px;resize:none}
 </style>
 </head>
 <body>
-<svg style="display:none"><symbol id="i-truck" viewBox="0 0 24 24"><path d="M2 6h12v11H2zM14 10h4l4 4v3h-8M7 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M16 3.5a4 4 0 0 1 0 7M22 21v-1a6 6 0 0 0-4-5.6"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-.7 5M20 4v7h-7"/></symbol><symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol><symbol id="i-nav" viewBox="0 0 24 24"><path d="M21 3L3 10.5l7.5 3L13.5 21z"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><path d="M6 3h3l2 5-2.5 1.5a12 12 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11"/></symbol><symbol id="i-hand" viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM3 21a8 8 0 0 1 10-7.7M14.5 18.5l2.5 2.5 4.5-5"/></symbol><symbol id="i-box" viewBox="0 0 24 24"><path d="M12 2.5l8.5 4.7v9.6L12 21.5l-8.5-4.7V7.2zM3.5 7.2L12 12l8.5-4.8M12 12v9.5"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-cam" viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v12H3zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-sign" viewBox="0 0 24 24"><path d="M12 3v18M5 5h12l3 3-3 3H5z"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><path d="M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21.5s7-6.5 7-11.5a7 7 0 0 0-14 0c0 5 7 11.5 7 11.5zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></symbol></svg>
+<svg style="display:none"><symbol id="i-pics" viewBox="0 0 24 24"><path d="M7 3h12a2 2 0 0 1 2 2v12M3 9a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 18l4-4 3 3 2-2 5 4"/></symbol><symbol id="i-truck" viewBox="0 0 24 24"><path d="M2 6h12v11H2zM14 10h4l4 4v3h-8M7 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M16 3.5a4 4 0 0 1 0 7M22 21v-1a6 6 0 0 0-4-5.6"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-.7 5M20 4v7h-7"/></symbol><symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol><symbol id="i-nav" viewBox="0 0 24 24"><path d="M21 3L3 10.5l7.5 3L13.5 21z"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><path d="M6 3h3l2 5-2.5 1.5a12 12 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11"/></symbol><symbol id="i-hand" viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM3 21a8 8 0 0 1 10-7.7M14.5 18.5l2.5 2.5 4.5-5"/></symbol><symbol id="i-box" viewBox="0 0 24 24"><path d="M12 2.5l8.5 4.7v9.6L12 21.5l-8.5-4.7V7.2zM3.5 7.2L12 12l8.5-4.8M12 12v9.5"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-cam" viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v12H3zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-sign" viewBox="0 0 24 24"><path d="M12 3v18M5 5h12l3 3-3 3H5z"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><path d="M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21.5s7-6.5 7-11.5a7 7 0 0 0-14 0c0 5 7 11.5 7 11.5zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></symbol></svg>
 <div id="vRun">
   <header>
     <div class="row"><div class="row dnav"><button class="ib" id="prev" aria-label="Previous day"><svg class="i" aria-hidden="true"><use href="#i-prev"/></svg></button><div class="dl" id="dlabel"></div><button class="ib" id="next" aria-label="Next day"><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button></div>
@@ -358,8 +366,6 @@ var ZH = {
   'New note for every driver': '新备注（所有司机可见）',
   'e.g. new address, dock 4 round the back, gate code 1234': '例如：新地址、后面 4 号装卸口、大门密码 1234',
   'Save note': '保存备注',
-  'New step for how to find it': '新的找路步骤',
-  'e.g. Turn into the lane beside the petrol station. Loading door is the green roller door on the left.': '例如：从加油站旁边的小巷进去，装卸门是左边的绿色卷帘门。',
   'Save step': '保存步骤',
   'Address change': '地址变更',
   'Access / passcode': '门禁 / 密码',
@@ -372,7 +378,19 @@ var ZH = {
   'Note saved': '备注已保存',
   'Step saved': '步骤已保存',
   'Take photo': '拍照',
-  'or choose from photos': '或从相册选择',
+  'Choose photos': '选择照片',
+  'Photo {a} of {b}…': '第 {a} 张，共 {b} 张…',
+  'Up to {n} photos. The rest were left out.': '最多 {n} 张照片，其余未添加。',
+  'Up to {n} steps at a time. The rest were left out.': '一次最多 {n} 个步骤，其余未添加。',
+  'New steps for how to find it': '新的寻找步骤',
+  'Pick all the photos at once. Each one becomes a step, and you write what to do beside it.': '可以一次选择所有照片。每张照片是一个步骤，请在旁边写上说明。',
+  'Step without a photo': '无照片的步骤',
+  'Step {n}: what to do here': '步骤 {n}：在这里怎么走',
+  'Step {n}: e.g. Turn into the lane beside the petrol station': '步骤 {n}：例如：从加油站旁边的小路转进去',
+  'Save {n} steps': '保存 {n} 个步骤',
+  '{n} steps saved': '已保存 {n} 个步骤',
+  'Remove': '删除',
+  'Move up': '上移',
   'Received by (name)': '收货人姓名',
   'Where you left it, e.g. back door, cool room': '放在哪里，例如：后门、冷库',
   'Why not? e.g. closed, no one there': '为什么没送到？例如：关门、没有人',
@@ -685,8 +703,8 @@ function toastUndo(t, undo) {
 /* ---- one stop ---- */
 var F = null;   // the form being filled in
 function stopOf(ref) { return S.data && S.data.stops.filter(function (s) { return s.ref === ref; })[0]; }
-function closeSheet() { $('sheet').classList.remove('on'); F = null; }
-$('sheet').onclick = function (e) { if (e.target === $('sheet')) closeSheet(); };
+function closeSheet() { $('sheet').classList.remove('on'); F = null; G = { steps: [] }; }
+$('sheet').onclick = function (e) { if (e.target === $('sheet') && !G.steps.length) closeSheet(); };   // a slip beside the form must not lose the steps being written
 /* Where Directions goes: the parking spot (a Google Maps link, "lat, lng" or a street address) if the office set one, else the shop */
 function goUrl(s) {
   var p = String(s.park || ''); if (!p) return mapUrl(s);
@@ -752,10 +770,11 @@ function openStop(ref) {
       '<div class="dnt" id="dnType">' + DN_TYPES.filter(function (t) { return t !== DN_GUIDE; }).map(function (t) { return '<button data-t="' + t + '">' + DN_ICON[t] + ' ' + T(t) + '</button>'; }).join('') + '</div>' +
       '<textarea class="fld" id="dnText" placeholder="' + T('e.g. new address, dock 4 round the back, gate code 1234') + '"></textarea>' +
       '<div class="err" id="dnErr"></div><button class="save" id="dnSave">' + T('Save note') + '</button></div>' +
-    '<div class="box" id="gForm" style="display:none"><div class="lbl">' + T('New step for how to find it') + '</div>' +
-      '<textarea class="fld" id="gText" placeholder="' + T('e.g. Turn into the lane beside the petrol station. Loading door is the green roller door on the left.') + '"></textarea>' +
-      '<div class="cam" id="gCam"></div>' +
-      '<div class="err" id="gErr"></div><button class="save" id="gSave">' + T('Save step') + '</button></div>';
+    '<div class="box" id="gForm" style="display:none"><div class="lbl">' + T('New steps for how to find it') + '</div>' +
+      '<div style="color:var(--mute);font-size:14px;margin-bottom:8px">' + T('Pick all the photos at once. Each one becomes a step, and you write what to do beside it.') + '</div>' +
+      '<div id="gSteps"></div><div class="addrow" id="gCam"></div>' +
+      '<button class="lk" id="gWords" style="margin-top:10px">' + ic('plus') + T('Step without a photo') + '</button>' +
+      '<div class="err" id="gErr"></div><button class="save" id="gSave"></button></div>';
   $('sheet').classList.add('on');
   $('panel').scrollTop = 0;
   $('sx').onclick = closeSheet;
@@ -780,43 +799,64 @@ function openStop(ref) {
       $('dnSave').disabled = false; render(); toast(T('Note saved')); sync();
     });
   };
-  $('gAdd').onclick = function () { $('dnForm').style.display = 'none'; $('gForm').style.display = 'block'; if (dnotesOf(s).filter(isGuide).length) { $('gWrap').style.display = 'block'; guideBtn(s); } drawGCam(); $('gText').focus(); };
+  $('gAdd').onclick = function () { $('dnForm').style.display = 'none'; $('gForm').style.display = 'block'; if (dnotesOf(s).filter(isGuide).length) { $('gWrap').style.display = 'block'; guideBtn(s); } drawG(); $('gForm').scrollIntoView({ block: 'start', behavior: 'smooth' }); };
+  $('gWords').onclick = function () { if (gRoom() < 1 || G.adding) return; G.steps.push({ text: '', photo: '' }); drawG(); var t = document.querySelectorAll('#gSteps textarea'); t[t.length - 1].focus(); };
   $('gSave').onclick = function () {
-    var t = $('gText').value.trim();
-    if (!t && !G.photos.length) { $('gErr').textContent = T('Write the step or add a photo.'); return; }
-    if (G.busy) { $('gErr').textContent = T('Wait for the photo to finish.'); return; }
-    var it = { kind: 'note', uid: 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), ref: ref, date: S.date, type: DN_GUIDE, text: t, at: Date.now(),
-      name: s.name, vehicle: s.vehicle, photos: G.photos.slice() };
+    var list = G.steps.filter(function (x) { return x.photo || x.text.trim(); }), now = Date.now();
+    if (G.adding) { $('gErr').textContent = T('Wait for the photo to finish.'); return; }
+    if (!list.length) { $('gErr').textContent = T('Write the step or add a photo.'); return; }
     $('gSave').disabled = true;
-    qPut(it).then(function () {
-      G = { photos: [] };
+    // one entry per step, a moment apart so they stay in order; all kept on the phone before the first is sent
+    list.reduce(function (p, x, i) {
+      return p.then(function () { return qPut({ kind: 'note', uid: 'n' + (now + i).toString(36) + Math.random().toString(36).slice(2, 8), ref: ref, date: S.date, type: DN_GUIDE, text: x.text.trim(), at: now + i,
+        name: s.name, vehicle: s.vehicle, photos: x.photo ? [x.photo] : [] }); });
+    }, Promise.resolve()).then(function () {
+      render(); toast(T(list.length === 1 ? 'Step saved' : '{n} steps saved', { n: list.length })); sync();
+      if (!F || F.ref !== ref) return;
+      G = { steps: [] }; drawG();
       $('gList').innerHTML = guideHtml(s); loadThumbs($('gList')); $('gWrap').style.display = 'block'; guideBtn(s);
-      $('gText').value = ''; $('gForm').style.display = 'none';
-      $('gSave').disabled = false; render(); toast(T('Step saved')); sync();
+      $('gForm').style.display = 'none'; $('gSave').disabled = false;
     });
   };
-  G = { photos: [] };
+  G = { steps: [] };
   drawCam();
   loadThumbs($('panel'));
 }
-/* ---- "How to find it": a customer's steps, in order, each with up to 3 photos ---- */
-var G = { photos: [] };   // the step being written
-function drawGCam() {
-  var h = G.photos.map(function (u, i) { return '<div class="shot"><img src="' + u + '" data-src="' + u + '"><button data-i="' + i + '">✕</button></div>'; }).join('');
-  if (G.photos.length < 3) h += '<label class="add">' + ic('cam') + T('Take photo') + '<input type="file" accept="image/*" capture="environment" id="gCamIn"></label>' +
-    '<label class="gal">' + T('or choose from photos') + '<input type="file" accept="image/*" id="gGalIn"></label>';
-  $('gCam').innerHTML = h;
-  [].forEach.call(document.querySelectorAll('#gCam .shot button'), function (b) { b.onclick = function () { G.photos.splice(+b.getAttribute('data-i'), 1); drawGCam(); }; });
-  [].forEach.call(document.querySelectorAll('#gCam .shot img'), function (im) { im.onclick = function () { showBig(im.getAttribute('data-src')); }; });
-  ['gCamIn', 'gGalIn'].forEach(function (id) { var el = $(id); if (el) el.onchange = function () { var f = el.files && el.files[0]; if (f) addGPhoto(f); }; });
+/* ---- "How to find it": a customer's steps, in order. Written several at a time: each photo is a step with its own words ---- */
+var G = { steps: [] }, G_MAX = 10;   // the steps being written: { text, photo }
+function gRoom() { return G_MAX - G.steps.length; }
+function drawG() {
+  var s = F && stopOf(F.ref), had = s ? dnotesOf(s).filter(isGuide).length : 0, n = G.steps.length;
+  $('gSteps').innerHTML = G.steps.map(function (x, i) {
+    return '<div class="sr"><div class="gn">' + (had + i + 1) + '</div>' + (x.photo ? '<div class="shot"><img src="' + x.photo + '" data-src="' + x.photo + '"></div>' : '') +
+      '<textarea class="fld" data-i="' + i + '" maxlength="900" placeholder="' + T(i ? 'Step {n}: what to do here' : 'Step {n}: e.g. Turn into the lane beside the petrol station', { n: had + i + 1 }) + '">' + esc(x.text) + '</textarea>' +
+      '<div class="srb"><button data-x="' + i + '" aria-label="' + T('Remove') + '">✕</button>' + (i ? '<button data-up="' + i + '" aria-label="' + T('Move up') + '">↑</button>' : '') + '</div></div>';
+  }).join('');
+  $('gCam').innerHTML = gRoom() > 0 && !G.adding ? addTiles('gCamIn', 'gGalIn') : '';
+  $('gWords').style.display = gRoom() > 0 ? '' : 'none';
+  $('gSave').textContent = n > 1 ? T('Save {n} steps', { n: n }) : T('Save step');
+  ['gCamIn', 'gGalIn'].forEach(function (id) { var el = $(id); if (el) el.onchange = function () { if (el.files && el.files.length) addGPhotos([].slice.call(el.files)); }; });
+  $('gSteps').oninput = function (e) { var i = e.target.getAttribute('data-i'); if (i !== null) G.steps[+i].text = e.target.value; };
+  $('gSteps').onclick = function (e) {
+    var b = e.target.closest('button'), im = e.target.closest('img');
+    if (im) { showBig(im.getAttribute('data-src')); return; }
+    if (!b) return;
+    if (b.hasAttribute('data-x')) G.steps.splice(+b.getAttribute('data-x'), 1);
+    else { var u = +b.getAttribute('data-up'); G.steps.splice(u - 1, 0, G.steps.splice(u, 1)[0]); }
+    if (G.adding) drawGKeep(); else drawG();
+  };
 }
-function addGPhoto(file) {
-  var s = F && stopOf(F.ref), form = G;
-  G.busy = true; $('gCam').insertAdjacentHTML('beforeend', '<span class="spin"></span>');
-  shrink(file, (s ? s.name + (s.id ? ' #' + s.id : '') + ' · ' : '') + 'how to find it').then(function (u) {
-    form.busy = false; if (G !== form) return;
-    G.photos.push(u); drawGCam(); $('gErr').textContent = '';
-  }, function (e) { form.busy = false; if (G === form) { drawGCam(); $('gErr').textContent = T(e.message); } });
+/* Redraw while photos are still being added: the counter under the steps stays */
+function drawGKeep() { var a = document.querySelector('#gCam .adding'), h = a ? a.outerHTML : ''; drawG(); $('gCam').innerHTML = h; }
+function addGPhotos(files) {
+  var s = F && stopOf(F.ref), form = G, room = gRoom(), over = files.length > room;
+  $('gErr').textContent = ''; $('gCam').innerHTML = '';
+  addMany(files.slice(0, room), (s ? s.name + (s.id ? ' #' + s.id : '') + ' · ' : '') + 'how to find it', form, 'gCam', function (u) {
+    if (G !== form || !F) return;
+    var at = document.activeElement, i = at && at.getAttribute && at.getAttribute('data-i'), pos = at && at.selectionStart;   // someone may already be writing under the first one
+    G.steps.push({ text: '', photo: u }); drawGKeep();
+    if (i !== null && i !== undefined && at.tagName === 'TEXTAREA') { var t = document.querySelector('#gSteps textarea[data-i="' + i + '"]'); if (t) { t.focus(); t.setSelectionRange(pos, pos); } }
+  }, function (err) { if (G !== form || !F) return; drawG(); $('gErr').textContent = err || (over ? T('Up to {n} steps at a time. The rest were left out.', { n: G_MAX }) : ''); });
 }
 function isGuide(n) { return n.type === DN_GUIDE; }
 function guideBtn(s) {   // "🧭 How to find it · 3 steps" - only for customers that have a guide
@@ -878,22 +918,36 @@ function pick(r) {
   $('pneed').textContent = r === 'Left at premises' ? T('– needed when no one signs for it') : '';
   $('ferr').textContent = '';
 }
+/* The two ways to add photos: the camera (phones take one at a time) or the phone's photos (tick as many as you like) */
+function addTiles(cam, gal) {
+  return '<label class="add">' + ic('cam') + T('Take photo') + '<input type="file" accept="image/*" capture="environment" id="' + cam + '"></label>' +
+    '<label class="add">' + ic('pics') + T('Choose photos') + '<input type="file" accept="image/*" multiple id="' + gal + '"></label>';
+}
+/* Photos are made smaller one after the other (a phone can run out of memory on several at once), in the order they were picked.
+   each(u) gets a ready photo; end(message) comes last, with what went wrong, if anything */
+function addMany(files, stamp, form, where, each, end) {
+  var i = 0, err = ''; form.adding = true;
+  (function next() {
+    if (i >= files.length) { form.adding = false; end(err); return; }
+    var old = document.querySelector('.adding'); if (old) old.remove();
+    if ($(where)) $(where).insertAdjacentHTML('beforeend', '<span class="adding"><span class="spin"></span> ' + (files.length > 1 ? T('Photo {a} of {b}…', { a: i + 1, b: files.length }) : '') + '</span>');
+    shrink(files[i++], stamp).then(function (u) { each(u); next(); }, function (e) { err = T(e.message); next(); });
+  })();
+}
 function drawCam() {
   var h = F.photos.map(function (u, i) { return '<div class="shot"><img src="' + u + '" data-src="' + u + '"><button data-i="' + i + '">✕</button></div>'; }).join('');
-  if (F.photos.length < 3) h += '<label class="add">' + ic('cam') + T('Take photo') + '<input type="file" accept="image/*" capture="environment" id="camIn"></label>' +
-    '<label class="gal">' + T('or choose from photos') + '<input type="file" accept="image/*" id="galIn"></label>';
+  if (F.photos.length < 3 && !F.adding) h += addTiles('camIn', 'galIn');
   $('cam').innerHTML = h;
   [].forEach.call(document.querySelectorAll('#cam .shot button'), function (b) { b.onclick = function () { F.photos.splice(+b.getAttribute('data-i'), 1); drawCam(); }; });
   [].forEach.call(document.querySelectorAll('#cam .shot img'), function (im) { im.onclick = function () { showBig(im.getAttribute('data-src')); }; });
-  ['camIn', 'galIn'].forEach(function (id) { var el = $(id); if (el) el.onchange = function () { var f = el.files && el.files[0]; if (f) addPhoto(f); }; });
+  ['camIn', 'galIn'].forEach(function (id) { var el = $(id); if (el) el.onchange = function () { if (el.files && el.files.length) addPhotos([].slice.call(el.files)); }; });
 }
-function addPhoto(file) {
-  var s = stopOf(F.ref), form = F;
-  $('cam').insertAdjacentHTML('beforeend', '<span class="spin" id="pspin"></span>');
-  shrink(file, fmt(new Date()) + ' ' + nowHm() + ' · ' + (s ? s.name + (s.id ? ' #' + s.id : '') + ' · ' + s.vehicle + ' stop ' + (s.seq || '–') : '') + (driver() ? ' · ' + driver() : '')).then(function (u) {
-    if (F !== form) return;
-    F.photos.push(u); drawCam(); $('ferr').textContent = '';
-  }, function (e) { if (F === form) { drawCam(); $('ferr').textContent = T(e.message); } });
+function addPhotos(files) {
+  var s = stopOf(F.ref), form = F, room = 3 - F.photos.length, over = files.length > room;
+  addMany(files.slice(0, room), fmt(new Date()) + ' ' + nowHm() + ' · ' + (s ? s.name + (s.id ? ' #' + s.id : '') + ' · ' + s.vehicle + ' stop ' + (s.seq || '–') : '') + (driver() ? ' · ' + driver() : ''), form, 'cam', function (u) {
+    if (F === form) { F.photos.push(u); drawCam(); }
+  }, function (err) { if (F !== form) return; drawCam(); $('ferr').textContent = err || (over ? T('Up to {n} photos. The rest were left out.', { n: 3 }) : ''); });
+  if (F === form) $('ferr').textContent = '';
 }
 /* Smaller JPEG (longest side 1280px, about 100-250 KB) with the date, time, run and customer printed along the bottom */
 function shrink(file, stamp) {
@@ -921,6 +975,7 @@ function saveStop() {
   if (!F || F.busy) return;
   var s = stopOf(F.ref), by = $('by').value.trim(), note = $('note').value.trim();
   if (!F.result) { $('ferr').textContent = T('Tap what happened first.'); return; }
+  if (F.adding) { $('ferr').textContent = T('Wait for the photo to finish.'); return; }
   if (F.result === 'Left at premises' && !F.photos.length) { $('ferr').textContent = T('Take a photo of where you left it.'); return; }
   if (F.result === 'Not delivered' && !by && !note) { $('ferr').textContent = T('Say why it wasn\'t delivered.'); $('by').focus(); return; }
   (CHIPS[F.result] || []).forEach(function (t) { if (by === T(t)) by = t; });   // the sheet gets the English one
@@ -1133,7 +1188,7 @@ if (VERSION) $('pinVer').textContent = T('App version {v}', { v: VERSION });
 function busyForm() {
   if (!$('sheet').classList.contains('on') || !F) return false;
   var val = function (id) { return $(id) && $(id).value.trim(); };
-  return !!(F.result || F.photos.length || G.photos.length || val('by') || val('note') || val('dnText') || val('gText'));
+  return !!(F.result || F.photos.length || G.steps.length || G.adding || F.adding || val('by') || val('note') || val('dnText'));
 }
 function checkUpdate() {
   if (!VERSION || !window.fetch || Date.now() - UPD.last < 60000) return;
@@ -1213,7 +1268,7 @@ document.addEventListener('visibilitychange', function () {
 });
 </script>
 <script>
-window.__drvVersion = "2026.12.26-1203";
+window.__drvVersion = "2026.12.28-1508";
 /* This page holds no secrets. The code after # in the driver's link (sheet id ~ driver key) stays on the phone. */
 (function () {
   if (window.top !== window) return;   // never inside someone else's page
