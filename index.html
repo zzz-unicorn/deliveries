@@ -81,7 +81,7 @@ main{padding:6px 14px 120px}
 .qd.rd{width:46px;height:46px;margin:-3px -4px -3px 0;border-radius:50%;background:var(--okbg);color:var(--ok);display:flex;align-items:center;justify-content:center;padding:0}
 .qd.rd .i{width:22px;height:22px;stroke-width:2.6}
 .extra{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
-.undo{background:var(--bg);color:var(--ink);font-weight:700;border-radius:999px;padding:8px 16px;margin:-4px -8px -4px 10px;font-size:14px}
+.undoq{background:var(--accbg);color:var(--acc);font-weight:700;font-size:15px;border-radius:999px;min-height:44px;padding:0 18px;margin:-5px -4px -5px 0}
 .seq{flex:none;width:34px;height:34px;border-radius:50%;background:var(--fill);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:var(--mute)}
 .stop.done .seq{background:var(--okbg);color:var(--ok)}
 .stop.left .seq{background:var(--leftbg);color:var(--left)}
@@ -96,8 +96,27 @@ main{padding:6px 14px 120px}
 .sr:first-child{border-top:0;padding-top:2px}
 .sr .fld{flex:1;min-width:0;margin:0;min-height:88px}
 .sr .shot,.sr .gn{flex:none}
+.sr .thumbs{flex:none;margin:0}.sr .thumbs button{width:88px;height:88px;border-radius:14px}
+.srl{display:flex;flex-direction:column;align-items:center;gap:8px;flex:none}
+.grab{width:36px;height:46px;margin:0 -4px;border-radius:12px;color:var(--mute);display:flex;align-items:center;justify-content:center;padding:0;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:grab}
+.grab .i{width:24px;height:24px}
+.sr.drag{position:relative;z-index:3;background:var(--card);border-radius:14px;border-top-color:transparent;box-shadow:0 8px 26px rgba(0,0,0,.32);cursor:grabbing}
+#gHelp .i{display:inline-block;vertical-align:-5px}
+.gwhere{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 2px;font-size:14px;color:var(--mute)}
+.gback{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:14px;color:var(--mute)}
 .srb{display:flex;flex-direction:column;gap:6px;flex:none}
 .srb button{width:40px;height:41px;border-radius:12px;background:var(--fill);color:var(--ink);font-size:16px;font-weight:700;padding:0}
+.ord{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:46px;margin-top:8px;border-radius:14px;color:var(--acc);font-weight:650;font-size:15px}
+.ord .i{width:18px;height:18px}
+.ord:active{background:var(--fill)}
+.oby{text-align:center;color:var(--mute);font-size:13px;margin:2px 0 0}
+.or{align-items:center;gap:8px;padding:7px 0;background:var(--card)}
+.or .sb{cursor:default}.or .nm{font-size:16px;line-height:1.25}
+.or .seq{margin-right:4px}
+.onx{flex:none;min-height:44px;padding:0 13px;border-radius:12px;background:var(--accbg);color:var(--acc);font-weight:650;font-size:14px}
+.or .grab{width:44px;margin:0 -6px 0 0}
+.osave{position:sticky;bottom:calc(-24px - env(safe-area-inset-bottom));z-index:4;background:var(--bg);margin:0 -14px calc(-24px - env(safe-area-inset-bottom));padding:4px 14px calc(14px + env(safe-area-inset-bottom))}
+.osave .save{margin-top:10px}.osave .chips{margin-top:6px}
 .gn{flex:none;width:28px;height:28px;border-radius:50%;background:var(--btn);color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center}
 .ilk{color:var(--acc);word-break:break-all}
 .dnt,.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
@@ -171,7 +190,7 @@ textarea.fld{min-height:64px;resize:none}
 .search input{flex:1;min-width:0;margin:0;background:var(--card)}
 .search button{background:var(--btn);color:#fff;border-radius:14px;padding:0 18px;font-weight:700}
 .hint{color:var(--mute);font-size:14px;padding:0 14px}
-.toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:999px;font-size:15px;font-weight:600;z-index:50;display:none;width:max-content;max-width:92%;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.toast{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:22px;font-size:15px;font-weight:600;z-index:50;display:none;width:max-content;max-width:92%;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .pin{position:fixed;inset:0;z-index:60;background:var(--bg);display:none;align-items:center;justify-content:center;padding:24px;overflow-y:auto}
 .pin.on{display:flex}
 .pbox{width:100%;max-width:320px;text-align:center;color:var(--mute);font-size:15px}
@@ -197,7 +216,7 @@ textarea.fld{min-height:64px;resize:none}
 </style>
 </head>
 <body>
-<svg style="display:none"><symbol id="i-pics" viewBox="0 0 24 24"><path d="M7 3h12a2 2 0 0 1 2 2v12M3 9a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 18l4-4 3 3 2-2 5 4"/></symbol><symbol id="i-truck" viewBox="0 0 24 24"><path d="M2 6h12v11H2zM14 10h4l4 4v3h-8M7 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M16 3.5a4 4 0 0 1 0 7M22 21v-1a6 6 0 0 0-4-5.6"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-.7 5M20 4v7h-7"/></symbol><symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol><symbol id="i-nav" viewBox="0 0 24 24"><path d="M21 3L3 10.5l7.5 3L13.5 21z"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><path d="M6 3h3l2 5-2.5 1.5a12 12 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11"/></symbol><symbol id="i-hand" viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM3 21a8 8 0 0 1 10-7.7M14.5 18.5l2.5 2.5 4.5-5"/></symbol><symbol id="i-box" viewBox="0 0 24 24"><path d="M12 2.5l8.5 4.7v9.6L12 21.5l-8.5-4.7V7.2zM3.5 7.2L12 12l8.5-4.8M12 12v9.5"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-cam" viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v12H3zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-sign" viewBox="0 0 24 24"><path d="M12 3v18M5 5h12l3 3-3 3H5z"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><path d="M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21.5s7-6.5 7-11.5a7 7 0 0 0-14 0c0 5 7 11.5 7 11.5zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></symbol></svg>
+<svg style="display:none"><symbol id="i-order" viewBox="0 0 24 24"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></symbol><symbol id="i-grab" viewBox="0 0 24 24"><path d="M5 9h14M5 15h14"/></symbol><symbol id="i-pics" viewBox="0 0 24 24"><path d="M7 3h12a2 2 0 0 1 2 2v12M3 9a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 18l4-4 3 3 2-2 5 4"/></symbol><symbol id="i-truck" viewBox="0 0 24 24"><path d="M2 6h12v11H2zM14 10h4l4 4v3h-8M7 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M16 3.5a4 4 0 0 1 0 7M22 21v-1a6 6 0 0 0-4-5.6"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-.7 5M20 4v7h-7"/></symbol><symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol><symbol id="i-nav" viewBox="0 0 24 24"><path d="M21 3L3 10.5l7.5 3L13.5 21z"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><path d="M6 3h3l2 5-2.5 1.5a12 12 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11"/></symbol><symbol id="i-hand" viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM3 21a8 8 0 0 1 10-7.7M14.5 18.5l2.5 2.5 4.5-5"/></symbol><symbol id="i-box" viewBox="0 0 24 24"><path d="M12 2.5l8.5 4.7v9.6L12 21.5l-8.5-4.7V7.2zM3.5 7.2L12 12l8.5-4.8M12 12v9.5"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-cam" viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v12H3zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-sign" viewBox="0 0 24 24"><path d="M12 3v18M5 5h12l3 3-3 3H5z"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><path d="M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21.5s7-6.5 7-11.5a7 7 0 0 0-14 0c0 5 7 11.5 7 11.5zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></symbol></svg>
 <div id="vRun">
   <header>
     <div class="row"><div class="row dnav"><button class="ib" id="prev" aria-label="Previous day"><svg class="i" aria-hidden="true"><use href="#i-prev"/></svg></button><div class="dl" id="dlabel"></div><button class="ib" id="next" aria-label="Next day"><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button></div>
@@ -336,7 +355,6 @@ var ZH = {
   'Couldn\'t load the runs.': '无法加载路线。',
   'Try again': '重试',
   'Up to date ✓': '已是最新 ✓',
-  '✓ {n} delivered': '✓ {n} 已送达',
   'Undone': '已撤销',
   'Undo this delivery': '撤销这次送货',
   'Tap again to undo': '再点一次确认撤销',
@@ -387,6 +405,38 @@ var ZH = {
   'Step without a photo': '无照片的步骤',
   'Step {n}: what to do here': '步骤 {n}：在这里怎么走',
   'Step {n}: e.g. Turn into the lane beside the petrol station': '步骤 {n}：例如：从加油站旁边的小路转进去',
+  'Edit how to find it': '修改找路指引',
+  'Slide {i} to change the order. Photos you add become new steps.': '按住 {i} 拖动可调整顺序。添加的照片会成为新步骤。',
+  'New steps go': '新步骤放在',
+  'At the start': '最前面',
+  'At the end': '最后面',
+  'Save guide': '保存指引',
+  'Guide saved': '指引已保存',
+  '{n} step taken off': '已删除 {n} 步',
+  '{n} steps taken off': '已删除 {n} 步',
+  'Put back': '恢复',
+  'Slide to move': '拖动调整顺序',
+  'Change order': '调整顺序',
+  'Do this next': '下一站送这里',
+  'Next': '下一站',
+  'Changed order': '已调整顺序',
+  'Order changed by {n}': '{n} 已调整顺序',
+  'Slide {i} to move a stop, or tap Next to do it next. Only {d} changes.': '按住 {i} 拖动站点，或点“下一站”先送。只改变{d}的顺序。',
+  'Why? (optional)': '原因（可选）',
+  'Shorter way': '路更近',
+  'Opens later': '开门较晚',
+  'Parking': '停车',
+  'Traffic': '交通',
+  'Just today': '仅限当天',
+  'Save order': '保存顺序',
+  'Cancel': '取消',
+  'Save this delivery first.': '请先保存这次送货。',
+  'Back to the normal order': '恢复正常顺序',
+  'Order saved. The office can see it.': '顺序已保存，办公室可以看到。',
+  '{n} is next. The office can see it.': '下一站：{n}。办公室可以看到。',
+  'The new order is on this phone. The office gets it when the sheet is updated.': '新顺序已保存在此手机，办公室更新表格后就能看到。',
+  'This run isn\'t on your list any more.': '这条路线已不在您的列表中。',
+  'The guide change is waiting for the office to update the sheet.': '指引的修改需等办公室更新表格后才能上传。',
   'Save {n} steps': '保存 {n} 个步骤',
   '{n} steps saved': '已保存 {n} 个步骤',
   'Remove': '删除',
@@ -592,7 +642,7 @@ function render() {
     var n = S.data.stops.filter(function (s) { return s.vehicle === v && kind(s).go === 1; }).length;
     return '<button class="van' + (v === S.van ? ' on' : '') + '" data-v="' + esc(v) + '">' + esc(v) + ' · ' + n + '</button>';
   }).join('') || '';
-  var stops = S.data.stops.filter(function (s) { return s.vehicle === S.van; });
+  var stops = inOrder(S.van);
   var todo = stops.filter(function (s) { return kind(s).go === 1; });   // confirmed orders only
   var done = todo.filter(function (s) { var p = lastPod(s); return p && p.result !== 'Not delivered'; }).length;
   $('meter').style.width = (todo.length ? 100 * done / todo.length : 0) + '%';
@@ -602,7 +652,8 @@ function render() {
   if (!vs.length) { $('list').innerHTML = '<div class="empty">' + T('No runs on {d}.', { d: esc(nice(S.date)) }) + '</div>'; return; }
   if (!show.length) { $('list').innerHTML = '<div class="empty">' + T('No confirmed orders on this run yet.<br><br>Tap <b>All stops</b> to see everyone.') + '</div>'; return; }
   var nextRef = S.date === TODAY ? nextOf(show) : '';
-  $('list').innerHTML = show.map(function (s) {
+  var od = orderOf(S.van), left = S.date === TODAY || later(S.date) ? restOf(S.van).length : 0, chg = left > 1 ? '<button class="ord" data-ord="1">' + ic('order') + T('Change order') + '</button>' : '';
+  $('list').innerHTML = (od ? '<div class="oby">' + (od.by ? T('Order changed by {n}', { n: esc(od.by) }) : T('Changed order')) + '</div>' : '') + (nextRef ? '' : chg) + show.map(function (s) {
     var k = kind(s), p = lastPod(s), quick = !p && k.go === 1 && S.date === TODAY, nx = s.ref === nextRef, over = p && p.result !== 'Not delivered', ph = nx ? phones(s)[0] : '';
     var cls = 'stop' + (nx ? ' next' : '') + (!k.go && !p ? ' no' : '') + (k.go === 2 ? ' unsure' : '') + (p ? (p.result === 'Handed over' ? ' done' : p.result === 'Left at premises' ? ' left' : ' fail') : '');
     var ad = [s.address, s.suburb].filter(Boolean).join(', ');
@@ -611,12 +662,12 @@ function render() {
     if (steps) note = '🧭 ' + T(steps === 1 ? 'How to find it: {n} step' : 'How to find it: {n} steps', { n: steps }) + (note ? '\n' + note : '');
     return '<div role="button" tabindex="0" class="' + cls + '" data-ref="' + esc(s.ref) + '"><div class="st"><div class="seq">' + esc(s.seq || '–') + '</div><div class="sb"><div class="nm">' + esc(s.name) + '</div>' +
       (ad && !over ? '<div class="ad">' + esc(ad) + '</div>' : '') + (nx ? parkLine(s) : '') + (note && !over ? '<div class="nt">' + esc(note.length > 120 ? note.slice(0, 118) + '…' : note) + '</div>' : '') + '</div>' +
-      '<div class="rt">' + (p ? podTag(p) : k.go === 1 && S.filter !== 'all' ? '' : '<span class="tag t-' + k.c + '">' + T(k.t) + '</span>') +
+      '<div class="rt">' + (p && holding(p.uid) ? '<button class="undoq" data-undo="' + esc(p.uid) + '">' + T('Undo') + '</button>' : p ? podTag(p) : k.go === 1 && S.filter !== 'all' ? '' : '<span class="tag t-' + k.c + '">' + T(k.t) + '</span>') +
       (quick && !nx ? '<button class="qd rd" data-q="' + esc(s.ref) + '" aria-label="' + T('Delivered') + '">' + ic('check') + '</button>' : '') + '</div></div>' +
       (nx ? '<div class="acts">' + (ad || s.park ? '<a class="act" target="_blank" href="' + goUrl(s) + '">' + ic('nav') + T('Directions') + '</a>' : '') +
         (ph ? '<a class="act" href="tel:' + esc(ph) + '">' + ic('phone') + T('Call') + '</a>' : '') + '</div>' +
         '<div class="acts" style="margin-top:8px"><button class="act lf" data-q="' + esc(s.ref) + '">' + ic('cam') + T('Left there') + '</button>' +
-        '<button class="act go qd" data-q="' + esc(s.ref) + '">' + ic('check') + T('Delivered') + '</button></div>' : '') + '</div>';
+        '<button class="act go qd" data-q="' + esc(s.ref) + '">' + ic('check') + T('Delivered') + '</button></div>' + chg : '') + '</div>';
   }).join('');
   var at = S.date + '|' + S.van;
   if (nextRef && render.at !== at) { if (document.querySelector('.stop.done,.stop.left,.stop.fail')) toNext(); render.at = at; }   // part-way through a run: open at the next stop
@@ -628,6 +679,83 @@ function nextOf(show) {
   var todo = function (s) { return kind(s).go === 1 && !lastPod(s); };
   var n = show.filter(function (s, i) { return i > last && todo(s); })[0] || show.filter(todo)[0];
   return n ? n.ref : '';
+}
+/* ---- the driver's own order for the day ----
+   S.data.orders[van] = { refs, moved, by } from the sheet; one still waiting to upload counts first. It only sorts this day's list:
+   the numbers stay the office's, and the office sees the change as a suggestion. Stops it doesn't name (no order yet) stay where they were: behind the stop before them that the driver didn't move. */
+var O = null, WHY = ['Shorter way', 'Opens later', 'Parking', 'Traffic', 'Just today'];   // O = the order being changed: { van, date, was, rest, moved, why }
+function later(d) { var k = function (x) { return x.slice(6) + x.slice(3, 5) + x.slice(0, 2); }; return k(d) > k(TODAY); }
+function orderOf(van) {
+  var q = QLIST.filter(function (x) { return x.kind === 'order' && x.date === S.date && x.vehicle === van; }).pop(), o = q ? { refs: q.refs, moved: q.moved, by: driver() } : ((S.data && S.data.orders) || {})[van];
+  return o && o.refs.length ? o : null;
+}
+function inOrder(van) {
+  var base = S.data.stops.filter(function (s) { return s.vehicle === van; }), o = orderOf(van), at = {}; if (!o) return base;
+  o.refs.forEach(function (k, i) { at[k] = i; });
+  var L = base.filter(function (s) { return at[s.ref] !== undefined; }).sort(function (a, b) { return at[a.ref] - at[b.ref]; });
+  base.forEach(function (s, i) { if (L.indexOf(s) !== -1) return; var j = i - 1; while (j >= 0 && o.moved.indexOf(base[j].ref) !== -1) j--; L.splice(j < 0 ? 0 : L.indexOf(base[j]) + 1, 0, s); });
+  return L;
+}
+function going(s) { return kind(s).go === 1 || !!lastPod(s); }
+/* The stops still to do, in the order they come up: from the next one on, then the ones skipped before it */
+function restOf(van) {
+  var L = inOrder(van).filter(going), n = S.date === TODAY ? nextOf(L) : '', i = L.map(function (s) { return s.ref; }).indexOf(n);
+  return (i > 0 ? L.slice(i).concat(L.slice(0, i)) : L).filter(function (s) { return !lastPod(s); }).map(function (s) { return s.ref; });
+}
+/* rest = the stops to do in their new order. They go after the last stop recorded; skipped ones nobody touched stay where they were */
+function saveOrder(van, rest, moved, why) {
+  var L = inOrder(van).filter(going).map(function (s) { return s.ref; }), last = -1, when = '', tail = rest.length, low = 1e9, o = orderOf(van);
+  if (S.date === TODAY) L.forEach(function (k, i) { var p = lastPod(stopOf(k)), t = p ? String(p.time).slice(-5) : ''; if (p && t >= when) { when = t; last = i; } });
+  while (tail && L.indexOf(rest[tail - 1]) < Math.min(last, low)) low = L.indexOf(rest[--tail]);
+  var put = rest.slice(0, tail), refs = L.filter(function (k) { return put.indexOf(k) === -1; }), i = last < 0 ? 0 : refs.indexOf(L[last]) + 1;
+  refs = refs.slice(0, i).concat(put, refs.slice(i));
+  var base = S.data.stops.filter(function (s) { return refs.indexOf(s.ref) !== -1; }).map(function (s) { return s.ref; });
+  if (base.join() === refs.join()) refs = [];
+  return putOrder(van, refs, refs.length ? ((o && o.moved) || []).concat(moved).filter(function (k, i, a) { return a.indexOf(k) === i; }) : [], why);
+}
+function putOrder(van, refs, moved, why) {
+  var old = QLIST.filter(function (x) { return x.kind === 'order' && x.date === S.date && x.vehicle === van; });
+  return qPut({ kind: 'order', uid: 'o' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), date: S.date, vehicle: van, refs: refs, moved: moved, why: why || '', at: Date.now() }).then(function () {
+    return Promise.all(old.map(function (x) { return qDel(x.uid); }));   // only the latest one counts
+  }).then(function () { render(); toNext(); sync(); });
+}
+function doNext(ref) {
+  var s = stopOf(ref); if (!s) return;
+  closeSheet();
+  saveOrder(s.vehicle, [ref].concat(restOf(s.vehicle).filter(function (k) { return k !== ref; })), [ref]).then(function () { toast(T('{n} is next. The office can see it.', { n: s.name })); });
+}
+function openOrder() {
+  if (!driver()) { needPin(); return; }
+  var rest = restOf(S.van); if (rest.length < 2) return;
+  F = null; O = { van: S.van, date: S.date, was: rest.join(), rest: rest, moved: [], why: '' };
+  $('panel').innerHTML = '<div class="ph"><h2>' + T('Change order') + '</h2><button class="x" id="sx" aria-label="' + T('Cancel') + '">' + ic('x') + '</button></div>' +
+    '<div style="color:var(--mute);font-size:14px;margin-top:4px" id="gHelp">' + T('Slide {i} to move a stop, or tap Next to do it next. Only {d} changes.', { i: ic('grab'), d: esc(niceShort(S.date)) }) + '</div>' +
+    (orderOf(S.van) ? '<button class="lk" id="oBack" style="margin-top:10px">' + T('Back to the normal order') + '</button>' : '') +
+    '<div class="box" id="oRows" style="padding:6px 12px"></div>' +
+    '<div class="osave"><div id="oWhy" style="display:none"><div class="lbl" style="margin:8px 0 0">' + T('Why? (optional)') + '</div><div class="chips">' + WHY.map(function (w) { return '<button data-w="' + w + '">' + T(w) + '</button>'; }).join('') + '</div></div>' +
+    '<button class="save" id="oSave">' + T('Save order') + '</button></div>';
+  $('sheet').classList.add('on'); $('panel').scrollTop = 0; drawO();
+  $('sx').onclick = closeSheet;
+  if ($('oBack')) $('oBack').onclick = function () { var v = O.van; closeSheet(); putOrder(v, [], [], '').then(function () { toast(T('Back to the normal order')); }); };
+  $('oRows').onclick = function (e) { var b = e.target.closest('.onx'); if (!b || G.drag) return; var k = b.getAttribute('data-k'); O.rest = [k].concat(O.rest.filter(function (x) { return x !== k; })); O.moved.push(k); drawO(); $('panel').scrollTop = 0; };
+  $('oRows').onpointerdown = function (e) { var b = e.target.closest('.grab'), form = O; if (!b) return; var k = b.closest('.sr').getAttribute('data-k');
+    slide(e, b, $('oRows'), function () { return O === form; }, function (rows) { var now = rows.map(function (r) { return r.getAttribute('data-k'); }); if (now.join() !== O.rest.join()) O.moved.push(k); O.rest = now; drawO(); }); };
+  $('oWhy').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; var w = b.getAttribute('data-w'); O.why = O.why === w ? '' : w;
+    [].forEach.call(document.querySelectorAll('#oWhy button'), function (x) { x.classList.toggle('on', x.getAttribute('data-w') === O.why); }); };
+  $('oSave').onclick = function () {
+    var o = O; if (!o || o.rest.join() === o.was) return;
+    closeSheet(); if (!S.data || o.date !== S.date) return;
+    o.rest = o.rest.filter(function (k) { var s = stopOf(k); return s && kind(s).go === 1 && !lastPod(s); });   // delivered or cancelled meanwhile
+    saveOrder(o.van, o.rest, o.moved, o.why).then(function () { toast(T('Order saved. The office can see it.')); });
+  };
+}
+function drawO() {
+  $('oRows').innerHTML = O.rest.map(function (k, i) {
+    var s = stopOf(k) || { name: '', seq: '' };
+    return '<div class="sr or" data-k="' + esc(k) + '"><div class="seq">' + esc(s.seq || '–') + '</div><div class="sb"><div class="nm">' + esc(s.name) + '</div>' + (s.suburb || s.address ? '<div class="ad">' + esc(s.suburb || s.address) + '</div>' : '') + '</div>' +
+      (i ? '<button class="onx" data-k="' + esc(k) + '">' + T('Next') + '</button>' : '') + '<button class="grab" aria-label="' + T('Slide to move') + '">' + ic('grab') + '</button></div>';
+  }).join('');
+  var ch = O.rest.join() !== O.was; $('oSave').disabled = !ch; $('oWhy').style.display = ch ? '' : 'none';
 }
 function toNext() { setTimeout(function () { var n = document.querySelector('.stop.next'); if (n && n.scrollIntoView) n.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 30); }
 function load(quiet) {
@@ -670,6 +798,8 @@ $('refresh').onclick = function () {   // spins while it fetches, then says so
 $('vans').onclick = function (e) { var b = e.target.closest('.van'); if (!b) return; S.van = b.getAttribute('data-v'); ls('drvVan', S.van); render(); window.scrollTo(0, 0); };
 $('seg').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; S.filter = b.getAttribute('data-f'); ls('drvFilter', S.filter); render(); };
 $('list').onclick = function (e) {
+  var un = e.target.closest('.undoq'); if (un) { quickUndo(un.getAttribute('data-undo')); return; }
+  if (e.target.closest('[data-ord]')) { openOrder(); return; }
   var q = e.target.closest('.qd'); if (q) { e.stopPropagation(); quickDone(q.getAttribute('data-q')); return; }
   if (e.target.closest('a')) return;   // Directions, Call
   var l = e.target.closest('.lf');
@@ -680,31 +810,33 @@ $('list').onclick = function (e) {
   var b = e.target.closest('.stop'); if (!b) return; openStop(b.getAttribute('data-ref'));
 };
 $('list').onkeydown = function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('stop')) { e.preventDefault(); openStop(e.target.getAttribute('data-ref')); } };
-/* One tap "✓ Delivered" (handed over, no photo) from the list. It waits 5 seconds before uploading, so Undo can take it back. */
+/* One tap "✓ Delivered" (handed over, no photo) from the list. It waits 5 seconds before uploading; until then
+   the stop itself shows Undo in place of the time, so nothing covers the list and every stop just tapped keeps its own Undo. */
 var HOLD_MS = 5000;
+function holding(uid) { var now = Date.now(); return QLIST.filter(function (x) { return x.uid === uid && !x.kind && x.hold > now; })[0]; }
+function quickUndo(uid) {
+  var it = holding(uid); if (!it) { render(); return; }
+  if (it.hold - Date.now() > HOLD_MS - 600) return;   // the second half of a double tap on Delivered
+  qDel(uid).then(function () { render(); toast(T('Undone')); });
+}
 function quickDone(ref) {
-  var s = stopOf(ref); if (!s) return;
+  var s = stopOf(ref); if (!s || Date.now() - (quickDone.at || 0) < 500) return;   // a double tap must not mark the next stop too
   if (!driver()) { needPin(); return; }
+  quickDone.at = Date.now();
   var it = { uid: 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), ref: ref, date: S.date, result: 'Handed over', by: '', note: '',
     at: Date.now(), driver: driver(), photos: [], name: s.name, vehicle: s.vehicle, hold: Date.now() + HOLD_MS };
   qPut(it).then(function () {
     render(); nextStop(ref);
-    toastUndo(T('✓ {n} delivered', { n: s.name }), function () { qDel(it.uid).then(function () { render(); toast(T('Undone')); }); });
+    setTimeout(render, HOLD_MS + 50);   // Undo makes way for the time
     clearTimeout(SYNC.timer); SYNC.timer = setTimeout(sync, HOLD_MS + 300);
   });
-}
-function toastUndo(t, undo) {
-  var el = $('toast'); el.innerHTML = esc(t) + ' <button class="undo" id="undoBtn">' + T('Undo') + '</button>'; el.style.display = 'block';
-  var used = false;
-  $('undoBtn').onclick = function () { if (used) return; used = true; el.style.display = 'none'; undo(); };
-  clearTimeout(toast.t); toast.t = setTimeout(function () { el.style.display = 'none'; }, HOLD_MS);
 }
 
 /* ---- one stop ---- */
 var F = null;   // the form being filled in
 function stopOf(ref) { return S.data && S.data.stops.filter(function (s) { return s.ref === ref; })[0]; }
-function closeSheet() { $('sheet').classList.remove('on'); F = null; G = { steps: [] }; }
-$('sheet').onclick = function (e) { if (e.target === $('sheet') && !G.steps.length) closeSheet(); };   // a slip beside the form must not lose the steps being written
+function closeSheet() { $('sheet').classList.remove('on'); F = null; O = null; G = { steps: [] }; }
+$('sheet').onclick = function (e) { if (e.target === $('sheet') && !G.steps.length && !G.edit && !(O && O.rest.join() !== O.was)) closeSheet(); };   // a slip beside the form must not lose the steps being written
 /* Where Directions goes: the parking spot (a Google Maps link, "lat, lng" or a street address) if the office set one, else the shop */
 function goUrl(s) {
   var p = String(s.park || ''); if (!p) return mapUrl(s);
@@ -742,7 +874,7 @@ function podHtml(p) {
 function openStop(ref) {
   var s = stopOf(ref); if (!s) return;
   if (!driver()) { needPin(); return; }
-  var k = kind(s), ad = [s.address, s.suburb].filter(Boolean).join(', '), pods = (s.pods || []).concat(pendingFor(ref));
+  var k = kind(s), ad = [s.address, s.suburb].filter(Boolean).join(', '), pods = (s.pods || []).concat(pendingFor(ref)), up = S.date === TODAY && k.go === 1 && !pods.length ? restOf(s.vehicle) : [];
   F = { ref: ref, result: '', photos: [], busy: false };
   $('panel').innerHTML =
     '<div class="ph"><h2>' + esc(s.name) + '</h2><button class="x" id="sx">' + ic('x') + '</button></div>' +
@@ -750,7 +882,8 @@ function openStop(ref) {
     '<div class="box">' + (ad ? '<div>' + esc(ad) + '</div>' : '<div style="color:var(--mute)">' + T('No address on the Order list') + '</div>') + parkLine(s) +
       '<div class="links">' + (ad || s.park ? '<a class="lk" target="_blank" href="' + goUrl(s) + '">' + ic('nav') + T('Directions') + '</a>' : '') +
       (ad && s.park ? '<a class="lk" target="_blank" href="' + mapUrl(s) + '">' + ic('pin') + T('Shop on map') + '</a>' : '') +
-      phones(s).map(function (p) { return '<a class="lk" href="tel:' + esc(p) + '">' + ic('phone') + esc(p) + '</a>'; }).join('') + '</div>' +
+      phones(s).map(function (p) { return '<a class="lk" href="tel:' + esc(p) + '">' + ic('phone') + esc(p) + '</a>'; }).join('') +
+      (up.indexOf(ref) > 0 ? '<button class="lk" id="oNext">' + ic('order') + T('Do this next') + '</button>' : '') + '</div>' +
       (s.runNote ? '<div class="nt" style="margin-top:10px">' + T('Today') + ': ' + esc(s.runNote) + '</div>' : '') +
       (s.notes ? '<div class="nt" style="margin-top:8px">' + linky(s.notes) + '</div>' : '') +
       '<div id="dnList">' + dnHtml(s) + '</div>' +
@@ -765,14 +898,14 @@ function openStop(ref) {
       '<textarea class="fld" id="note" placeholder="' + T('Note about this delivery (optional)') + '"></textarea></div>' +
       '<div class="err" id="ferr"></div>' +
       '<button class="save" id="fsave">' + T('Save') + '</button></div>' +
-    '<div class="extra"><button class="lk" id="dnAdd">' + ic('plus') + T('Add a note') + '</button><button class="lk" id="gAdd">' + ic('sign') + T('Add how to find it') + '</button></div>' +
+    '<div class="extra"><button class="lk" id="dnAdd">' + ic('plus') + T('Add a note') + '</button><button class="lk" id="gAdd">' + ic('sign') + T(dnotesOf(s).some(isGuide) ? 'Edit how to find it' : 'Add how to find it') + '</button></div>' +
     '<div class="box" id="dnForm" style="display:none"><div class="lbl">' + T('New note for every driver') + '</div>' +
       '<div class="dnt" id="dnType">' + DN_TYPES.filter(function (t) { return t !== DN_GUIDE; }).map(function (t) { return '<button data-t="' + t + '">' + DN_ICON[t] + ' ' + T(t) + '</button>'; }).join('') + '</div>' +
       '<textarea class="fld" id="dnText" placeholder="' + T('e.g. new address, dock 4 round the back, gate code 1234') + '"></textarea>' +
       '<div class="err" id="dnErr"></div><button class="save" id="dnSave">' + T('Save note') + '</button></div>' +
-    '<div class="box" id="gForm" style="display:none"><div class="lbl">' + T('New steps for how to find it') + '</div>' +
-      '<div style="color:var(--mute);font-size:14px;margin-bottom:8px">' + T('Pick all the photos at once. Each one becomes a step, and you write what to do beside it.') + '</div>' +
-      '<div id="gSteps"></div><div class="addrow" id="gCam"></div>' +
+    '<div class="box" id="gForm" style="display:none"><div class="lbl" id="gHead"></div>' +
+      '<div style="color:var(--mute);font-size:14px;margin-bottom:8px" id="gHelp"></div>' +
+      '<div id="gSteps"></div><div id="gBack"></div><div class="addrow" id="gCam"></div>' +
       '<button class="lk" id="gWords" style="margin-top:10px">' + ic('plus') + T('Step without a photo') + '</button>' +
       '<div class="err" id="gErr"></div><button class="save" id="gSave"></button></div>';
   $('sheet').classList.add('on');
@@ -780,6 +913,7 @@ function openStop(ref) {
   $('sx').onclick = closeSheet;
   $('res').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; pick(b.getAttribute('data-r')); };
   $('fsave').onclick = saveStop;
+  if ($('oNext')) $('oNext').onclick = function () { if (busyForm()) { toast(T('Save this delivery first.')); return; } doNext(ref); };
   if ($('recs')) $('recs').addEventListener('click', function (e) { var b = e.target.closest('[data-u]'); if (b) undoPod(ref, b.getAttribute('data-u'), b); });
   $('dnAdd').onclick = function () { $('gForm').style.display = 'none'; $('dnForm').style.display = 'block'; $('dnText').focus(); };
   $('gOpen').onclick = function () { var w = $('gWrap'), on = w.style.display === 'none'; w.style.display = on ? 'block' : 'none'; guideBtn(s); };
@@ -799,21 +933,26 @@ function openStop(ref) {
       $('dnSave').disabled = false; render(); toast(T('Note saved')); sync();
     });
   };
-  $('gAdd').onclick = function () { $('dnForm').style.display = 'none'; $('gForm').style.display = 'block'; if (dnotesOf(s).filter(isGuide).length) { $('gWrap').style.display = 'block'; guideBtn(s); } drawG(); $('gForm').scrollIntoView({ block: 'start', behavior: 'smooth' }); };
-  $('gWords').onclick = function () { if (gRoom() < 1 || G.adding) return; G.steps.push({ text: '', photo: '' }); drawG(); var t = document.querySelectorAll('#gSteps textarea'); t[t.length - 1].focus(); };
+  $('gAdd').onclick = function () { $('dnForm').style.display = 'none'; $('gForm').style.display = 'block'; if (!G.edit && !G.steps.length) startG(s); if (G.edit) { $('gWrap').style.display = 'none'; guideBtn(s); } drawG(); $('gForm').scrollIntoView({ block: 'start', behavior: 'smooth' }); };
+  $('gWords').onclick = function () { if (gRoom() < 1 || G.adding) return; var i = putStep({ text: '', photo: '' }); drawG(); document.querySelector('#gSteps textarea[data-i="' + i + '"]').focus(); };
   $('gSave').onclick = function () {
-    var list = G.steps.filter(function (x) { return x.photo || x.text.trim(); }), now = Date.now();
+    var keep = G.steps.filter(function (x) { return x.photo || x.text.trim() || (x.photos || []).length || (x.local || []).length; }), list = keep.filter(function (x) { return !x.old; }), edit = G.edit, now = Date.now();
     if (G.adding) { $('gErr').textContent = T('Wait for the photo to finish.'); return; }
-    if (!list.length) { $('gErr').textContent = T('Write the step or add a photo.'); return; }
+    if (!list.length && !edit) { $('gErr').textContent = T('Write the step or add a photo.'); return; }
     $('gSave').disabled = true;
     // one entry per step, a moment apart so they stay in order; all kept on the phone before the first is sent
+    list.forEach(function (x, i) { x.uid = 'n' + (now + i).toString(36) + Math.random().toString(36).slice(2, 8); });
+    var chg = edit ? guideChange(edit, keep) : null;
     list.reduce(function (p, x, i) {
-      return p.then(function () { return qPut({ kind: 'note', uid: 'n' + (now + i).toString(36) + Math.random().toString(36).slice(2, 8), ref: ref, date: S.date, type: DN_GUIDE, text: x.text.trim(), at: now + i,
+      return p.then(function () { return qPut({ kind: 'note', uid: x.uid, ref: ref, date: S.date, type: DN_GUIDE, text: x.text.trim(), at: now + i,
         name: s.name, vehicle: s.vehicle, photos: x.photo ? [x.photo] : [] }); });
-    }, Promise.resolve()).then(function () {
-      render(); toast(T(list.length === 1 ? 'Step saved' : '{n} steps saved', { n: list.length })); sync();
+    }, Promise.resolve()).then(function () {   // then the change to the guide itself, which names the new steps too
+      return chg && qPut({ kind: 'guide', uid: 'g' + (now + list.length).toString(36) + Math.random().toString(36).slice(2, 8), ref: ref, date: S.date, at: now + list.length, name: s.name, order: chg.order, text: chg.text, remove: chg.remove });
+    }).then(function () {
+      render(); toast(edit ? T('Guide saved') : T(list.length === 1 ? 'Step saved' : '{n} steps saved', { n: list.length })); sync();
       if (!F || F.ref !== ref) return;
-      G = { steps: [] }; drawG();
+      G = { steps: [] };
+      $('gAdd').innerHTML = ic('sign') + T(dnotesOf(s).some(isGuide) ? 'Edit how to find it' : 'Add how to find it');
       $('gList').innerHTML = guideHtml(s); loadThumbs($('gList')); $('gWrap').style.display = 'block'; guideBtn(s);
       $('gForm').style.display = 'none'; $('gSave').disabled = false;
     });
@@ -823,28 +962,106 @@ function openStop(ref) {
   loadThumbs($('panel'));
 }
 /* ---- "How to find it": a customer's steps, in order. Written several at a time: each photo is a step with its own words ---- */
-var G = { steps: [] }, G_MAX = 10;   // the steps being written: { text, photo }
-function gRoom() { return G_MAX - G.steps.length; }
+var G = { steps: [] }, G_MAX = 10;   // the steps being written: { text, photo }; saved ones being changed also have old, uid, photos
+function gRoom() { return G_MAX - G.steps.filter(function (x) { return !x.old; }).length; }
+/* A customer who has a guide: its steps are opened for changing, together with any new ones. G.edit = how it was */
+function startG(s) {
+  var was = dnotesOf(s).filter(isGuide); if (!was.length) return;
+  G.edit = was; G.top = false; G.gone = [];
+  G.steps = was.map(function (n) { return { old: true, uid: n.uid, text: n.text || '', photo: '', photos: n.photos || [], local: n.local || [] }; });
+}
+/* A new step goes at the end, or at the start after the new ones already there */
+function putStep(x) {
+  var i = G.steps.length;
+  if (G.edit && G.top) { i = 0; while (i < G.steps.length && !G.steps[i].old) i++; }
+  G.steps.splice(i, 0, x); return i;
+}
+/* What to change on the sheet, or null when only new steps were added at the end */
+function guideChange(was, keep) {
+  var ids = keep.map(function (x) { return x.uid; }), text = {}, had = {}, stay;
+  was.forEach(function (n) { had[n.uid] = n; });
+  keep.forEach(function (x) { if (x.old && x.text.trim() !== String(had[x.uid].text || '').trim()) text[x.uid] = x.text.trim(); });
+  var remove = was.filter(function (n) { return ids.indexOf(n.uid) === -1; }).map(function (n) { return n.uid; });
+  stay = was.filter(function (n) { return ids.indexOf(n.uid) !== -1; }).map(function (n) { return n.uid; }).concat(keep.filter(function (x) { return !x.old; }).map(function (x) { return x.uid; }));
+  return remove.length || Object.keys(text).length || stay.join() !== ids.join() ? { order: ids, text: text, remove: remove } : null;
+}
+/* The same change on the phone's own copy, until the sheet has it */
+function applyGuide(list, x) {
+  var at = function (n) { var i = x.order.indexOf(n.uid); return i === -1 ? 1e6 : i; };
+  var g = list.filter(function (n) { return isGuide(n) && x.remove.indexOf(n.uid) === -1; }).map(function (n, i) {
+    if (!Object.prototype.hasOwnProperty.call(x.text, n.uid)) return { n: n, i: i };
+    var c = {}; Object.keys(n).forEach(function (k) { c[k] = n[k]; }); c.text = x.text[n.uid]; return { n: c, i: i };
+  }).sort(function (a, b) { return at(a.n) - at(b.n) || a.i - b.i; }).map(function (o) { return o.n; });
+  return list.filter(function (n) { return !isGuide(n); }).concat(g);
+}
 function drawG() {
-  var s = F && stopOf(F.ref), had = s ? dnotesOf(s).filter(isGuide).length : 0, n = G.steps.length;
+  var n = G.steps.length, edit = !!G.edit, gone = (G.gone || []).length;
+  $('gHead').textContent = T(edit ? 'Edit how to find it' : 'New steps for how to find it');
+  $('gHelp').innerHTML = edit ? T('Slide {i} to change the order. Photos you add become new steps.', { i: ic('grab') }) : T('Pick all the photos at once. Each one becomes a step, and you write what to do beside it.');
   $('gSteps').innerHTML = G.steps.map(function (x, i) {
-    return '<div class="sr"><div class="gn">' + (had + i + 1) + '</div>' + (x.photo ? '<div class="shot"><img src="' + x.photo + '" data-src="' + x.photo + '"></div>' : '') +
-      '<textarea class="fld" data-i="' + i + '" maxlength="900" placeholder="' + T(i ? 'Step {n}: what to do here' : 'Step {n}: e.g. Turn into the lane beside the petrol station', { n: had + i + 1 }) + '">' + esc(x.text) + '</textarea>' +
+    var ph = (x.local || []).map(function (u) { return '<button data-src="' + u + '"><img src="' + u + '"></button>'; }).concat((x.photos || []).map(function (id) { return '<button data-pid="' + esc(id) + '"></button>'; }))[0];
+    return '<div class="sr" data-n="' + i + '"><div class="srl"><div class="gn">' + (i + 1) + '</div>' + (n > 1 ? '<button class="grab" aria-label="' + T('Slide to move') + '">' + ic('grab') + '</button>' : '') + '</div>' + (ph ? '<div class="thumbs">' + ph + '</div>' : '') + (x.photo ? '<div class="shot"><img src="' + x.photo + '" data-src="' + x.photo + '"></div>' : '') +
+      '<textarea class="fld" data-i="' + i + '" maxlength="900" placeholder="' + T(i ? 'Step {n}: what to do here' : 'Step {n}: e.g. Turn into the lane beside the petrol station', { n: i + 1 }) + '">' + esc(x.text) + '</textarea>' +
       '<div class="srb"><button data-x="' + i + '" aria-label="' + T('Remove') + '">✕</button>' + (i ? '<button data-up="' + i + '" aria-label="' + T('Move up') + '">↑</button>' : '') + '</div></div>';
   }).join('');
   $('gCam').innerHTML = gRoom() > 0 && !G.adding ? addTiles('gCamIn', 'gGalIn') : '';
   $('gWords').style.display = gRoom() > 0 ? '' : 'none';
-  $('gSave').textContent = n > 1 ? T('Save {n} steps', { n: n }) : T('Save step');
+  $('gBack').innerHTML = (gone ? '<div class="gback">' + T(gone === 1 ? '{n} step taken off' : '{n} steps taken off', { n: gone }) + ' <button class="lk" id="gPut">' + T('Put back') + '</button></div>' : '') +
+    (edit && n ? '<div class="gwhere">' + T('New steps go') + '<span class="seg" id="gTop"><button data-w="1"' + (G.top ? ' class="on"' : '') + '>' + T('At the start') + '</button><button data-w=""' + (G.top ? '' : ' class="on"') + '>' + T('At the end') + '</button></span></div>' : '');
+  if ($('gPut')) $('gPut').onclick = function () { var o = G.gone.pop(); G.steps.splice(Math.min(o.i, G.steps.length), 0, o.x); if (G.adding) drawGKeep(); else drawG(); };
+  if ($('gTop')) $('gTop').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; G.top = !!b.getAttribute('data-w'); if (G.adding) drawGKeep(); else drawG(); };
+  loadThumbs($('gSteps'));
+  $('gSave').textContent = edit ? T('Save guide') : n > 1 ? T('Save {n} steps', { n: n }) : T('Save step');
   ['gCamIn', 'gGalIn'].forEach(function (id) { var el = $(id); if (el) el.onchange = function () { if (el.files && el.files.length) addGPhotos([].slice.call(el.files)); }; });
   $('gSteps').oninput = function (e) { var i = e.target.getAttribute('data-i'); if (i !== null) G.steps[+i].text = e.target.value; };
   $('gSteps').onclick = function (e) {
     var b = e.target.closest('button'), im = e.target.closest('img');
     if (im) { showBig(im.getAttribute('data-src')); return; }
     if (!b) return;
-    if (b.hasAttribute('data-x')) G.steps.splice(+b.getAttribute('data-x'), 1);
+    if (b.hasAttribute('data-x')) { var k = +b.getAttribute('data-x'), x = G.steps.splice(k, 1)[0]; if (x.old) G.gone.push({ i: k, x: x }); }
+    else if (!b.hasAttribute('data-up')) return;
     else { var u = +b.getAttribute('data-up'); G.steps.splice(u - 1, 0, G.steps.splice(u, 1)[0]); }
     if (G.adding) drawGKeep(); else drawG();
   };
+  $('gSteps').onpointerdown = function (e) { var b = e.target.closest('.grab'); if (b) dragStep(e, b); };
+}
+/* Slide a step to its new place: it follows the finger, the others make room, and the form scrolls near its edges */
+function dragStep(e, b) {
+  var form = G; if (G.adding) return;
+  slide(e, b, $('gSteps'), function () { return G === form && !!$('gSteps'); }, function (rows) { G.steps = rows.map(function (c) { return G.steps[+c.getAttribute('data-n')]; }); drawG(); });
+}
+/* b = the handle, box = the rows' box, same() = still the same form on screen, end(rows) = the rows in their new order */
+function slide(e, b, box, same, end1) {
+  if (G.drag || (e.button && e.pointerType === 'mouse')) return;
+  e.preventDefault();
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  var row = b.closest('.sr'), panel = $('panel'), form = G, y = e.clientY, grab = y - row.getBoundingClientRect().top, id = e.pointerId, raf = 0;
+  G.drag = true; row.classList.add('drag');
+  try { b.setPointerCapture(id); } catch (x) {}
+  var place = function () {
+    row.style.transform = '';
+    var h = row.offsetHeight, mid = y - grab + h / 2, p = row.previousElementSibling, n = row.nextElementSibling, r;
+    while (p && (r = p.getBoundingClientRect(), mid < r.top + r.height / 2)) { box.insertBefore(row, p); p = row.previousElementSibling; }
+    n = row.nextElementSibling;
+    while (n && (r = n.getBoundingClientRect(), mid > r.top + r.height / 2)) { box.insertBefore(n, row); n = row.nextElementSibling; }
+    row.style.transform = 'translateY(' + (y - grab - row.getBoundingClientRect().top) + 'px)';
+  };
+  var step = function () {
+    var r = panel.getBoundingClientRect(), up = y - r.top - 90, dn = r.bottom - 110 - y, d = up < 0 ? Math.max(-14, up / 5) : dn < 0 ? Math.min(14, -dn / 5) : 0, b0 = box.getBoundingClientRect();
+    if ((d < 0 && b0.top < r.top + 60) || (d > 0 && b0.bottom > r.bottom - 60)) { panel.scrollTop += d; place(); }
+    raf = requestAnimationFrame(step);
+  };
+  var move = function (ev) { if (ev.pointerId !== id) return; ev.preventDefault(); y = ev.clientY; place(); };
+  var stop = function (ev) { if (ev && ev.cancelable) ev.preventDefault(); };   // older iPhones: no page scrolling under the finger
+  var end = function (ev) {
+    if (ev.pointerId !== id) return;
+    cancelAnimationFrame(raf);
+    document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', end); document.removeEventListener('pointercancel', end); document.removeEventListener('touchmove', stop);
+    form.drag = false;
+    if (same()) end1([].slice.call(box.children));
+  };
+  document.addEventListener('pointermove', move, { passive: false }); document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end); document.addEventListener('touchmove', stop, { passive: false });
+  raf = requestAnimationFrame(step);
 }
 /* Redraw while photos are still being added: the counter under the steps stays */
 function drawGKeep() { var a = document.querySelector('#gCam .adding'), h = a ? a.outerHTML : ''; drawG(); $('gCam').innerHTML = h; }
@@ -854,8 +1071,8 @@ function addGPhotos(files) {
   addMany(files.slice(0, room), (s ? s.name + (s.id ? ' #' + s.id : '') + ' · ' : '') + 'how to find it', form, 'gCam', function (u) {
     if (G !== form || !F) return;
     var at = document.activeElement, i = at && at.getAttribute && at.getAttribute('data-i'), pos = at && at.selectionStart;   // someone may already be writing under the first one
-    G.steps.push({ text: '', photo: u }); drawGKeep();
-    if (i !== null && i !== undefined && at.tagName === 'TEXTAREA') { var t = document.querySelector('#gSteps textarea[data-i="' + i + '"]'); if (t) { t.focus(); t.setSelectionRange(pos, pos); } }
+    var put = putStep({ text: '', photo: u }); drawGKeep();
+    if (i !== null && i !== undefined && at.tagName === 'TEXTAREA') { if (put <= +i) i = +i + 1; var t = document.querySelector('#gSteps textarea[data-i="' + i + '"]'); if (t) { t.focus(); t.setSelectionRange(pos, pos); } }
   }, function (err) { if (G !== form || !F) return; drawG(); $('gErr').textContent = err || (over ? T('Up to {n} steps at a time. The rest were left out.', { n: G_MAX }) : ''); });
 }
 function isGuide(n) { return n.type === DN_GUIDE; }
@@ -888,9 +1105,11 @@ function dnotesOf(s) {
   var mine = (s.dnotes || []).slice(), have = {};
   mine.forEach(function (n) { have[n.uid] = 1; });
   QLIST.forEach(function (x) {
-    if (x.kind !== 'note' || have[x.uid]) return;
+    if ((x.kind !== 'note' && x.kind !== 'guide') || have[x.uid]) return;
     var o = S.data && S.data.stops.filter(function (y) { return y.ref === x.ref; })[0];
-    if (x.ref === s.ref || (o && o.id && o.id === s.id)) mine.push({ type: x.type, text: x.text, driver: driver(), at: '', pending: true, uid: x.uid, local: x.photos || [] });
+    if (!(x.ref === s.ref || (o && o.id && o.id === s.id))) return;
+    if (x.kind === 'guide') mine = applyGuide(mine, x);
+    else mine.push({ type: x.type, text: x.text, driver: driver(), at: '', pending: true, uid: x.uid, local: x.photos || [] });
   });
   return mine;
 }
@@ -999,6 +1218,7 @@ function nextStop(ref) {   // scroll to the next stop still to do
 
 /* ---- photos from the sheet ---- */
 var PCACHE = {};
+var PWAIT = {};   // photos on their way, so a redraw doesn't ask twice
 function loadThumbs(root) {
   [].forEach.call(root.querySelectorAll('.thumbs button'), function (b) {
     var src = b.getAttribute('data-src'), id = b.getAttribute('data-pid');
@@ -1006,7 +1226,7 @@ function loadThumbs(root) {
     if (!id) return;
     if (PCACHE[id]) { b.innerHTML = '<img src="' + PCACHE[id] + '">'; return; }
     b.innerHTML = '<span class="spin"></span>';
-    run('drvPhoto', id).then(function (u) { PCACHE[id] = u; b.innerHTML = '<img src="' + u + '">'; }, function () { b.textContent = T('No photo'); });
+    (PWAIT[id] = PWAIT[id] || run('drvPhoto', id)).then(function (u) { delete PWAIT[id]; PCACHE[id] = u; b.innerHTML = '<img src="' + u + '">'; }, function () { delete PWAIT[id]; b.textContent = T('No photo'); });
   });
 }
 function showBig(u) { $('bigImg').src = u; $('big').classList.add('on'); }
@@ -1041,14 +1261,14 @@ function qLoad() {
   });
 }
 function pendingFor(ref) {
-  return QLIST.filter(function (x) { return x.kind !== 'note' && x.ref === ref && x.date === S.date; }).map(function (x) {
+  return QLIST.filter(function (x) { return !x.kind && x.ref === ref && x.date === S.date; }).map(function (x) {
     var d = new Date(x.at);
     return { uid: x.uid, result: x.result, time: fmt(d) + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2), driver: x.driver, by: x.by, note: x.note, photos: x.photos, local: x.photos, pending: true };
   });
 }
 var SYNC = { busy: false, timer: null, err: '' };
 function showQ() {
-  var now = Date.now(), n = QLIST.filter(function (x) { return !(x.hold > now); }).length, el = $('qbar');
+  var now = Date.now(), n = QLIST.filter(function (x) { return !(x.hold > now) || x.kind; }).length, el = $('qbar');
   if (!n) { el.style.display = 'none'; return; }
   el.style.display = 'block'; el.className = 'qbar' + (SYNC.err ? ' err' : '');
   el.innerHTML = '⏳ ' + T(n === 1 ? '{n} thing saved on this phone, ' : '{n} things saved on this phone, ', { n: n }) + (SYNC.err ? T('not sent yet ({e}). Will keep trying.', { e: esc(T(SYNC.err)) }) : T('uploading…')) + ' <b>' + T('Don\'t delete this app.') + '</b>';
@@ -1058,22 +1278,23 @@ function sync() {
   clearTimeout(SYNC.timer);
   qLoad().then(function (list) {
     showQ();
-    var now = Date.now(), ready = list.filter(function (x) { return !(x.hold > now); });
+    var now = Date.now(), ready = list.filter(function (x) { return !(x.hold > now) && !(x.kind === 'guide' && list.some(function (y) { return y.kind === 'guide' && y.at < x.at; })); });   // guide changes one after the other
     if (!ready.length) {
-      if (list.length) SYNC.timer = setTimeout(sync, Math.min.apply(null, list.map(function (x) { return x.hold; })) - now + 300);
+      if (list.length) SYNC.timer = setTimeout(sync, Math.min.apply(null, list.map(function (x) { return x.hold > now ? x.hold : now + 60000; })) - now + 300);
       return;
     }
     SYNC.busy = true;
     var it = ready[0];
-    run(it.kind === 'note' ? 'drvNote' : 'drvSave', it).then(function (r) {
+    run({ note: 'drvNote', guide: 'drvGuide', order: 'drvOrder' }[it.kind] || 'drvSave', it).then(function (r) {
       return qDel(it.uid).then(function () {
         SYNC.busy = false; SYNC.err = '';
-        if (S.data && r && r.note) {   // show it on every spot of that customer
+        if (S.data && r && (r.note || r.notes)) {   // show it on every spot of that customer
           var o = stopOf(it.ref);
-          S.data.stops.forEach(function (y) { if (y.ref === it.ref || (o && o.id && y.id === o.id)) y.dnotes = (y.dnotes || []).filter(function (n) { return n.uid !== r.note.uid; }).concat([r.note]); });
+          S.data.stops.forEach(function (y) { if (y.ref === it.ref || (o && o.id && y.id === o.id)) y.dnotes = r.notes || (y.dnotes || []).filter(function (n) { return n.uid !== r.note.uid; }).concat([r.note]); });
           ls('drvList_' + S.data.date, JSON.stringify(S.data));
           if ($('dnList') && F && (F.ref === it.ref)) { $('dnList').innerHTML = dnHtml(o); $('gList').innerHTML = guideHtml(o); loadThumbs($('gList')); guideBtn(o); }
         }
+        if (S.data && S.data.date === it.date && r && r.order) { S.data.orders = S.data.orders || {}; S.data.orders[r.order.v] = r.order; ls('drvList_' + S.data.date, JSON.stringify(S.data)); }
         if (S.data && S.data.date === it.date && r && r.pod) {
           var s = stopOf(it.ref); if (s) { s.pods = (s.pods || []).filter(function (p) { return p.uid !== r.pod.uid; }).concat([r.pod]); ls('drvList_' + S.data.date, JSON.stringify(S.data)); }
         }
@@ -1081,6 +1302,13 @@ function sync() {
       });
     }, function (e) {
       SYNC.busy = false;
+      if (it.kind === 'order' && /isn't on your list any more/.test(e.message)) { qDel(it.uid).then(function () { render(); showQ(); toast(T(e.message)); sync(); }); return; }
+      if ((it.kind === 'guide' || it.kind === 'order') && !e.pin && navigator.onLine && !/network|connect|failed to fetch|load failed/i.test(e.message)) {   // must never hold up the deliveries behind it
+        it.hold = Date.now() + 120000;
+        if (!it.told) { it.told = 1; toast(/Unknown request/.test(e.message) ? T(it.kind === 'order' ? 'The new order is on this phone. The office gets it when the sheet is updated.' : 'The guide change is waiting for the office to update the sheet.') : T(e.message)); }
+        if (it.kind === 'order' && !QLIST.some(function (x) { return x.uid === it.uid; })) { sync(); return; }   // replaced by a newer one meanwhile
+        qPut(it).then(function () { showQ(); sync(); }); return;
+      }
       if (e.pin) { SYNC.err = 'sign in to send'; showQ(); return; }
       SYNC.err = /network|connect|failed to fetch|NetworkError/i.test(e.message) || !navigator.onLine ? 'no signal' : e.message;
       showQ();
@@ -1186,6 +1414,7 @@ var VERSION = window.__drvVersion || '';
 var UPD = { newer: '', last: 0 };
 if (VERSION) $('pinVer').textContent = T('App version {v}', { v: VERSION });
 function busyForm() {
+  if (O) return O.rest.join() !== O.was;
   if (!$('sheet').classList.contains('on') || !F) return false;
   var val = function (id) { return $(id) && $(id).value.trim(); };
   return !!(F.result || F.photos.length || G.steps.length || G.adding || F.adding || val('by') || val('note') || val('dnText'));
@@ -1268,7 +1497,7 @@ document.addEventListener('visibilitychange', function () {
 });
 </script>
 <script>
-window.__drvVersion = "2026.12.28-1508";
+window.__drvVersion = "2026.12.29-2219";
 /* This page holds no secrets. The code after # in the driver's link (sheet id ~ driver key) stays on the phone. */
 (function () {
   if (window.top !== window) return;   // never inside someone else's page
