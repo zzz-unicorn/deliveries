@@ -182,10 +182,23 @@ textarea.fld{min-height:64px;resize:none}
 .thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .thumbs button{width:76px;height:76px;border-radius:12px;background:var(--fill);overflow:hidden;padding:0;font-size:12px;color:var(--mute)}
 .thumbs img{width:100%;height:100%;object-fit:cover;display:block}
-.big{position:fixed;inset:0;z-index:40;background:#000;display:none;align-items:center;justify-content:center}
-.big.on{display:flex}
-.big img{max-width:100%;max-height:100%}
+.big{position:fixed;inset:0;z-index:40;background:#000;color:#fff;display:none}
+.big.on{display:block}
+.bigs{display:flex;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior:contain;scrollbar-width:none}
+.bigs::-webkit-scrollbar{display:none}
+.bigs div{flex:0 0 100%;height:100%;scroll-snap-align:center;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center}
+.bigs img{max-width:100%;max-height:100%}
+.bign{position:absolute;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);height:44px;display:flex;align-items:center;padding:0 16px;border-radius:999px;background:rgba(60,60,60,.7);font-weight:650;font-size:15px;pointer-events:none}
+.big .bgo{display:none;top:50%;margin-top:-22px;align-items:center;justify-content:center}
+@media (hover:hover){.big .bgo.on{display:flex}}
+.big #bigP{left:12px;right:auto}
 .big button{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:50%;background:rgba(60,60,60,.7);color:#fff;font-size:20px}
+.qrf{position:fixed;inset:0;z-index:45;background:#fff;color:#111;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(64px + env(safe-area-inset-top)) 12px calc(20px + env(safe-area-inset-bottom));text-align:center}
+.qrf.on{display:flex}
+.qrf .pic{flex:0 1 auto;min-height:0;width:min(100%,72vh);display:flex;justify-content:center}.qrf .pic svg,.qrf .pic img{display:block;width:100%;max-height:72vh;object-fit:contain}
+.qrf b{font-size:20px;overflow-wrap:anywhere}.qrf .c{font:600 17px ui-monospace,Menlo,monospace;overflow-wrap:anywhere}.qrf .h{color:#4b5563;font-size:15px}
+.qrf .x{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;width:48px;height:48px;background:#eceff3;color:#111}
+.act.qrb{width:100%;margin-top:8px}
 .search{display:flex;gap:8px;padding:6px 14px 10px}
 .search input{flex:1;min-width:0;margin:0;background:var(--card)}
 .search button{background:var(--btn);color:#fff;border-radius:14px;padding:0 18px;font-weight:700}
@@ -206,6 +219,49 @@ textarea.fld{min-height:64px;resize:none}
 .spin{display:inline-block;width:18px;height:18px;border:2px solid var(--spin);border-top-color:var(--acc);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-3px}
 .save .spin{border-color:rgba(255,255,255,.35);border-top-color:#fff}
 @keyframes sp{to{transform:rotate(360deg)}}
+/* The map: the run's header stays, the map takes the place of the list. While the order is being changed the list sits under a smaller map */
+#vMap{display:none}
+body.mapon #vRun{position:fixed;left:0;right:0;top:0;bottom:var(--nav,62px);display:flex;flex-direction:column;z-index:4}
+body.mapon #vRun>header{position:static;padding-bottom:10px}
+body.mapon #vRun>.bar,body.mapon #vRun>main,body.mapon #upd{display:none!important}
+body.mapon #vMap{flex:1;min-height:0;display:flex;flex-direction:column}
+body.mapon #qbar{display:none!important}   /* said on the map itself, so the map keeps its size */
+#mMap{flex:1;min-height:0;position:relative;overflow:hidden;background:#e8eaed;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#mPics,#mLines,#mPins{position:absolute;inset:0}
+#mPics img{position:absolute;display:block;max-width:none;pointer-events:none}
+#mLines{width:100%;height:100%;pointer-events:none}
+.mp{position:absolute;transform:translate(-50%,-50%);min-width:32px;height:32px;padding:0 7px;border:2px solid #fff;border-radius:16px;background:#1a3fd6;color:#fff;font-weight:700;font-size:14px;line-height:27px;text-align:center;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.mp.ok{background:#12703a;z-index:0}.mp.fail{background:#c81e1e}
+.mp.nx{min-width:40px;height:40px;border-radius:20px;border-width:3px;line-height:33px;font-size:16px;z-index:2}
+.mp.dep{background:#0d1320;border-radius:9px;font-size:12px;height:26px;line-height:21px;pointer-events:none}
+.mp.on{outline:4px solid #ffb300;z-index:3}
+.mp i{font-style:normal;font-size:11px;margin-left:3px}
+.mme{position:absolute;transform:translate(-50%,-50%);width:20px;height:20px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 8px rgba(26,115,232,.22),0 1px 5px rgba(0,0,0,.4);pointer-events:none;z-index:4}
+.mover{position:absolute;left:10px;right:10px;top:10px;pointer-events:none;z-index:5}
+.mrow{display:flex;gap:8px;align-items:center}#mSum:empty{display:none}#mChg{flex:none}
+.mchip{background:var(--card);color:var(--ink);border-radius:14px;padding:9px 13px;font-size:14px;line-height:1.25;box-shadow:0 2px 10px rgba(0,0,0,.22)}
+.mchip b{font-weight:700}.mchip .less{color:var(--ok);font-weight:700}.mchip .more{color:var(--bad);font-weight:700}
+#mMsg{margin-top:8px;color:var(--warn);background:var(--warnbg)}
+#mChg{pointer-events:auto;margin-left:auto;display:flex;align-items:center;gap:6px;min-height:44px;color:var(--acc);font-weight:700}#mChg .i{width:18px;height:18px}
+.mbtn{position:absolute;right:10px;bottom:30px;display:flex;flex-direction:column;gap:8px;z-index:5}
+.mbtn button{width:46px;height:46px;border-radius:50%;background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+#mCard{flex:none;height:142px;padding:12px 14px;background:var(--card);border-top:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-between}
+#mCard .st{gap:8px}#mCard .sb{cursor:pointer}
+#mCard .nm,#mCard .ad{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mCard .ib{width:44px;height:44px}#mCard .ib:disabled{opacity:.3}
+#mCard .macts{display:flex;gap:8px}#mCard .act{flex:1;min-width:0;font-size:15px;min-height:48px;padding:0 6px;gap:6px;line-height:1.15}#mCard .act .i{width:18px;height:18px}
+#mCard .act.pri{background:var(--btn);color:#fff}
+body.mapon.ordering #vRun{bottom:56%}
+body.mapon.ordering #vRun>header,body.mapon.ordering #mCard,body.mapon.ordering #mChg,body.mapon.ordering #mMe,body.mapon.ordering #oWhy .lbl,body.mapon.ordering #gHelp{display:none!important}
+body.mapon.ordering .mover{top:calc(10px + env(safe-area-inset-top))}
+body.mapon.ordering #sheet{top:auto;height:56%;background:none}
+body.mapon.ordering .panel{height:100%;max-height:none;border-radius:0;border-top:1px solid var(--line);padding-top:12px;animation:none}
+.mapon.ordering .ph h2{font-size:18px}.mapon.ordering #oRows{margin-top:8px}
+.mapon.ordering #oWhy .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.mapon.ordering #oWhy button{flex:none}
+@media (min-width:380px){.mapon.ordering #oBack{position:absolute;right:62px;top:13px;margin:0!important;padding:9px 12px;font-size:14px}}
+#mCard .act.sq{flex:0 0 52px}
+@media (max-width:379px){#mCard .act{font-size:14px}#mCard .act.sq{flex-basis:44px}#mCard .act.sq+.act.sq~.act{flex:0 1 58px}#mCard .macts{gap:6px}}
+.or.on{background:var(--accbg)}
 @media (prefers-reduced-motion:reduce){.panel{animation:none}.meter i{transition:none}}
 
 #ask{position:fixed;inset:0;z-index:99;background:var(--bg);color:var(--ink);display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}
@@ -216,7 +272,7 @@ textarea.fld{min-height:64px;resize:none}
 </style>
 </head>
 <body>
-<svg style="display:none"><symbol id="i-order" viewBox="0 0 24 24"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></symbol><symbol id="i-grab" viewBox="0 0 24 24"><path d="M5 9h14M5 15h14"/></symbol><symbol id="i-pics" viewBox="0 0 24 24"><path d="M7 3h12a2 2 0 0 1 2 2v12M3 9a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 18l4-4 3 3 2-2 5 4"/></symbol><symbol id="i-truck" viewBox="0 0 24 24"><path d="M2 6h12v11H2zM14 10h4l4 4v3h-8M7 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M16 3.5a4 4 0 0 1 0 7M22 21v-1a6 6 0 0 0-4-5.6"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-.7 5M20 4v7h-7"/></symbol><symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol><symbol id="i-nav" viewBox="0 0 24 24"><path d="M21 3L3 10.5l7.5 3L13.5 21z"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><path d="M6 3h3l2 5-2.5 1.5a12 12 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11"/></symbol><symbol id="i-hand" viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM3 21a8 8 0 0 1 10-7.7M14.5 18.5l2.5 2.5 4.5-5"/></symbol><symbol id="i-box" viewBox="0 0 24 24"><path d="M12 2.5l8.5 4.7v9.6L12 21.5l-8.5-4.7V7.2zM3.5 7.2L12 12l8.5-4.8M12 12v9.5"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-cam" viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v12H3zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-sign" viewBox="0 0 24 24"><path d="M12 3v18M5 5h12l3 3-3 3H5z"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><path d="M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21.5s7-6.5 7-11.5a7 7 0 0 0-14 0c0 5 7 11.5 7 11.5zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></symbol></svg>
+<svg style="display:none"><symbol id="i-qr" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h3v3h-3zM20 14v3M17 20h3M14 20v.01"/></symbol><symbol id="i-order" viewBox="0 0 24 24"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></symbol><symbol id="i-grab" viewBox="0 0 24 24"><path d="M5 9h14M5 15h14"/></symbol><symbol id="i-pics" viewBox="0 0 24 24"><path d="M7 3h12a2 2 0 0 1 2 2v12M3 9a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 18l4-4 3 3 2-2 5 4"/></symbol><symbol id="i-truck" viewBox="0 0 24 24"><path d="M2 6h12v11H2zM14 10h4l4 4v3h-8M7 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M16 3.5a4 4 0 0 1 0 7M22 21v-1a6 6 0 0 0-4-5.6"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-.7 5M20 4v7h-7"/></symbol><symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol><symbol id="i-nav" viewBox="0 0 24 24"><path d="M21 3L3 10.5l7.5 3L13.5 21z"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><path d="M6 3h3l2 5-2.5 1.5a12 12 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11"/></symbol><symbol id="i-hand" viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM3 21a8 8 0 0 1 10-7.7M14.5 18.5l2.5 2.5 4.5-5"/></symbol><symbol id="i-box" viewBox="0 0 24 24"><path d="M12 2.5l8.5 4.7v9.6L12 21.5l-8.5-4.7V7.2zM3.5 7.2L12 12l8.5-4.8M12 12v9.5"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-cam" viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v12H3zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-sign" viewBox="0 0 24 24"><path d="M12 3v18M5 5h12l3 3-3 3H5z"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><path d="M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21.5s7-6.5 7-11.5a7 7 0 0 0-14 0c0 5 7 11.5 7 11.5zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></symbol><symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4L3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5V20"/></symbol><symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol><symbol id="i-me" viewBox="0 0 24 24"><path d="M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM12 2v4M12 18v4M2 12h4M18 12h4"/></symbol></svg>
 <div id="vRun">
   <header>
     <div class="row"><div class="row dnav"><button class="ib" id="prev" aria-label="Previous day"><svg class="i" aria-hidden="true"><use href="#i-prev"/></svg></button><div class="dl" id="dlabel"></div><button class="ib" id="next" aria-label="Next day"><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button></div>
@@ -228,6 +284,10 @@ textarea.fld{min-height:64px;resize:none}
   <div class="bar"><div class="prog" id="prog"></div>
     <div class="seg" id="seg"><button data-f="run" class="on" data-i18n="Orders">Orders</button><button data-f="all" data-i18n="All stops">All stops</button></div></div>
   <main id="list"><div class="empty"><span class="spin"></span> <bdi data-i18n="Loading the runs…">Loading the runs…</bdi></div></main>
+  <div id="vMap"><div id="mMap"><div id="mPics"></div><svg id="mLines" aria-hidden="true"></svg><div id="mPins"></div>
+    <div class="mover"><div class="mrow"><div class="mchip" id="mSum"></div><button class="mchip" id="mChg"></button></div><div class="mchip" id="mMsg"></div></div>
+    <div class="mbtn"><button id="mFit"><svg class="i" aria-hidden="true"><use href="#i-fit"/></svg></button><button id="mMe"><svg class="i" aria-hidden="true"><use href="#i-me"/></svg></button></div></div>
+    <div id="mCard"></div></div>
 </div>
 <div id="vFind" style="display:none">
   <header><div class="row"><div class="ttl" data-i18n="Find a delivery">Find a delivery</div></div></header>
@@ -240,10 +300,11 @@ textarea.fld{min-height:64px;resize:none}
   <div class="hint" style="padding:10px 14px 0" data-i18n="Locations come in while a driver has the app open. A locked phone stops sending, so check how long ago each one was.">Locations come in while a driver has the app open. A locked phone stops sending, so check how long ago each one was.</div>
   <main id="aList"></main>
 </div>
-<nav class="tabs"><button data-v="run" class="on"><svg class="i" aria-hidden="true"><use href="#i-truck"/></svg><bdi data-i18n="Runs">Runs</bdi></button><button data-v="find"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><bdi data-i18n="Find a delivery">Find a delivery</bdi></button><button data-v="admin" id="tabAdmin" style="display:none"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg><bdi data-i18n="Drivers">Drivers</bdi></button></nav>
+<nav class="tabs"><button data-v="run" class="on"><svg class="i" aria-hidden="true"><use href="#i-truck"/></svg><bdi data-i18n="Runs">Runs</bdi></button><button data-v="map"><svg class="i" aria-hidden="true"><use href="#i-map"/></svg><bdi data-i18n="Map">Map</bdi></button><button data-v="find"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><bdi data-i18n="Find a delivery">Find a delivery</bdi></button><button data-v="admin" id="tabAdmin" style="display:none"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg><bdi data-i18n="Drivers">Drivers</bdi></button></nav>
 
 <div class="sheet" id="sheet"><div class="panel" id="panel"></div></div>
-<div class="big" id="big"><img id="bigImg" alt=""><button id="bigX">✕</button></div>
+<div class="big" id="big"><div class="bigs" id="bigS"></div><div class="bign" id="bigN"></div><button class="bgo" id="bigP" aria-label="Previous photo"><svg class="i" aria-hidden="true"><use href="#i-prev"/></svg></button><button class="bgo" id="bigF" aria-label="Next photo"><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button><button id="bigX" aria-label="Close">✕</button></div>
+<div class="qrf" id="qrf" role="dialog" aria-modal="true"><button class="x" id="qrX" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button><b id="qrN"></b><div class="pic" id="qrP"></div><div class="c" id="qrC"></div><div class="h" id="qrH"></div></div>
 <div class="toast" id="toast"></div>
 <div class="pin" id="pin"><div class="pbox"><div class="logo"><svg class="i" aria-hidden="true"><use href="#i-truck"/></svg></div><h2 data-i18n="Deliveries">Deliveries</h2><div data-i18n="Enter your driver PIN">Enter your driver PIN</div>
   <input id="pinIn" type="tel" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="••••••">
@@ -426,6 +487,10 @@ var ZH = {
   'Shorter way': '路更近',
   'Opens later': '开门较晚',
   'Parking': '停车',
+  'Call on arrival: {p}': '到达后致电：{p}',
+  'Call for access': '致电开门',
+  'Dock QR code': '装卸区二维码',
+  'Hold this up to the scanner. If it won\'t scan, turn up the screen brightness.': '请将此码对准扫描器。如果扫不上，请调高屏幕亮度。',
   'Traffic': '交通',
   'Just today': '仅限当天',
   'Save order': '保存顺序',
@@ -496,7 +561,31 @@ var ZH = {
   'Only admins can see this.': '只有管理员可以查看。',
   'Photo not found.': '找不到照片。',
   'Pick what happened.': '请选择送货结果。',
-  'All runs': '所有路线'
+  'All runs': '所有路线',
+  'Start': '起点',
+  'Show the whole run': '显示整条路线',
+  'Where I am': '我的位置',
+  '{h} h {m} min': '{h} 小时 {m} 分钟',
+  '{m} min': '{m} 分钟',
+  '<b>{n}</b> stop': '<b>{n}</b> 站',
+  '<b>{n}</b> stops': '<b>{n}</b> 站',
+  '<b>{n}</b> to go': '还剩 <b>{n}</b> 站',
+  '{t} less': '少 {t}',
+  '{t} more': '多 {t}',
+  'same time': '时间相同',
+  'All done ✓': '全部完成 ✓',
+  'Finding the stops…': '正在查找站点…',
+  'Open': '打开',
+  'Previous stop': '上一站',
+  'Next stop': '下一站',
+  'Not on the map: address not found': '地图上找不到这个地址',
+  '{n} stop not on the map: address not found': '{n} 个站点的地址在地图上找不到',
+  '{n} stops not on the map: address not found': '{n} 个站点的地址在地图上找不到',
+  'No ticked orders on this run.': '这条路线没有已确认的订单。',
+  'The map works once the office has updated the sheet.': '办公室更新系统后，地图才能使用。',
+  'No signal – the map may be missing parts': '没有信号，地图可能不完整',
+  'Google Maps didn\'t answer. Tap refresh to try again.': '谷歌地图没有响应，请点刷新重试。',
+  'No location yet. Allow location for this app.': '暂无位置，请允许此应用使用定位。'
 };
 var LANG = 'en';
 try { LANG = localStorage.getItem('drvLang') || (/^zh/i.test(navigator.language || '') ? 'zh' : 'en'); } catch (e) {}
@@ -564,7 +653,7 @@ function needPin() {
   TOK = ''; ls('drvTok', null); toPage({ drv: 'clear' }); toPage({ drv: 'loc-stop' });
   if (typeof LOC !== 'undefined') { LOC.started = false; LOC.state = ''; }
   if ($('tabAdmin')) { $('tabAdmin').style.display = 'none'; ls('drvAdmin', null); }
-  pruneLists(true);
+  pruneLists(true); mapForget();
   showWho();
   if ($('pin').classList.contains('on')) return;
   closeSheet();
@@ -635,13 +724,14 @@ function vans() {
 function render() {
   $('dlabel').innerHTML = esc(niceShort(S.date)) + '<small>' + (S.date === TODAY ? T('Today') : S.date === addDays(TODAY, 1) ? T('Tomorrow') : S.date === addDays(TODAY, -1) ? T('Yesterday') : esc(S.date)) + '</small>';
   [].forEach.call(document.querySelectorAll('#seg button'), function (b) { b.classList.toggle('on', b.getAttribute('data-f') === S.filter); });
-  if (!S.data) return;
+  if (!S.data) { mapRun(); return; }
   var vs = vans();
   if (vs.length && vs.indexOf(S.van) === -1) S.van = vs[0];
   $('vans').innerHTML = vs.length < 2 ? '' : vs.map(function (v) {
     var n = S.data.stops.filter(function (s) { return s.vehicle === v && kind(s).go === 1; }).length;
     return '<button class="van' + (v === S.van ? ' on' : '') + '" data-v="' + esc(v) + '">' + esc(v) + ' · ' + n + '</button>';
   }).join('') || '';
+  mapRun();
   var stops = inOrder(S.van);
   var todo = stops.filter(function (s) { return kind(s).go === 1; });   // confirmed orders only
   var done = todo.filter(function (s) { var p = lastPod(s); return p && p.result !== 'Not delivered'; }).length;
@@ -654,18 +744,19 @@ function render() {
   var nextRef = S.date === TODAY ? nextOf(show) : '';
   var od = orderOf(S.van), left = S.date === TODAY || later(S.date) ? restOf(S.van).length : 0, chg = left > 1 ? '<button class="ord" data-ord="1">' + ic('order') + T('Change order') + '</button>' : '';
   $('list').innerHTML = (od ? '<div class="oby">' + (od.by ? T('Order changed by {n}', { n: esc(od.by) }) : T('Changed order')) + '</div>' : '') + (nextRef ? '' : chg) + show.map(function (s) {
-    var k = kind(s), p = lastPod(s), quick = !p && k.go === 1 && S.date === TODAY, nx = s.ref === nextRef, over = p && p.result !== 'Not delivered', ph = nx ? phones(s)[0] : '';
+    var k = kind(s), p = lastPod(s), quick = !p && k.go === 1 && S.date === TODAY, nx = s.ref === nextRef, over = p && p.result !== 'Not delivered', ph = nx ? accTels(s)[0] || phones(s)[0] : '';
     var cls = 'stop' + (nx ? ' next' : '') + (!k.go && !p ? ' no' : '') + (k.go === 2 ? ' unsure' : '') + (p ? (p.result === 'Handed over' ? ' done' : p.result === 'Left at premises' ? ' left' : ' fail') : '');
     var ad = [s.address, s.suburb].filter(Boolean).join(', ');
     var dn = dnotesOf(s), steps = dn.filter(isGuide).length;
     var note = [s.runNote, s.notes].concat(dn.filter(function (n) { return !isGuide(n); }).map(function (n) { return DN_ICON[n.type] + ' ' + n.text; })).filter(Boolean).join('\n');
     if (steps) note = '🧭 ' + T(steps === 1 ? 'How to find it: {n} step' : 'How to find it: {n} steps', { n: steps }) + (note ? '\n' + note : '');
     return '<div role="button" tabindex="0" class="' + cls + '" data-ref="' + esc(s.ref) + '"><div class="st"><div class="seq">' + esc(s.seq || '–') + '</div><div class="sb"><div class="nm">' + esc(s.name) + '</div>' +
-      (ad && !over ? '<div class="ad">' + esc(ad) + '</div>' : '') + (nx ? parkLine(s) : '') + (note && !over ? '<div class="nt">' + esc(note.length > 120 ? note.slice(0, 118) + '…' : note) + '</div>' : '') + '</div>' +
+      (ad && !over ? '<div class="ad">' + esc(ad) + '</div>' : '') + (nx ? parkLine(s) + accLine(s) : '') + (note && !over ? '<div class="nt">' + esc(note.length > 120 ? note.slice(0, 118) + '…' : note) + '</div>' : '') + '</div>' +
       '<div class="rt">' + (p && holding(p.uid) ? '<button class="undoq" data-undo="' + esc(p.uid) + '">' + T('Undo') + '</button>' : p ? podTag(p) : k.go === 1 && S.filter !== 'all' ? '' : '<span class="tag t-' + k.c + '">' + T(k.t) + '</span>') +
       (quick && !nx ? '<button class="qd rd" data-q="' + esc(s.ref) + '" aria-label="' + T('Delivered') + '">' + ic('check') + '</button>' : '') + '</div></div>' +
       (nx ? '<div class="acts">' + (ad || s.park ? '<a class="act" target="_blank" href="' + goUrl(s) + '">' + ic('nav') + T('Directions') + '</a>' : '') +
         (ph ? '<a class="act" href="tel:' + esc(ph) + '">' + ic('phone') + T('Call') + '</a>' : '') + '</div>' +
+        (qrRead(s.qr) ? '<button class="act qrb" data-qr="' + esc(s.ref) + '">' + ic('qr') + T('Dock QR code') + '</button>' : '') +
         '<div class="acts" style="margin-top:8px"><button class="act lf" data-q="' + esc(s.ref) + '">' + ic('cam') + T('Left there') + '</button>' +
         '<button class="act go qd" data-q="' + esc(s.ref) + '">' + ic('check') + T('Delivered') + '</button></div>' + chg : '') + '</div>';
   }).join('');
@@ -756,6 +847,7 @@ function drawO() {
       (i ? '<button class="onx" data-k="' + esc(k) + '">' + T('Next') + '</button>' : '') + '<button class="grab" aria-label="' + T('Slide to move') + '">' + ic('grab') + '</button></div>';
   }).join('');
   var ch = O.rest.join() !== O.was; $('oSave').disabled = !ch; $('oWhy').style.display = ch ? '' : 'none';
+  mapRun();
 }
 function toNext() { setTimeout(function () { var n = document.querySelector('.stop.next'); if (n && n.scrollIntoView) n.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 30); }
 function load(quiet) {
@@ -775,7 +867,7 @@ function load(quiet) {
     if (want !== S.date) return true;
     S.data = d; ls('drvList_' + want, JSON.stringify(d));
     setMe(d.me); locStart();
-    render();
+    render(); mapWarm();
     if (window.__drvCall && !load.ahead && want === TODAY) {   // fetch tomorrow quietly too, so › shows it straight away
       load.ahead = true;
       var tom = addDays(TODAY, 1);
@@ -792,7 +884,7 @@ $('prev').onclick = function () { S.date = addDays(S.date, -1); load(); };
 $('next').onclick = function () { S.date = addDays(S.date, 1); load(); };
 $('refresh').onclick = function () {   // spins while it fetches, then says so
   var b = $('refresh'); if (b.classList.contains('busy')) return;
-  b.classList.add('busy'); sync();
+  b.classList.add('busy'); MAP.bad = {}; sync();
   load(true).then(function (ok) { b.classList.remove('busy'); toast(ok ? T('Up to date ✓') : T('No signal – showing the list from earlier')); });
 };
 $('vans').onclick = function (e) { var b = e.target.closest('.van'); if (!b) return; S.van = b.getAttribute('data-v'); ls('drvVan', S.van); render(); window.scrollTo(0, 0); };
@@ -800,6 +892,7 @@ $('seg').onclick = function (e) { var b = e.target.closest('button'); if (!b) re
 $('list').onclick = function (e) {
   var un = e.target.closest('.undoq'); if (un) { quickUndo(un.getAttribute('data-undo')); return; }
   if (e.target.closest('[data-ord]')) { openOrder(); return; }
+  var c = e.target.closest('[data-qr]'); if (c) { e.stopPropagation(); showQr(c.getAttribute('data-qr')); return; }
   var q = e.target.closest('.qd'); if (q) { e.stopPropagation(); quickDone(q.getAttribute('data-q')); return; }
   if (e.target.closest('a')) return;   // Directions, Call
   var l = e.target.closest('.lf');
@@ -835,7 +928,7 @@ function quickDone(ref) {
 /* ---- one stop ---- */
 var F = null;   // the form being filled in
 function stopOf(ref) { return S.data && S.data.stops.filter(function (s) { return s.ref === ref; })[0]; }
-function closeSheet() { $('sheet').classList.remove('on'); F = null; O = null; G = { steps: [] }; }
+function closeSheet() { var o = O; $('sheet').classList.remove('on'); F = null; O = null; G = { steps: [] }; if (o) mapRun(); }
 $('sheet').onclick = function (e) { if (e.target === $('sheet') && !G.steps.length && !G.edit && !(O && O.rest.join() !== O.was)) closeSheet(); };   // a slip beside the form must not lose the steps being written
 /* Where Directions goes: the parking spot (a Google Maps link, "lat, lng" or a street address) if the office set one, else the shop */
 function goUrl(s) {
@@ -847,6 +940,91 @@ function parkLine(s) {
   var p = String(s.park || ''); if (!p) return '';
   return '<div class="ad pk">' + ic('pin') + (/^https:|^-?\d+\.\d+, -?\d/.test(p) ? T('Directions go to the parking spot') : T('Park at: {p}', { p: esc(p) })) + '</div>';
 }
+/* Who to call on arrival, when the office set an access phone: { t: as typed, n: numbers to dial }. Without one, Call uses the normal number */
+function accTels(s) { return ((s.access && s.access.n) || []).filter(function (p) { return /^\d{6,10}$/.test(p); }); }
+function accLine(s) { return accTels(s).length ? '<div class="ad pk">' + ic('phone') + T('Call on arrival: {p}', { p: esc(s.access.t) }) + '</div>' : ''; }
+/* ---- draws a QR code: the same lines in the driver page and the panel (tests/dockqr.test.js compares them), so change both ---- */
+function qrGrid(text) {           // the words in the code -> rows of true (black) / false; null = too long for a QR code
+  var EC = [10,16,26,18,24,16,18,22,22,26,30,22,22,24,24,28,28,26,26,26,26,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28],
+    NB = [1,1,1,2,2,4,4,4,5,5,5,8,9,9,10,10,11,13,14,16,17,17,18,20,21,23,25,26,28,29,31,33,35,37,38,40,43,45,47,49];
+  var s = unescape(encodeURIComponent(text)), v = 0, raw, cap, i, j, k, n, bits = [], put = function (x, len) { for (var q = len - 1; q >= 0; q--) bits.push(x >> q & 1); };
+  do {
+    if (++v > 40) return null;
+    raw = (16 * v + 128) * v + 64; if (v > 1) { n = Math.floor(v / 7) + 2; raw -= (25 * n - 10) * n - 55; if (v > 6) raw -= 36; }
+    raw = raw >> 3; cap = raw - EC[v - 1] * NB[v - 1];
+  } while (s.length * 8 + (v < 10 ? 12 : 20) > cap * 8);
+  put(4, 4); put(s.length, v < 10 ? 8 : 16); for (i = 0; i < s.length; i++) put(s.charCodeAt(i), 8);
+  for (i = 0; i < 4 && bits.length < cap * 8; i++) bits.push(0);
+  while (bits.length % 8) bits.push(0);
+  var data = []; for (i = 0; i < bits.length; i += 8) { k = 0; for (j = 0; j < 8; j++) k = k * 2 + bits[i + j]; data.push(k); }
+  for (i = 0; data.length < cap; i++) data.push(i % 2 ? 17 : 236);
+  // error correction, block by block
+  var mul = function (x, y) { var z = 0; for (var q = 7; q >= 0; q--) { z = (z << 1) ^ ((z >> 7) * 285); z ^= (y >> q & 1) * x; } return z; };
+  var ecl = EC[v - 1], nb = NB[v - 1], gen = [], root = 1; for (i = 0; i < ecl; i++) gen.push(i === ecl - 1 ? 1 : 0);
+  for (i = 0; i < ecl; i++) { for (j = 0; j < ecl; j++) { gen[j] = mul(gen[j], root); if (j + 1 < ecl) gen[j] ^= gen[j + 1]; } root = mul(root, 2); }
+  var shorts = nb - raw % nb, len = Math.floor(raw / nb) - ecl, blocks = [], at = 0, all = [];
+  for (i = 0; i < nb; i++) {
+    var d = data.slice(at, at += len + (i < shorts ? 0 : 1)), e = gen.map(function () { return 0; });
+    d.forEach(function (x) { var f = x ^ e.shift(); e.push(0); gen.forEach(function (g, q) { e[q] ^= mul(g, f); }); });
+    blocks.push([d, e]);
+  }
+  for (i = 0; i <= len; i++) blocks.forEach(function (b) { if (i < b[0].length) all.push(b[0][i]); });
+  for (i = 0; i < ecl; i++) blocks.forEach(function (b) { all.push(b[1][i]); });
+  // the fixed parts
+  var size = v * 4 + 17, m = [], fix = []; for (i = 0; i < size; i++) { m.push([]); fix.push([]); for (j = 0; j < size; j++) { m[i].push(false); fix[i].push(false); } }
+  var set = function (x, y, on) { m[y][x] = !!on; fix[y][x] = true; };
+  for (i = 0; i < size; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+  [[3, 3], [size - 4, 3], [3, size - 4]].forEach(function (c) { for (var y = -4; y <= 4; y++) for (var x = -4; x <= 4; x++) { var r = Math.max(Math.abs(x), Math.abs(y)), X = c[0] + x, Y = c[1] + y; if (X >= 0 && X < size && Y >= 0 && Y < size) set(X, Y, r !== 2 && r !== 4); } });
+  if (v > 1) {
+    n = Math.floor(v / 7) + 2; var step = Math.floor((v * 8 + n * 3 + 5) / (n * 4 - 4)) * 2, al = [6]; for (i = 0; i < n - 1; i++) al.splice(1, 0, size - 7 - i * step);
+    al.forEach(function (cx, a) { al.forEach(function (cy, b) { if ((a === 0 && (b === 0 || b === n - 1)) || (a === n - 1 && b === 0)) return; for (var y = -2; y <= 2; y++) for (var x = -2; x <= 2; x++) set(cx + x, cy + y, Math.max(Math.abs(x), Math.abs(y)) !== 1); }); });
+  }
+  if (v > 6) { var r = v; for (i = 0; i < 12; i++) r = (r << 1) ^ ((r >> 11) * 7973); r = v << 12 | r; for (i = 0; i < 18; i++) { var p = size - 11 + i % 3, o = Math.floor(i / 3); set(p, o, r >> i & 1); set(o, p, r >> i & 1); } }
+  var format = function (mask) {
+    var f = mask, q; for (q = 0; q < 10; q++) f = (f << 1) ^ ((f >> 9) * 1335); f = (mask << 10 | f) ^ 21522; var bit = function (z) { return f >> z & 1; };
+    for (q = 0; q <= 5; q++) set(8, q, bit(q)); set(8, 7, bit(6)); set(8, 8, bit(7)); set(7, 8, bit(8)); for (q = 9; q < 15; q++) set(14 - q, 8, bit(q));
+    for (q = 0; q < 8; q++) set(size - 1 - q, 8, bit(q)); for (q = 8; q < 15; q++) set(8, size - 15 + q, bit(q)); set(8, size - 8, 1);
+  };
+  format(0);
+  // the words, snaking up and down from the right
+  i = 0; for (var right = size - 1; right >= 1; right -= 2) { if (right === 6) right = 5; for (var up = 0; up < size; up++) for (j = 0; j < 2; j++) { var cx = right - j, cy = (right + 1 & 2) === 0 ? size - 1 - up : up; if (!fix[cy][cx] && i < all.length * 8) { m[cy][cx] = (all[i >> 3] >> 7 - (i & 7) & 1) === 1; i++; } } }
+  var MASK = [function (x, y) { return (x + y) % 2; }, function (x, y) { return y % 2; }, function (x) { return x % 3; }, function (x, y) { return (x + y) % 3; }, function (x, y) { return (Math.floor(x / 3) + Math.floor(y / 2)) % 2; },
+    function (x, y) { return x * y % 2 + x * y % 3; }, function (x, y) { return (x * y % 2 + x * y % 3) % 2; }, function (x, y) { return ((x + y) % 2 + x * y % 3) % 2; }];
+  var flip = function (k) { for (var y = 0; y < size; y++) for (var x = 0; x < size; x++) if (!fix[y][x] && !MASK[k](x, y)) m[y][x] = !m[y][x]; };
+  var ugly = function () {        // the standard's own score: long runs, blocks, look-alike corners, too dark or light
+    var sc = 0, dark = 0, line = function (get) { var run = 0, last = null, w = ''; for (var q = 0; q < size; q++) { var c = get(q); w += c ? '1' : '0'; if (c === last) { run++; if (run === 5) sc += 3; else if (run > 5) sc++; } else { run = 1; last = c; } } ['10111010000', '00001011101'].forEach(function (z) { for (var a = w.indexOf(z); a !== -1; a = w.indexOf(z, a + 1)) sc += 40; }); };
+    for (var y = 0; y < size; y++) { line(function (q) { return m[y][q]; }); line(function (q) { return m[q][y]; }); for (var x = 0; x < size; x++) { if (m[y][x]) dark++; if (x && y && m[y][x] === m[y - 1][x] && m[y][x] === m[y][x - 1] && m[y][x] === m[y - 1][x - 1]) sc += 3; } }
+    return sc + Math.floor(Math.abs(dark * 20 - size * size * 10) / (size * size)) * 10;
+  };
+  var best = 0, low = Infinity; for (k = 0; k < 8; k++) { format(k); flip(k); var u = ugly(); if (u < low) { low = u; best = k; } flip(k); }
+  format(best); flip(best);
+  return m;
+}
+function qrSvg(text) {            // always black on white, with the white edge that scanners need
+  var g = qrGrid(text); if (!g) return '';
+  var n = g.length + 8, d = ''; g.forEach(function (row, y) { for (var x = 0; x < row.length; x++) if (row[x]) { var w = 1; while (row[x + w]) w++; d += 'M' + (x + 4) + ' ' + (y + 4) + 'h' + w + 'v1h-' + w + 'z'; x += w; } });
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + n + ' ' + n + '" shape-rendering="crispEdges" role="img"><path fill="#fff" d="M0 0h' + n + 'v' + n + 'H0z"/><path fill="#000" d="' + d + '"/></svg>';
+}
+/* What is kept for a dock code: { text } to draw, or { pic } when it isn't a QR code we can read (a barcode, a pass with a photo); null = nothing usable */
+function qrRead(v) {
+  v = String(v || '');
+  if (v.slice(0, 3) === 'QR:') { try { var t = decodeURIComponent(v.slice(3)); return t && qrGrid(t) ? { text: t } : null; } catch (e) { return null; } }
+  return /^data:image[/]jpeg;base64,[A-Za-z0-9+/=]+$/.test(v) ? { pic: v } : null;
+}
+/* ---- end of the QR code lines ---- */
+/* The dock code full screen: white, as big as fits, and the screen stays awake. It came with the day's list, so it works without signal */
+var QRW = null;
+function showQr(ref) {
+  var s = stopOf(ref), c = s && qrRead(s.qr); if (!c) return;
+  $('qrN').textContent = s.name; $('qrP').innerHTML = c.pic ? '<img alt="">' : qrSvg(c.text); if (c.pic) $('qrP').firstChild.src = c.pic;
+  $('qrC').textContent = c.text && c.text.length <= 40 && !/:[/][/]/.test(c.text) ? c.text : '';      // a guard may want to type it
+  $('qrH').textContent = T('Hold this up to the scanner. If it won\'t scan, turn up the screen brightness.');
+  $('qrf').classList.add('on'); qrAwake();
+}
+function qrAwake() { try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (w) { if (QRW) QRW.release(); QRW = w; if (!$('qrf').classList.contains('on')) qrOff(); }, function () {}); } catch (e) {} }
+function qrOff() { $('qrf').classList.remove('on'); $('qrP').innerHTML = ''; if (QRW) { QRW.release(); QRW = null; } }
+$('qrX').onclick = qrOff;
+document.addEventListener('visibilitychange', function () { if (!document.hidden && $('qrf').classList.contains('on')) qrAwake(); });      // the phone lets go of it when the app is left
 function mapUrl(s) { return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([s.address, s.suburb, 'NSW'].filter(Boolean).join(', ')); }
 function phones(s) { return (String(s.phone || '').match(/\+?\d[\d ]{7,}\d/g) || []).map(function (p) { return p.replace(/\s/g, ''); }).filter(function (p, i, a) { return a.indexOf(p) === i; }); }
 /* Undo after the first 5 seconds: inside the delivered stop, tapped twice */
@@ -879,10 +1057,12 @@ function openStop(ref) {
   $('panel').innerHTML =
     '<div class="ph"><h2>' + esc(s.name) + '</h2><button class="x" id="sx">' + ic('x') + '</button></div>' +
     '<div style="color:var(--mute);font-size:14px;margin-top:2px">' + esc(s.vehicle) + ' · ' + T('stop {n}', { n: esc(s.seq || '–') }) + (s.id ? ' · #' + esc(s.id) : '') + ' · <span class="tag t-' + k.c + '">' + T(k.t) + '</span></div>' +
-    '<div class="box">' + (ad ? '<div>' + esc(ad) + '</div>' : '<div style="color:var(--mute)">' + T('No address on the Order list') + '</div>') + parkLine(s) +
+    '<div class="box">' + (ad ? '<div>' + esc(ad) + '</div>' : '<div style="color:var(--mute)">' + T('No address on the Order list') + '</div>') + parkLine(s) + accLine(s) +
       '<div class="links">' + (ad || s.park ? '<a class="lk" target="_blank" href="' + goUrl(s) + '">' + ic('nav') + T('Directions') + '</a>' : '') +
       (ad && s.park ? '<a class="lk" target="_blank" href="' + mapUrl(s) + '">' + ic('pin') + T('Shop on map') + '</a>' : '') +
-      phones(s).map(function (p) { return '<a class="lk" href="tel:' + esc(p) + '">' + ic('phone') + esc(p) + '</a>'; }).join('') +
+      accTels(s).map(function (p, i, l) { return '<a class="lk" href="tel:' + esc(p) + '">' + ic('phone') + (l.length > 1 ? esc(p) : T('Call for access')) + '</a>'; }).join('') +
+      phones(s).filter(function (p) { return accTels(s).indexOf(p) === -1; }).map(function (p) { return '<a class="lk" href="tel:' + esc(p) + '">' + ic('phone') + esc(p) + '</a>'; }).join('') +
+      (qrRead(s.qr) ? '<button class="lk" id="oQr">' + ic('qr') + T('Dock QR code') + '</button>' : '') +
       (up.indexOf(ref) > 0 ? '<button class="lk" id="oNext">' + ic('order') + T('Do this next') + '</button>' : '') + '</div>' +
       (s.runNote ? '<div class="nt" style="margin-top:10px">' + T('Today') + ': ' + esc(s.runNote) + '</div>' : '') +
       (s.notes ? '<div class="nt" style="margin-top:8px">' + linky(s.notes) + '</div>' : '') +
@@ -913,6 +1093,7 @@ function openStop(ref) {
   $('sx').onclick = closeSheet;
   $('res').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; pick(b.getAttribute('data-r')); };
   $('fsave').onclick = saveStop;
+  if ($('oQr')) $('oQr').onclick = function () { showQr(ref); };
   if ($('oNext')) $('oNext').onclick = function () { if (busyForm()) { toast(T('Save this delivery first.')); return; } doNext(ref); };
   if ($('recs')) $('recs').addEventListener('click', function (e) { var b = e.target.closest('[data-u]'); if (b) undoPod(ref, b.getAttribute('data-u'), b); });
   $('dnAdd').onclick = function () { $('gForm').style.display = 'none'; $('dnForm').style.display = 'block'; $('dnText').focus(); };
@@ -1016,7 +1197,7 @@ function drawG() {
   $('gSteps').oninput = function (e) { var i = e.target.getAttribute('data-i'); if (i !== null) G.steps[+i].text = e.target.value; };
   $('gSteps').onclick = function (e) {
     var b = e.target.closest('button'), im = e.target.closest('img');
-    if (im) { showBig(im.getAttribute('data-src')); return; }
+    if (im) { if (im.hasAttribute('data-src')) showBig(im); return; }
     if (!b) return;
     if (b.hasAttribute('data-x')) { var k = +b.getAttribute('data-x'), x = G.steps.splice(k, 1)[0]; if (x.old) G.gone.push({ i: k, x: x }); }
     else if (!b.hasAttribute('data-up')) return;
@@ -1158,7 +1339,7 @@ function drawCam() {
   if (F.photos.length < 3 && !F.adding) h += addTiles('camIn', 'galIn');
   $('cam').innerHTML = h;
   [].forEach.call(document.querySelectorAll('#cam .shot button'), function (b) { b.onclick = function () { F.photos.splice(+b.getAttribute('data-i'), 1); drawCam(); }; });
-  [].forEach.call(document.querySelectorAll('#cam .shot img'), function (im) { im.onclick = function () { showBig(im.getAttribute('data-src')); }; });
+  [].forEach.call(document.querySelectorAll('#cam .shot img'), function (im) { im.onclick = function () { showBig(im); }; });
   ['camIn', 'galIn'].forEach(function (id) { var el = $(id); if (el) el.onchange = function () { if (el.files && el.files.length) addPhotos([].slice.call(el.files)); }; });
 }
 function addPhotos(files) {
@@ -1219,18 +1400,42 @@ function nextStop(ref) {   // scroll to the next stop still to do
 /* ---- photos from the sheet ---- */
 var PCACHE = {};
 var PWAIT = {};   // photos on their way, so a redraw doesn't ask twice
+function photo(id) {
+  if (PCACHE[id]) return Promise.resolve(PCACHE[id]);
+  return PWAIT[id] = PWAIT[id] || run('drvPhoto', id).then(function (u) { delete PWAIT[id]; PCACHE[id] = u; return u; }, function (e) { delete PWAIT[id]; throw e; });
+}
 function loadThumbs(root) {
   [].forEach.call(root.querySelectorAll('.thumbs button'), function (b) {
-    var src = b.getAttribute('data-src'), id = b.getAttribute('data-pid');
-    b.onclick = function () { if (src) showBig(src); else if (PCACHE[id]) showBig(PCACHE[id]); };
+    var id = b.getAttribute('data-pid');
+    b.onclick = function () { showBig(b); };
     if (!id) return;
     if (PCACHE[id]) { b.innerHTML = '<img src="' + PCACHE[id] + '">'; return; }
     b.innerHTML = '<span class="spin"></span>';
-    (PWAIT[id] = PWAIT[id] || run('drvPhoto', id)).then(function (u) { delete PWAIT[id]; PCACHE[id] = u; b.innerHTML = '<img src="' + u + '">'; }, function () { delete PWAIT[id]; b.textContent = T('No photo'); });
+    photo(id).then(function (u) { b.innerHTML = '<img src="' + u + '">'; }, function () { b.textContent = T('No photo'); });
   });
 }
-function showBig(u) { $('bigImg').src = u; $('big').classList.add('on'); }
-$('bigX').onclick = function () { $('big').classList.remove('on'); $('bigImg').src = ''; };
+/* A photo full screen. The others beside it (same delivery, same guide) are one slide to the left or right */
+var BIG = { n: 0, i: 0 };
+function showBig(el) {
+  var all = [].slice.call((el.closest('#gList,#gSteps,#cam') || el.closest('.thumbs')).querySelectorAll('.thumbs button,.shot img')), box = $('bigS');
+  BIG = { n: all.length, i: all.indexOf(el) };
+  box.innerHTML = all.map(function () { return '<div><span class="spin"></span></div>'; }).join('');
+  all.forEach(function (x, k) {
+    var to = box.children[k], src = x.getAttribute('data-src'), put = function (u) { to.innerHTML = '<img alt="">'; to.firstChild.src = u; };
+    if (src) put(src); else photo(x.getAttribute('data-pid')).then(put, function () { to.textContent = T('No photo'); });
+  });
+  $('big').classList.add('on'); box.scrollLeft = BIG.i * box.clientWidth; bigAt();
+}
+function bigAt() {
+  $('bigN').style.display = BIG.n > 1 ? '' : 'none'; $('bigN').textContent = (BIG.i + 1) + ' / ' + BIG.n;
+  $('bigP').classList.toggle('on', BIG.i > 0); $('bigF').classList.toggle('on', BIG.i < BIG.n - 1);
+}
+function bigGo(d) { var b = $('bigS'); b.scrollTo({ left: Math.max(0, Math.min(BIG.n - 1, BIG.i + d)) * b.clientWidth, behavior: 'smooth' }); }
+function bigOff() { $('big').classList.remove('on'); $('bigS').innerHTML = ''; BIG = { n: 0, i: 0 }; }
+$('bigS').onscroll = function () { var b = $('bigS'); if (!BIG.n || !b.clientWidth || BIG.w !== undefined && BIG.w !== b.clientWidth) return; var i = Math.max(0, Math.min(BIG.n - 1, Math.round(b.scrollLeft / b.clientWidth))); if (i !== BIG.i) { BIG.i = i; bigAt(); } };
+window.addEventListener('resize', function () { var b = $('bigS'), i = BIG.i; if (!BIG.n) return; BIG.w = -1; b.scrollLeft = i * b.clientWidth; setTimeout(function () { b.scrollLeft = i * b.clientWidth; delete BIG.w; }, 150); });   // phone turned: same photo
+$('bigP').onclick = function () { bigGo(-1); }; $('bigF').onclick = function () { bigGo(1); }; $('bigX').onclick = bigOff;
+document.addEventListener('keydown', function (e) { if (!BIG.n) return; if (e.key === 'ArrowRight') bigGo(1); else if (e.key === 'ArrowLeft') bigGo(-1); else if (e.key === 'Escape') bigOff(); });
 
 /* ---- deliveries waiting to upload (kept on the phone until the sheet has them) ---- */
 var DB = null, MEMQ = {}, QLIST = [];
@@ -1268,6 +1473,7 @@ function pendingFor(ref) {
 }
 var SYNC = { busy: false, timer: null, err: '' };
 function showQ() {
+  if (MAP.on) mapText();
   var now = Date.now(), n = QLIST.filter(function (x) { return !(x.hold > now) || x.kind; }).length, el = $('qbar');
   if (!n) { el.style.display = 'none'; return; }
   el.style.display = 'block'; el.className = 'qbar' + (SYNC.err ? ' err' : '');
@@ -1339,12 +1545,288 @@ document.querySelector('nav.tabs').onclick = function (e) {
   var b = e.target.closest('button'); if (!b) return;
   var v = b.getAttribute('data-v');
   [].forEach.call(document.querySelectorAll('nav.tabs button'), function (x) { x.classList.toggle('on', x === b); });
-  $('vRun').style.display = v === 'run' ? '' : 'none'; $('vFind').style.display = v === 'find' ? '' : 'none'; $('vAdmin').style.display = v === 'admin' ? '' : 'none';
+  $('vRun').style.display = v === 'run' || v === 'map' ? '' : 'none'; $('vFind').style.display = v === 'find' ? '' : 'none'; $('vAdmin').style.display = v === 'admin' ? '' : 'none';
   ADMIN.open = v === 'admin';
   if (v === 'find' && !$('found').innerHTML) find();
   if (v === 'admin') overview();
+  mapOpen(v === 'map');
   window.scrollTo(0, 0);
 };
+
+/* ---- the map: this run's ticked orders, in the order they're driven, on Google's map ----
+   Numbers are the office's, as on the list. The line shows the driver's order: what's done in grey, what's left in blue.
+   Google's rules: these places may only be drawn on Google's own map, with its logo at the bottom in view. So nothing is ever put over the bottom of the map.
+   Places and roads are kept in localStorage, pictures in IndexedDB, for a day; mapForget clears them at sign-out. */
+var MAP = { on: false, sel: '', at: '', c: null, z: 11, fit: true, pics: [], groups: [], pic: {}, wait: {}, bad: {}, asking: false, err: '', noPic: false, timer: 0, ask: 0, tok: 0, kept: null, db: null }, MDAY = 864e5;
+function mapKept() {
+  if (MAP.kept) return MAP.kept;
+  var k = null, now = Date.now(); try { k = JSON.parse(ls('drvMapKept') || 'null'); } catch (e) {}
+  k = k && k.p && k.l ? k : { p: {}, l: {}, d: undefined };
+  ['p', 'l'].forEach(function (n) { Object.keys(k[n]).forEach(function (x) { if (!(now - k[n][x][0] < MDAY)) delete k[n][x]; }); });
+  if (k.d && !(now - k.d[0] < MDAY)) delete k.d;
+  return MAP.kept = k;
+}
+function mapForget() {
+  if (!MAP) return;
+  ls('drvMapKept', null); MAP.kept = null; MAP.pic = {}; MAP.bad = {}; MAP.tok++;
+  mapDb().then(function (d) { try { if (d) d.transaction('pics', 'readwrite').objectStore('pics').clear(); } catch (e) {} });
+}
+function mapDb() {
+  if (!MAP.db) MAP.db = new Promise(function (ok) {
+    try {
+      var q = indexedDB.open('drvMap', 1); setTimeout(function () { ok(null); }, 1500);
+      q.onupgradeneeded = function () { q.result.createObjectStore('pics'); }; q.onerror = function () { ok(null); };
+      q.onsuccess = function () { ok(q.result);
+        try { q.result.transaction('pics', 'readwrite').objectStore('pics').openCursor().onsuccess = function () { var c = this.result; if (!c) return; if (!(Date.now() - c.value.at < MDAY)) c.delete(); c.continue(); }; } catch (e) {} };
+    } catch (e) { ok(null); }
+  });
+  return MAP.db;
+}
+/* The run: done (by the time recorded), then what's left. While the order is being changed, the order on screen */
+function mapStops(rest) {
+  if (!S.data || !S.van) return { done: [], rest: [], all: [] };
+  var when = function (s) { return String(lastPod(s).time).slice(-5); };
+  var done = inOrder(S.van).filter(function (s) { return kind(s).go === 1 && lastPod(s); }).map(function (s, i) { return { s: s, i: i }; })
+    .sort(function (a, b) { return when(a.s) < when(b.s) ? -1 : when(a.s) > when(b.s) ? 1 : a.i - b.i; }).map(function (x) { return x.s; });
+  var left = (rest || (O ? O.rest : restOf(S.van))).map(stopOf).filter(function (s) { return s && kind(s).go === 1 && !lastPod(s); });
+  return { done: done, rest: left, all: done.concat(left) };
+}
+function mapPt(s) { var p = mapKept().p[[s.address, s.suburb, s.park].map(function (x) { return x || ''; }).join('|')]; return p ? p[1] : undefined; }   // undefined = not looked up yet, null = not found
+/* The way through these stops, from and back to the start: { pts, at: how many of its stretches are done, legs, min, km (what's left), ready } */
+function mapWay(R) {
+  var k = mapKept(), dep = k.d && k.d[1], has = function (s) { return !!mapPt(s); }, done = R.done.filter(has), rest = R.rest.filter(has);
+  var p = [dep].concat(done.concat(rest).map(mapPt), [dep]).filter(Boolean), at = done.length ? done.length - (dep ? 0 : 1) : 0, w = { pts: p, at: rest.length ? at : p.length, legs: [], min: 0, km: 0, ready: p.length > 1 && !!k.d };
+  for (var i = 1; i < p.length; i++) { var l = k.l[[p[i - 1][0], p[i - 1][1]].join() + '|' + [p[i][0], p[i][1]].join()]; w.legs.push(l || null); if (!l) w.ready = false; else if (i > w.at) { w.min += l[1]; w.km += l[2]; } }
+  return w;
+}
+function mapMissing(R) { return !!R.all.length && (!mapKept().d || R.all.some(function (s) { return mapPt(s) === undefined; }) || mapWay(R).legs.some(function (l) { return !l; })); }
+/* Asks the sheet for places and roads this phone doesn't have yet */
+function mapAsk() {
+  var R = mapStops(), sig = S.date + '|' + S.van + '|' + R.all.map(function (s) { return s.ref + [s.address, s.suburb, s.park].join(); }).join(' '), tok = MAP.tok, me = TOK;
+  if (MAP.asking || !TOK || !mapMissing(R)) return;
+  if (Date.now() - (MAP.bad[sig] || 0) < 60000) return;
+  MAP.asking = true; if (MAP.on) mapText();
+  var end = function (err, again) { MAP.asking = false; MAP.err = err; if (!again) MAP.bad[sig] = Date.now(); if (MAP.on) mapDraw(); mapAsk(); };
+  run('drvMap', { date: S.date, vehicle: S.van, refs: R.all.map(function (s) { return s.ref; }) }).then(function (r) {
+    if (tok !== MAP.tok || me !== TOK) { MAP.asking = false; return; }
+    var k = mapKept(), now = Date.now(), fresh = false;
+    Object.keys(r.pts).forEach(function (x) { if (!k.p[r.pts[x][0]]) fresh = true; k.p[r.pts[x][0]] = [now, r.pts[x][1]]; });
+    Object.keys(r.legs).forEach(function (x) { k.l[x] = [now].concat(r.legs[x]); });
+    if (r.depot || !r.left) k.d = [now, r.depot];
+    ls('drvMapKept', JSON.stringify(k));
+    if (MAP.on && MAP.fit) mapFit();
+    end(r.error ? 'Google Maps didn\'t answer. Tap refresh to try again.' : '', !r.error && r.left && fresh);
+    if (MAP.on) mapFetch();
+  }, function (e) {
+    MAP.asking = false; if (e.pin) return;
+    end(/Unknown request/.test(e.message) ? 'The map works once the office has updated the sheet.' : /connect/i.test(e.message) || !navigator.onLine ? 'No signal – the map may be missing parts' : e.message);
+  });
+}
+/* Places are kept as spots on the world map at zoom 0, 256 px wide */
+function mapX(p) { var s = Math.sin(p[0] * Math.PI / 180); return [256 * (p[1] + 180) / 360, 256 * (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI))]; }
+function mapLL(x) { return [Math.atan(Math.sinh(Math.PI * (1 - 2 * x[1] / 256))) * 180 / Math.PI, x[0] / 256 * 360 - 180]; }
+function mapPoly(t) {   // Google's packed road line -> places
+  var out = [], i = 0, a = 0, b = 0, next = function () { var c, sh = 0, r = 0; do { c = t.charCodeAt(i++) - 63; r |= (c & 31) << sh; sh += 5; } while (c >= 32); return r & 1 ? ~(r >> 1) : r >> 1; };
+  while (i < t.length) { a += next(); b += next(); out.push([a / 1e5, b / 1e5]); } return out;
+}
+function mapSize() { return [$('mMap').clientWidth || 390, $('mMap').clientHeight || 400]; }
+function mapFitOf(way, s, lost) {
+  if (!way.pts.length) return null;
+  var q = way.pts.map(mapX), xs = q.map(function (a) { return a[0]; }), ys = q.map(function (a) { return a[1]; }), x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+  var top = lost ? 128 : 84, low = O || s[1] < 330 ? 44 : 88, z = Math.max(4, Math.min(16, Math.log2(Math.min((s[0] - 70) / Math.max(x1 - x0, 1e-6), Math.max(80, s[1] - top - low) / Math.max(y1 - y0, 1e-6)))));   // room for the pins, the texts at the top and Google's logo
+  return { c: [(x0 + x1) / 2, (y0 + y1) / 2 - (top - low) / 2 / Math.pow(2, z)], z: z };
+}
+function mapLost() { return mapStops().all.filter(function (s) { return mapPt(s) === null; }).length; }
+function mapFit() { var f = mapFitOf(mapWay(mapStops()), mapSize(), mapLost()); if (f) { MAP.c = f.c; MAP.z = f.z; MAP.fit = true; } }
+/* Google's map in whole pieces that cover the view, at most 640 px each */
+function mapViews(c, zoom, s) {
+  var z = Math.min(20, Math.ceil(zoom - 0.35)), k = Math.pow(2, z - zoom), nx = Math.ceil(s[0] * k / 640), ny = Math.ceil(s[1] * k / 640), one = Math.pow(2, z), w = Math.ceil(s[0] * k / nx), h = Math.ceil(s[1] * k / ny), out = [];
+  for (var j = 0; j < ny; j++) for (var i = 0; i < nx; i++) {
+    var x = c[0] + (i * w - nx * w / 2) / one, y = c[1] + (j * h - ny * h / 2) / one, ll = mapLL([x + w / 2 / one, y + h / 2 / one]);
+    out.push({ v: [+ll[0].toFixed(6), +ll[1].toFixed(6), z, w, h], x: x, y: y, w: w / one, h: h / one });
+  }
+  return out;
+}
+function mapAt(q) { var k = Math.pow(2, MAP.z), s = mapSize(); return [(q[0] - MAP.c[0]) * k + s[0] / 2, (q[1] - MAP.c[1]) * k + s[1] / 2]; }
+function mapPicAt() { var k = Math.pow(2, MAP.z); MAP.pics.forEach(function (a) { var p = mapAt([a.x, a.y]), t = a.im.style; t.left = p[0] + 'px'; t.top = p[1] + 'px'; t.width = a.w * k + 'px'; t.height = a.h * k + 'px'; }); }
+/* The pictures of these pieces: from this phone, else from the sheet. step() each time some are in */
+function mapPics(views, step) {
+  var keys = views.map(String), tok = MAP.tok, have = function (k) { return !!MAP.pic[k]; };
+  var keep = function (k, u) { if (Object.keys(MAP.pic).length > 60) MAP.pic = {}; MAP.pic[k] = u; };
+  if (keys.every(have)) { step(); return Promise.resolve(true); }
+  return mapDb().then(function (d) { return d && new Promise(function (ok) {
+    try { var t = d.transaction('pics'), o = t.objectStore('pics'); t.oncomplete = t.onerror = t.onabort = ok;
+      keys.forEach(function (k) { o.get(k).onsuccess = function () { var v = this.result; if (v && Date.now() - v.at < MDAY) keep(k, v.u); }; }); } catch (e) { ok(); }
+  }); }).then(function () {
+    step(); var todo = keys.map(function (k, i) { return i; }).filter(function (i) { return !have(keys[i]) && !MAP.wait[keys[i]]; }), jobs = keys.filter(function (k) { return MAP.wait[k]; }).map(function (k) { return MAP.wait[k]; });
+    while (todo.length) (function (l) {
+      var w = run('drvMapPics', l.map(function (i) { return views[i]; })).then(function (r) {
+        if (tok !== MAP.tok) return;
+        l.forEach(function (i, j) { var u = r.pics[j]; if (!/^data:image\//.test(u || '')) return; keep(keys[i], u); mapDb().then(function (d) { try { if (d && tok === MAP.tok) d.transaction('pics', 'readwrite').objectStore('pics').put({ at: Date.now(), u: u }, keys[i]); } catch (e) {} }); });
+      }, function () {}).then(function () { l.forEach(function (i) { delete MAP.wait[keys[i]]; }); });
+      l.forEach(function (i) { MAP.wait[keys[i]] = w; }); jobs.push(w);
+    })(todo.splice(0, 2));
+    return Promise.all(jobs.map(function (w) { return w.then(step); })).then(function () { return keys.every(have); });
+  });
+}
+var mapPicTok = 0;
+/* Shows what's here at once, asks for the rest when the map stops moving. Older pieces stay underneath until the new ones are all in */
+function mapFetch() {
+  clearTimeout(MAP.timer); if (!MAP.on || !MAP.c) return;
+  var tok = ++mapPicTok, V = mapViews(MAP.c, MAP.z, mapSize()), old = MAP.pics, mine = [], ready = V.every(function (a) { return MAP.pic[a.v]; });
+  var show = function () {
+    if (tok !== mapPicTok) return;
+    V.forEach(function (a, i) { if (mine[i] || !MAP.pic[a.v]) return; var im = document.createElement('img'); im.alt = ''; im.src = MAP.pic[a.v]; mine[i] = { x: a.x, y: a.y, w: a.w, h: a.h, im: im }; $('mPics').appendChild(im); });
+    var got = mine.filter(Boolean); MAP.pics = old.concat(got); mapPicAt(); if (got.length < V.length) return;
+    var gone = old; old = []; MAP.pics = got;
+    Promise.all(got.map(function (a) { return a.im.decode ? a.im.decode().catch(function () {}) : 0; })).then(function () { gone.forEach(function (a) { a.im.remove(); }); });
+  };
+  MAP.timer = setTimeout(function () {
+    mapPics(V.map(function (a) { return a.v; }), show).then(function (all) { if (tok !== mapPicTok) return; MAP.noPic = !all; mapText(); });
+  }, ready || !old.length ? 0 : 400);
+}
+function mapHm(m) { m = Math.round(m); return m < 60 ? T('{m} min', { m: m }) : T('{h} h {m} min', { h: Math.floor(m / 60), m: m % 60 }); }
+function mapText() {
+  var R = mapStops(), w = mapWay(R), lost = mapLost(), t = '';
+  var time = w.ready && R.rest.length ? ' · ' + mapHm(w.min) + ' · ' + Math.round(w.km) + ' km' : MAP.asking ? ' <span class="spin" style="width:14px;height:14px"></span>' : '';
+  if (O && O.rest.join() !== O.was) {
+    var a = mapWay(mapStops(O.was.split(','))), d = Math.round(w.min) - Math.round(a.min);
+    t = w.ready ? '<b>' + mapHm(w.min) + '</b>' + (a.ready ? ' · ' + (d ? '<span class="' + (d < 0 ? 'less' : 'more') + '">' + T(d < 0 ? '{t} less' : '{t} more', { t: mapHm(Math.abs(d)) }) + '</span>' : T('same time')) : '') : '';
+    t = t || '<b>' + R.rest.length + '</b>' + time;
+  } else if (!R.all.length) t = S.data ? T('No ticked orders on this run.') : '<span class="spin"></span>';
+  else if (!R.rest.length) t = T('All done ✓');
+  else t = (S.date === TODAY ? T('<b>{n}</b> to go', { n: R.rest.length }) : T(R.rest.length === 1 ? '<b>{n}</b> stop' : '<b>{n}</b> stops', { n: R.rest.length })) + time;
+  $('mSum').innerHTML = t;
+  var none = !w.pts.length && R.all.length && MAP.asking, msg = MAP.err && mapMissing(R) ? T(MAP.err) : none ? T('Finding the stops…') : MAP.noPic && MAP.c ? T(navigator.onLine ? 'Google Maps didn\'t answer. Tap refresh to try again.' : 'No signal – the map may be missing parts') :
+    lost ? T(lost === 1 ? '{n} stop not on the map: address not found' : '{n} stops not on the map: address not found', { n: lost }) : '';
+  if (SYNC.err && QLIST.length) msg = '⏳ ' + T('waiting to upload') + (msg ? ' · ' + msg : '');
+  $('mMsg').textContent = msg; $('mMsg').style.display = msg ? '' : 'none';
+  $('mChg').style.display = R.rest.length > 1 && (S.date === TODAY || later(S.date)) ? '' : 'none'; $('mChg').innerHTML = ic('order') + T('Change order');
+  $('mFit').style.display = MAP.fit || !MAP.c ? 'none' : '';   // only once the map has been moved
+  $('mMe').setAttribute('aria-label', T('Where I am')); $('mFit').setAttribute('aria-label', T('Show the whole run'));
+}
+function mapNext(R) { return S.date === TODAY && R.rest[0] ? R.rest[0].ref : ''; }
+function mapSel(R) { var hit = R.all.filter(function (s) { return s.ref === MAP.sel; })[0]; return hit || R.rest[0] || R.all[0]; }
+/* The card under the map: always one stop (the next one until another is tapped), so the map keeps its size */
+function mapCard() {
+  var R = mapStops(), s = mapSel(R); if (O) return;
+  if (!s) { $('mCard').innerHTML = ''; return; }
+  var i = R.all.indexOf(s), k = kind(s), p = lastPod(s), ad = [s.address, s.suburb].filter(Boolean).join(', '), up = S.date === TODAY && R.rest.indexOf(s) > 0, ph = p || up ? '' : accTels(s)[0] || phones(s)[0];
+  $('mCard').innerHTML = '<div class="st"><button class="ib" data-go="-1" aria-label="' + T('Previous stop') + '"' + (i ? '' : ' disabled') + '>' + ic('prev') + '</button><div class="sb" data-open="1"><div class="nm">' + esc(s.seq ? s.seq + '. ' : '') + esc(s.name) + '</div><div class="ad">' +
+    (p ? podTag(p) + ' ' : s.ref === mapNext(R) ? '<span class="tag t-ok">' + T('Next stop') + '</span> ' : '') + (mapPt(s) === null ? T('Not on the map: address not found') : esc(ad)) + '</div></div>' +
+    '<button class="ib" data-go="1" aria-label="' + T('Next stop') + '"' + (i < R.all.length - 1 ? '' : ' disabled') + '>' + ic('next') + '</button></div>' +
+    '<div class="macts">' + (ad || s.park ? '<a class="act' + (up ? '' : ' pri') + '" target="_blank" href="' + goUrl(s) + '">' + ic('nav') + T('Directions') + '</a>' : '') +
+    (up ? '<button class="act pri" data-nx="1">' + ic('order') + T('Do this next') + '</button>' : '') + (ph ? '<a class="act sq" href="tel:' + esc(ph) + '" aria-label="' + T('Call') + '">' + ic('phone') + '</a>' : '') + (!p && !up && qrRead(s.qr) ? '<button class="act sq" data-mqr="1" aria-label="' + T('Dock QR code') + '">' + ic('qr') + '</button>' : '') + '<button class="act" data-open="1">' + T('Open') + '</button></div>';
+}
+function mapMe() {
+  var el = document.querySelector('.mme'); if (!MAP.on || !MAP.c || !LOC.pos) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.className = 'mme'; $('mMap').appendChild(el); }
+  var q = mapAt(mapX([LOC.pos.lat, LOC.pos.lng])); el.style.left = q[0] + 'px'; el.style.top = q[1] + 'px';
+}
+function mapDraw() {
+  mapText(); mapCard();
+  if (!MAP.c) { $('mLines').innerHTML = $('mPins').innerHTML = ''; MAP.groups = []; mapMe(); return; }
+  mapPicAt();
+  var R = mapStops(), w = mapWay(R), size = mapSize(), dep = mapKept().d && mapKept().d[1], nx = mapNext(R), sel = O ? { ref: MAP.sel } : mapSel(R) || {}, groups = [], lines = ['', ''], arrows = '';
+  w.legs.forEach(function (l, i) {
+    var gone = i < w.at, line = l && l[3] ? l.x || (l.x = mapPoly(l[3]).map(mapX)) : [mapX(w.pts[i]), mapX(w.pts[i + 1])], pts = [];
+    line.forEach(function (q, j) { var a = mapAt(q), b = pts[pts.length - 1]; if (!b || j === line.length - 1 || Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) > 1.5) pts.push(a); });
+    lines[gone ? 0 : 1] += 'M' + pts.map(function (a) { return a[0].toFixed(1) + ' ' + a[1].toFixed(1); }).join('L');
+    for (var j = 1, far = 40; !gone && j < pts.length; j++) {   // small white arrows along the way
+      var a = pts[j - 1], dx = pts[j][0] - a[0], dy = pts[j][1] - a[1], len = Math.sqrt(dx * dx + dy * dy), at = far;
+      for (; at <= len; at += 70) { var x = a[0] + dx * at / len, y = a[1] + dy * at / len; if (x > -9 && y > -9 && x < size[0] + 9 && y < size[1] + 9) arrows += '<path d="M-2.5 -3L1.5 0L-2.5 3" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + (Math.atan2(dy, dx) * 180 / Math.PI).toFixed(0) + ')"/>'; }
+      far = at - len;
+    }
+  });
+  $('mLines').innerHTML = [['#6b7280', 0], ['#1a3fd6', 1]].map(function (c) { return lines[c[1]] ? '<g fill="none" stroke-linejoin="round" stroke-linecap="round"><path stroke="#fff" stroke-width="9" d="' + lines[c[1]] + '"/><path stroke="' + c[0] + '" stroke-width="6" d="' + lines[c[1]] + '"/></g>' : ''; }).join('') + arrows;
+  R.rest.concat(R.done).forEach(function (s) {   // stops at one spot share a pin; one still to do gives it its number
+    var p = mapPt(s); if (!p) return; var q = mapAt(mapX(p)), g = groups.filter(function (x) { return Math.abs(x.q[0] - q[0]) < 20 && Math.abs(x.q[1] - q[1]) < 20; })[0];
+    if (g) g.l.push(s); else groups.push({ q: q, l: [s] });
+  });
+  MAP.groups = groups;
+  var pin = function (q) { return 'left:' + q[0].toFixed(1) + 'px;top:' + q[1].toFixed(1) + 'px'; };
+  $('mPins').innerHTML = (dep ? '<span class="mp dep" style="' + pin(mapAt(mapX(dep))) + '">' + T('Start') + '</span>' : '') + groups.map(function (g, i) {
+    var on = g.l.filter(function (s) { return s.ref === sel.ref; })[0], s = on || g.l[0], p = lastPod(s);
+    return '<button class="mp' + (p ? p.result === 'Not delivered' ? ' fail' : ' ok' : '') + (g.l.some(function (x) { return x.ref === nx; }) ? ' nx' : '') + (on ? ' on' : '') + '" data-g="' + i + '" style="' + pin(g.q) + '" aria-label="' + esc(g.l.map(function (x) { return (x.seq ? x.seq + '. ' : '') + x.name; }).join(', ')) + '">' +
+      (p && p.result !== 'Not delivered' ? '✓' : '') + esc(s.seq || '–') + (g.l.length > 1 ? '<i>+' + (g.l.length - 1) + '</i>' : '') + '</button>';
+  }).join('');
+  mapMe();
+  if (O) [].forEach.call(document.querySelectorAll('#oRows .sr'), function (r) { r.classList.toggle('on', r.getAttribute('data-k') === MAP.sel); });
+}
+/* Draws the run on screen; called whenever the list changes */
+function mapRun() {
+  if (!MAP || !MAP.on) return;
+  document.documentElement.style.setProperty('--nav', document.querySelector('nav.tabs').offsetHeight + 'px');
+  document.body.classList.toggle('ordering', !!O);
+  var at = S.date + '|' + S.van + '|' + !!O; if (at !== MAP.at) { if (at.replace(/\|\w+$/, '') !== MAP.at.replace(/\|\w+$/, '')) { MAP.sel = ''; MAP.c = null; $('mPics').innerHTML = ''; MAP.pics = []; } MAP.at = at; MAP.fit = true; }
+  if (MAP.fit || !MAP.c) mapFit();
+  clearTimeout(MAP.ask); MAP.ask = setTimeout(mapAsk, O ? 500 : 0);
+  mapDraw(); mapFetch();
+}
+function mapOpen(on) {
+  MAP.on = on; document.body.classList.toggle('mapon', on);
+  if (!on) { document.body.classList.remove('ordering'); clearTimeout(MAP.timer); return; }
+  MAP.sel = ''; MAP.bad = {}; mapRun(); ls('drvMapUsed', JSON.stringify(mapSize()));
+  if (Date.now() - (MAP.last || 0) > 60000) { MAP.last = Date.now(); load(true); }   // orders ticked since
+}
+/* Once a phone has used the map, today's run is fetched ahead, so it opens at once */
+function mapWarm() {
+  var s = null; try { s = JSON.parse(ls('drvMapUsed') || 'null'); } catch (e) {}
+  if (!s || MAP.on || S.date !== TODAY || !S.data) return;
+  mapAsk();
+  setTimeout(function () { var R = mapStops(), f = !MAP.on && !mapMissing(R) && mapFitOf(mapWay(R), s, mapLost()); if (f && TOK) mapPics(mapViews(f.c, f.z, s).map(function (a) { return a.v; }), function () {}); }, 6000);
+}
+function mapPick(ref) {
+  MAP.sel = ref;
+  if (O) { var r = document.querySelector('#oRows .sr[data-k="' + ref + '"]'); if (r) r.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  mapDraw();
+}
+function mapTap(g) { var i = g.l.map(function (s) { return s.ref; }).indexOf(MAP.sel); mapPick(g.l[(i + 1) % g.l.length].ref); }   // tapped again: the next one at that spot
+$('mCard').onclick = function (e) {
+  var R = mapStops(), s = mapSel(R), b = e.target.closest('[data-go]'); if (!s || e.target.closest('a')) return;
+  if (b) {   // steps through the run; brings the stop into view
+    var n = R.all[R.all.indexOf(s) + +b.getAttribute('data-go')], p = n && mapPt(n); if (!n) return;
+    if (p && MAP.c) { var q = mapAt(mapX(p)), z = mapSize(); if (q[0] < 30 || q[1] < 60 || q[0] > z[0] - 30 || q[1] > z[1] - 40) { MAP.c = mapX(p); MAP.fit = false; mapFetch(); } }
+    mapPick(n.ref); return;
+  }
+  if (e.target.closest('[data-mqr]')) { showQr(s.ref); return; }
+  if (e.target.closest('[data-nx]')) { MAP.sel = ''; doNext(s.ref); return; }
+  if (e.target.closest('[data-open]')) openStop(s.ref);
+};
+$('mChg').onclick = function () { MAP.sel = ''; openOrder(); };
+$('mFit').onclick = function () { mapFit(); mapDraw(); mapFetch(); };
+if (window.ResizeObserver) new ResizeObserver(function () { var n = mapSize().join(); if (MAP.on && MAP.size !== n) { MAP.size = n; mapRun(); } }).observe($('mMap'));
+$('mMe').onclick = function () {
+  if (!LOC.pos || !MAP.c) { toast(T('No location yet. Allow location for this app.')); return; }
+  MAP.c = mapX([LOC.pos.lat, LOC.pos.lng]); MAP.z = Math.max(MAP.z, 14); MAP.fit = false; mapDraw(); mapFetch();
+};
+(function () {   // one finger slides, two fingers zoom, a tap picks the nearest pin
+  var m = $('mMap'), on = {}, moved = 0, raf = 0, ids = function () { return Object.keys(on); }, spot = function (e) { var b = m.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+  var soon = function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; if (MAP.on && MAP.c) mapDraw(); }); };
+  var zoom = function (by, at) {   // keeps the place under the fingers where it is
+    var s = mapSize(), z = Math.max(4, Math.min(19, MAP.z + by)), k = 1 / Math.pow(2, MAP.z) - 1 / Math.pow(2, z);
+    MAP.c = [MAP.c[0] + (at[0] - s[0] / 2) * k, MAP.c[1] + (at[1] - s[1] / 2) * k]; MAP.z = z; MAP.fit = false;
+  };
+  var pair = function () { var k = ids(), a = on[k[0]], b = on[k[1]]; return { mid: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], gap: Math.sqrt(Math.pow(a[0] - b[0], 2) + Math.pow(a[1] - b[1], 2)) }; };
+  m.addEventListener('pointerdown', function (e) { if (e.target.closest('.mbtn,#mChg') || !MAP.c || ids().length > 1) return; if (!ids().length) moved = 0; on[e.pointerId] = spot(e); });
+  window.addEventListener('pointermove', function (e) {
+    var was = on[e.pointerId]; if (!was || !MAP.c) return;
+    var two = ids().length > 1, a = two && pair(), now = spot(e); moved += Math.abs(now[0] - was[0]) + Math.abs(now[1] - was[1]); if (two) moved += 9;
+    if (moved < 8) return;
+    on[e.pointerId] = now; var b = two && pair(), k = Math.pow(2, MAP.z), d = two ? [b.mid[0] - a.mid[0], b.mid[1] - a.mid[1]] : [now[0] - was[0], now[1] - was[1]];
+    MAP.c = [MAP.c[0] - d[0] / k, MAP.c[1] - d[1] / k]; MAP.fit = false;
+    if (two && a.gap > 10 && b.gap > 10) zoom(Math.log2(b.gap / a.gap), b.mid);
+    soon(); mapFetch();
+  });
+  ['pointerup', 'pointercancel'].forEach(function (n) { window.addEventListener(n, function (e) {
+    var p = on[e.pointerId]; if (!p) return; delete on[e.pointerId]; if (n !== 'pointerup' || moved >= 8 || ids().length) return;
+    var best = null, far = 30; MAP.groups.forEach(function (g) { var d = Math.sqrt(Math.pow(g.q[0] - p[0], 2) + Math.pow(g.q[1] - p[1], 2)); if (d < far) { far = d; best = g; } });
+    if (best) mapTap(best);
+  }); });
+  m.addEventListener('wheel', function (e) { if (!MAP.c) return; e.preventDefault(); zoom(-Math.max(-1, Math.min(1, e.deltaY / 240)), spot(e)); soon(); mapFetch(); }, { passive: false });
+  $('mPins').onclick = function (e) { var b = e.detail === 0 && e.target.closest('[data-g]'); if (b) mapTap(MAP.groups[+b.getAttribute('data-g')]); };   // Enter on a keyboard
+  window.addEventListener('resize', function () { if (MAP.on) mapRun(); });
+})();
 
 /* ---- admin overview ---- */
 var ADMIN = { open: false, busy: false };
@@ -1386,7 +1868,7 @@ setInterval(function () { if (ADMIN.open && !document.hidden) overview(); }, 600
    on the plain Google link the app asks. Sent at most once a minute. */
 var LOC = { last: 0, started: false, state: '' };
 function gotLoc(p) {
-  LOC.state = 'on'; showWho();
+  LOC.state = 'on'; LOC.pos = p; showWho(); mapMe();
   if (!TOK || Date.now() - LOC.last < 60000) return;
   LOC.last = Date.now();
   run('drvLoc', { lat: p.lat, lng: p.lng, acc: p.acc, at: p.at }).catch(function () { LOC.last = 0; });
@@ -1497,7 +1979,7 @@ document.addEventListener('visibilitychange', function () {
 });
 </script>
 <script>
-window.__drvVersion = "2026.12.29-2219";
+window.__drvVersion = "2026.12.30-2040";
 /* This page holds no secrets. The code after # in the driver's link (sheet id ~ driver key) stays on the phone. */
 (function () {
   if (window.top !== window) return;   // never inside someone else's page
