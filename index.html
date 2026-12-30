@@ -198,7 +198,10 @@ textarea.fld{min-height:64px;resize:none}
 .qrf .pic{flex:0 1 auto;min-height:0;width:min(100%,72vh);display:flex;justify-content:center}.qrf .pic svg,.qrf .pic img{display:block;width:100%;max-height:72vh;object-fit:contain}
 .qrf b{font-size:20px;overflow-wrap:anywhere}.qrf .c{font:600 17px ui-monospace,Menlo,monospace;overflow-wrap:anywhere}.qrf .h{color:#4b5563;font-size:15px}
 .qrf .x{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;width:48px;height:48px;background:#eceff3;color:#111}
-.act.qrb{width:100%;margin-top:8px}
+.act.qrb{width:100%;margin-top:8px}.act.qrb.ask{background:var(--accbg);color:var(--acc)}
+.qrask{display:inline-flex;align-items:center;gap:7px;min-height:44px;margin-top:8px;padding:0 14px;border-radius:12px;background:var(--accbg);color:var(--acc);font-weight:650;font-size:15px}.qrask .i{width:18px;height:18px}
+.qrf .a{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.qrf .a button{min-height:46px;padding:0 18px;border-radius:12px;background:#eceff3;color:#111;font-weight:650;font-size:15px}
+.ct{display:contents}
 .search{display:flex;gap:8px;padding:6px 14px 10px}
 .search input{flex:1;min-width:0;margin:0;background:var(--card)}
 .search button{background:var(--btn);color:#fff;border-radius:14px;padding:0 18px;font-weight:700}
@@ -304,7 +307,8 @@ body.mapon.ordering .panel{height:100%;max-height:none;border-radius:0;border-to
 
 <div class="sheet" id="sheet"><div class="panel" id="panel"></div></div>
 <div class="big" id="big"><div class="bigs" id="bigS"></div><div class="bign" id="bigN"></div><button class="bgo" id="bigP" aria-label="Previous photo"><svg class="i" aria-hidden="true"><use href="#i-prev"/></svg></button><button class="bgo" id="bigF" aria-label="Next photo"><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button><button id="bigX" aria-label="Close">✕</button></div>
-<div class="qrf" id="qrf" role="dialog" aria-modal="true"><button class="x" id="qrX" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button><b id="qrN"></b><div class="pic" id="qrP"></div><div class="c" id="qrC"></div><div class="h" id="qrH"></div></div>
+<div class="qrf" id="qrf" role="dialog" aria-modal="true"><button class="x" id="qrX" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button><b id="qrN"></b><div class="pic" id="qrP"></div><div class="c" id="qrC"></div><div class="h" id="qrD"></div><div class="h" id="qrH"></div><div class="a" id="qrB"></div></div>
+<input type="file" id="qrIn" accept="image/*" style="display:none" aria-label="Dock QR code">
 <div class="toast" id="toast"></div>
 <div class="pin" id="pin"><div class="pbox"><div class="logo"><svg class="i" aria-hidden="true"><use href="#i-truck"/></svg></div><h2 data-i18n="Deliveries">Deliveries</h2><div data-i18n="Enter your driver PIN">Enter your driver PIN</div>
   <input id="pinIn" type="tel" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="••••••">
@@ -490,6 +494,17 @@ var ZH = {
   'Call on arrival: {p}': '到达后致电：{p}',
   'Call for access': '致电开门',
   'Dock QR code': '装卸区二维码',
+  'Add dock QR code': '添加装卸区二维码',
+  'New code': '换新码',
+  'Remove': '删除',
+  'Tap again to remove': '再点一次删除',
+  'Only for {d}': '仅限 {d}',
+  'Saved by the office for every delivery': '办公室保存，每次送货通用',
+  'Reading the picture…': '正在读取图片…',
+  'This picture can\'t be used. Try a screenshot of just the code.': '无法使用这张图片。请只截取二维码部分再试。',
+  'No QR code could be read in it, so the picture itself is shown. If it\'s a QR code, try a screenshot or a closer photo.': '未能从图片中读出二维码，因此直接显示图片。如果是二维码，请试试截图或拍近一些。',
+  'The dock code is on this phone. Other phones get it when the office updates the sheet.': '二维码已保存在本手机。办公室更新表格后，其他手机才能看到。',
+  'This stop isn\'t on your list any more.': '这一站已不在您的列表中。',
   'Hold this up to the scanner. If it won\'t scan, turn up the screen brightness.': '请将此码对准扫描器。如果扫不上，请调高屏幕亮度。',
   'Traffic': '交通',
   'Just today': '仅限当天',
@@ -751,12 +766,12 @@ function render() {
     var note = [s.runNote, s.notes].concat(dn.filter(function (n) { return !isGuide(n); }).map(function (n) { return DN_ICON[n.type] + ' ' + n.text; })).filter(Boolean).join('\n');
     if (steps) note = '🧭 ' + T(steps === 1 ? 'How to find it: {n} step' : 'How to find it: {n} steps', { n: steps }) + (note ? '\n' + note : '');
     return '<div role="button" tabindex="0" class="' + cls + '" data-ref="' + esc(s.ref) + '"><div class="st"><div class="seq">' + esc(s.seq || '–') + '</div><div class="sb"><div class="nm">' + esc(s.name) + '</div>' +
-      (ad && !over ? '<div class="ad">' + esc(ad) + '</div>' : '') + (nx ? parkLine(s) + accLine(s) : '') + (note && !over ? '<div class="nt">' + esc(note.length > 120 ? note.slice(0, 118) + '…' : note) + '</div>' : '') + '</div>' +
+      (ad && !over ? '<div class="ad">' + esc(ad) + '</div>' : '') + (nx ? parkLine(s) + accLine(s) : '') + (note && !over ? '<div class="nt">' + esc(note.length > 120 ? note.slice(0, 118) + '…' : note) + '</div>' : '') + (!nx && !p && k.go === 1 && codeAsk(s) ? '<div><button class="qrask" data-qradd="' + esc(s.ref) + '">' + ic('qr') + T('Add dock QR code') + '</button></div>' : '') + '</div>' +
       '<div class="rt">' + (p && holding(p.uid) ? '<button class="undoq" data-undo="' + esc(p.uid) + '">' + T('Undo') + '</button>' : p ? podTag(p) : k.go === 1 && S.filter !== 'all' ? '' : '<span class="tag t-' + k.c + '">' + T(k.t) + '</span>') +
       (quick && !nx ? '<button class="qd rd" data-q="' + esc(s.ref) + '" aria-label="' + T('Delivered') + '">' + ic('check') + '</button>' : '') + '</div></div>' +
       (nx ? '<div class="acts">' + (ad || s.park ? '<a class="act" target="_blank" href="' + goUrl(s) + '">' + ic('nav') + T('Directions') + '</a>' : '') +
         (ph ? '<a class="act" href="tel:' + esc(ph) + '">' + ic('phone') + T('Call') + '</a>' : '') + '</div>' +
-        (qrRead(s.qr) ? '<button class="act qrb" data-qr="' + esc(s.ref) + '">' + ic('qr') + T('Dock QR code') + '</button>' : '') +
+        (qrRead(codeOf(s).qr) ? '<button class="act qrb" data-qr="' + esc(s.ref) + '">' + ic('qr') + T('Dock QR code') + '</button>' : codeAsk(s) ? '<button class="act qrb ask" data-qradd="' + esc(s.ref) + '">' + ic('qr') + T('Add dock QR code') + '</button>' : '') +
         '<div class="acts" style="margin-top:8px"><button class="act lf" data-q="' + esc(s.ref) + '">' + ic('cam') + T('Left there') + '</button>' +
         '<button class="act go qd" data-q="' + esc(s.ref) + '">' + ic('check') + T('Delivered') + '</button></div>' + chg : '') + '</div>';
   }).join('');
@@ -892,6 +907,7 @@ $('seg').onclick = function (e) { var b = e.target.closest('button'); if (!b) re
 $('list').onclick = function (e) {
   var un = e.target.closest('.undoq'); if (un) { quickUndo(un.getAttribute('data-undo')); return; }
   if (e.target.closest('[data-ord]')) { openOrder(); return; }
+  var qa = e.target.closest('[data-qradd]'); if (qa) { e.stopPropagation(); codePick(qa.getAttribute('data-qradd')); return; }
   var c = e.target.closest('[data-qr]'); if (c) { e.stopPropagation(); showQr(c.getAttribute('data-qr')); return; }
   var q = e.target.closest('.qd'); if (q) { e.stopPropagation(); quickDone(q.getAttribute('data-q')); return; }
   if (e.target.closest('a')) return;   // Directions, Call
@@ -1011,19 +1027,90 @@ function qrRead(v) {
   if (v.slice(0, 3) === 'QR:') { try { var t = decodeURIComponent(v.slice(3)); return t && qrGrid(t) ? { text: t } : null; } catch (e) { return null; } }
   return /^data:image[/]jpeg;base64,[A-Za-z0-9+/=]+$/.test(v) ? { pic: v } : null;
 }
+function qrCanvas(im, side) {   // on white: a see-through picture would turn black
+  var w = im.naturalWidth || im.width, h = im.naturalHeight || im.height, f = side / Math.max(w, h), c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(w * f)); c.height = Math.max(1, Math.round(h * f));
+  var x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); return c;
+}
+function qrWords(js, im) {      // the words in the code, only when drawing them again gives exactly the same code
+  var big = Math.max(im.naturalWidth, im.naturalHeight), sizes = [Math.min(big, 1000), 600, Math.min(big, 1800), 380];
+  for (var i = 0; i < sizes.length; i++) {
+    if (sizes.indexOf(sizes[i]) !== i) continue;
+    var c = qrCanvas(im, sizes[i]), r = null; try { r = js(c.getContext('2d').getImageData(0, 0, c.width, c.height).data, c.width, c.height); } catch (e) {}
+    if (r && r.data) { var s = unescape(encodeURIComponent(r.data)), b = r.binaryData || []; return s.length === b.length && b.every(function (x, k) { return x === s.charCodeAt(k); }) && qrGrid(r.data) ? r.data : ''; }
+  }
+  return '';
+}
+function qrPicture(im) {        // small enough for one cell of the sheet
+  var big = Math.max(im.naturalWidth, im.naturalHeight);
+  for (var side = Math.min(big, 1000); side > 200; side = Math.round(side * 0.8)) for (var q = 0.8; q > 0.4; q -= 0.15) { var u = qrCanvas(im, side).toDataURL('image/jpeg', q); if (u.length <= 30000) return u; }
+  return '';
+}
 /* ---- end of the QR code lines ---- */
 /* The dock code full screen: white, as big as fits, and the screen stays awake. It came with the day's list, so it works without signal */
 var QRW = null;
 function showQr(ref) {
-  var s = stopOf(ref), c = s && qrRead(s.qr); if (!c) return;
+  var s = stopOf(ref), o = s && codeOf(s), c = o && qrRead(o.qr); if (!c) return;
   $('qrN').textContent = s.name; $('qrP').innerHTML = c.pic ? '<img alt="">' : qrSvg(c.text); if (c.pic) $('qrP').firstChild.src = c.pic;
   $('qrC').textContent = c.text && c.text.length <= 40 && !/:[/][/]/.test(c.text) ? c.text : '';      // a guard may want to type it
-  $('qrH').textContent = T('Hold this up to the scanner. If it won\'t scan, turn up the screen brightness.');
+  $('qrD').textContent = o.qrd ? T('Only for {d}', { d: nice(S.date) }) : T('Saved by the office for every delivery');
+  $('qrB').innerHTML = codeOpen() ? '<button data-c="new">' + T('New code') + '</button>' + (o.qrd ? '<button data-c="off">' + T('Remove') + '</button>' : '') : '';
+  $('qrB').onclick = function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.getAttribute('data-c') === 'new') { codePick(ref); return; }
+    if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = T('Tap again to remove'); return; }
+    qrOff(); codeSave(ref, S.date, '');
+  };
+  $('qrH').textContent = c.pic && o.qrd ? T('No QR code could be read in it, so the picture itself is shown. If it\'s a QR code, try a screenshot or a closer photo.') : T('Hold this up to the scanner. If it won\'t scan, turn up the screen brightness.');
   $('qrf').classList.add('on'); qrAwake();
 }
 function qrAwake() { try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (w) { if (QRW) QRW.release(); QRW = w; if (!$('qrf').classList.contains('on')) qrOff(); }, function () {}); } catch (e) {} }
 function qrOff() { $('qrf').classList.remove('on'); $('qrP').innerHTML = ''; if (QRW) { QRW.release(); QRW = null; } }
 $('qrX').onclick = qrOff;
+/* A new code for one delivery, added here on the stop: it belongs to that date only. One still waiting to upload counts first */
+function codeOpen() { return S.date === TODAY || later(S.date); }
+function codeOf(s) {
+  var q = QLIST.filter(function (x) { return x.kind === 'qr' && x.ref === s.ref && x.date === S.date; }).pop();
+  return q ? { qr: q.qr, qrd: 1, qra: 1 } : s;
+}
+function codeAsk(s) { var c = codeOf(s); return !!c.qra && !qrRead(c.qr) && codeOpen(); }      // this customer's dock gives a new code each time, and today's isn't in yet
+function codePanel(ref) {         // the buttons inside the open stop; the rest of the form stays as it is
+  var s = stopOf(ref); if (!s || !F || F.ref !== ref || !$('oQrL')) return; var has = qrRead(codeOf(s).qr), ask = codeAsk(s);
+  $('oQrL').innerHTML = has ? '<button class="lk">' + ic('qr') + T('Dock QR code') + '</button>' : ask ? '<button class="lk">' + ic('qr') + T('Add dock QR code') + '</button>' : '';
+  $('oQrA').innerHTML = has || ask || !codeOpen() ? '' : '<button class="lk">' + ic('qr') + T('Add dock QR code') + '</button>';
+  $('oQrL').onclick = function (e) { if (e.target.closest('button')) { if (has) showQr(ref); else codePick(ref); } }; $('oQrA').onclick = function (e) { if (e.target.closest('button')) codePick(ref); };
+}
+var CODE = null, QRLIB = null;    // CODE = the stop a picture is being picked for
+function codePick(ref) { if (!driver()) { needPin(); return; } CODE = { ref: ref, date: S.date }; $('qrIn').value = ''; $('qrIn').click(); }
+$('qrIn').onchange = function () { if (CODE && this.files[0]) codeRead(CODE.ref, CODE.date, this.files[0]); };
+document.addEventListener('paste', function (e) {        // on a computer: a picture pasted while a stop is open
+  var f = [].filter.call((e.clipboardData && e.clipboardData.files) || [], function (x) { return /^image[/]/.test(x.type); })[0]; if (!f || !F || !codeOpen()) return;
+  e.preventDefault(); codeRead(F.ref, S.date, f);
+});
+function codeReader() {
+  if (window.jsQR) return Promise.resolve(window.jsQR);
+  if (!QRLIB) QRLIB = new Promise(function (ok) { var x = document.createElement('script'), done = function () { if (!window.jsQR) QRLIB = null; ok(window.jsQR || null); }; x.src = 'read-qr.js'; x.onload = x.onerror = done; document.head.appendChild(x); });
+  return QRLIB;
+}
+function codeRead(ref, date, f) {
+  toast(T('Reading the picture…'));
+  var url = URL.createObjectURL(f), im = new Image(), bad = function () { URL.revokeObjectURL(url); toast(T('This picture can\'t be used. Try a screenshot of just the code.')); };
+  im.onerror = bad;
+  im.onload = function () {
+    codeReader().then(function (js) {
+      var t = js ? qrWords(js, im) : '', v = t ? 'QR:' + encodeURIComponent(t) : qrPicture(im); if (!v) { bad(); return; }
+      URL.revokeObjectURL(url); $('toast').style.display = 'none';
+      return codeSave(ref, date, v).then(function () { if (S.date === date && stopOf(ref)) showQr(ref); });      // seen at once, so a wrong picture is noticed here and not at the dock
+    }).catch(bad);
+  };
+  im.src = url;
+}
+function codeSave(ref, date, v) {
+  var s = S.date === date && stopOf(ref), now = Date.now();
+  return Promise.all(QLIST.filter(function (x) { return x.kind === 'qr' && x.ref === ref && x.date === date; }).map(function (x) { return qDel(x.uid); })).then(function () {
+    return qPut({ kind: 'qr', uid: 'q' + now.toString(36) + Math.random().toString(36).slice(2, 8), ref: ref, date: date, qr: v, at: now, name: s ? s.name : '' });
+  }).then(function () { render(); codePanel(ref); showQ(); sync(); });
+}
 document.addEventListener('visibilitychange', function () { if (!document.hidden && $('qrf').classList.contains('on')) qrAwake(); });      // the phone lets go of it when the app is left
 function mapUrl(s) { return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([s.address, s.suburb, 'NSW'].filter(Boolean).join(', ')); }
 function phones(s) { return (String(s.phone || '').match(/\+?\d[\d ]{7,}\d/g) || []).map(function (p) { return p.replace(/\s/g, ''); }).filter(function (p, i, a) { return a.indexOf(p) === i; }); }
@@ -1062,7 +1149,7 @@ function openStop(ref) {
       (ad && s.park ? '<a class="lk" target="_blank" href="' + mapUrl(s) + '">' + ic('pin') + T('Shop on map') + '</a>' : '') +
       accTels(s).map(function (p, i, l) { return '<a class="lk" href="tel:' + esc(p) + '">' + ic('phone') + (l.length > 1 ? esc(p) : T('Call for access')) + '</a>'; }).join('') +
       phones(s).filter(function (p) { return accTels(s).indexOf(p) === -1; }).map(function (p) { return '<a class="lk" href="tel:' + esc(p) + '">' + ic('phone') + esc(p) + '</a>'; }).join('') +
-      (qrRead(s.qr) ? '<button class="lk" id="oQr">' + ic('qr') + T('Dock QR code') + '</button>' : '') +
+      '<span class="ct" id="oQrL"></span>' +
       (up.indexOf(ref) > 0 ? '<button class="lk" id="oNext">' + ic('order') + T('Do this next') + '</button>' : '') + '</div>' +
       (s.runNote ? '<div class="nt" style="margin-top:10px">' + T('Today') + ': ' + esc(s.runNote) + '</div>' : '') +
       (s.notes ? '<div class="nt" style="margin-top:8px">' + linky(s.notes) + '</div>' : '') +
@@ -1078,7 +1165,7 @@ function openStop(ref) {
       '<textarea class="fld" id="note" placeholder="' + T('Note about this delivery (optional)') + '"></textarea></div>' +
       '<div class="err" id="ferr"></div>' +
       '<button class="save" id="fsave">' + T('Save') + '</button></div>' +
-    '<div class="extra"><button class="lk" id="dnAdd">' + ic('plus') + T('Add a note') + '</button><button class="lk" id="gAdd">' + ic('sign') + T(dnotesOf(s).some(isGuide) ? 'Edit how to find it' : 'Add how to find it') + '</button></div>' +
+    '<div class="extra"><button class="lk" id="dnAdd">' + ic('plus') + T('Add a note') + '</button><button class="lk" id="gAdd">' + ic('sign') + T(dnotesOf(s).some(isGuide) ? 'Edit how to find it' : 'Add how to find it') + '</button><span class="ct" id="oQrA"></span></div>' +
     '<div class="box" id="dnForm" style="display:none"><div class="lbl">' + T('New note for every driver') + '</div>' +
       '<div class="dnt" id="dnType">' + DN_TYPES.filter(function (t) { return t !== DN_GUIDE; }).map(function (t) { return '<button data-t="' + t + '">' + DN_ICON[t] + ' ' + T(t) + '</button>'; }).join('') + '</div>' +
       '<textarea class="fld" id="dnText" placeholder="' + T('e.g. new address, dock 4 round the back, gate code 1234') + '"></textarea>' +
@@ -1093,7 +1180,7 @@ function openStop(ref) {
   $('sx').onclick = closeSheet;
   $('res').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; pick(b.getAttribute('data-r')); };
   $('fsave').onclick = saveStop;
-  if ($('oQr')) $('oQr').onclick = function () { showQr(ref); };
+  codePanel(ref);
   if ($('oNext')) $('oNext').onclick = function () { if (busyForm()) { toast(T('Save this delivery first.')); return; } doNext(ref); };
   if ($('recs')) $('recs').addEventListener('click', function (e) { var b = e.target.closest('[data-u]'); if (b) undoPod(ref, b.getAttribute('data-u'), b); });
   $('dnAdd').onclick = function () { $('gForm').style.display = 'none'; $('dnForm').style.display = 'block'; $('dnText').focus(); };
@@ -1491,7 +1578,7 @@ function sync() {
     }
     SYNC.busy = true;
     var it = ready[0];
-    run({ note: 'drvNote', guide: 'drvGuide', order: 'drvOrder' }[it.kind] || 'drvSave', it).then(function (r) {
+    run({ note: 'drvNote', guide: 'drvGuide', order: 'drvOrder', qr: 'drvQr' }[it.kind] || 'drvSave', it).then(function (r) {
       return qDel(it.uid).then(function () {
         SYNC.busy = false; SYNC.err = '';
         if (S.data && r && (r.note || r.notes)) {   // show it on every spot of that customer
@@ -1500,6 +1587,7 @@ function sync() {
           ls('drvList_' + S.data.date, JSON.stringify(S.data));
           if ($('dnList') && F && (F.ref === it.ref)) { $('dnList').innerHTML = dnHtml(o); $('gList').innerHTML = guideHtml(o); loadThumbs($('gList')); guideBtn(o); }
         }
+        if (S.data && S.data.date === it.date && r && r.code) { var cs = stopOf(it.ref); if (cs) { delete cs.qr; delete cs.qrd; delete cs.qra; Object.assign(cs, r.code); ls('drvList_' + S.data.date, JSON.stringify(S.data)); } }
         if (S.data && S.data.date === it.date && r && r.order) { S.data.orders = S.data.orders || {}; S.data.orders[r.order.v] = r.order; ls('drvList_' + S.data.date, JSON.stringify(S.data)); }
         if (S.data && S.data.date === it.date && r && r.pod) {
           var s = stopOf(it.ref); if (s) { s.pods = (s.pods || []).filter(function (p) { return p.uid !== r.pod.uid; }).concat([r.pod]); ls('drvList_' + S.data.date, JSON.stringify(S.data)); }
@@ -1509,10 +1597,11 @@ function sync() {
     }, function (e) {
       SYNC.busy = false;
       if (it.kind === 'order' && /isn't on your list any more/.test(e.message)) { qDel(it.uid).then(function () { render(); showQ(); toast(T(e.message)); sync(); }); return; }
-      if ((it.kind === 'guide' || it.kind === 'order') && !e.pin && navigator.onLine && !/network|connect|failed to fetch|load failed/i.test(e.message)) {   // must never hold up the deliveries behind it
+      if (it.kind === 'qr' && (/isn't on your list any more|couldn't be saved/.test(e.message) || !(it.date === TODAY || later(it.date)))) { qDel(it.uid).then(function () { render(); if (F) codePanel(F.ref); showQ(); toast(T(e.message)); sync(); }); return; }
+      if ((it.kind === 'guide' || it.kind === 'order' || it.kind === 'qr') && !e.pin && navigator.onLine && !/network|connect|failed to fetch|load failed/i.test(e.message)) {   // must never hold up the deliveries behind it
         it.hold = Date.now() + 120000;
-        if (!it.told) { it.told = 1; toast(/Unknown request/.test(e.message) ? T(it.kind === 'order' ? 'The new order is on this phone. The office gets it when the sheet is updated.' : 'The guide change is waiting for the office to update the sheet.') : T(e.message)); }
-        if (it.kind === 'order' && !QLIST.some(function (x) { return x.uid === it.uid; })) { sync(); return; }   // replaced by a newer one meanwhile
+        if (!it.told) { it.told = 1; toast(/Unknown request/.test(e.message) ? T(it.kind === 'qr' ? 'The dock code is on this phone. Other phones get it when the office updates the sheet.' : it.kind === 'order' ? 'The new order is on this phone. The office gets it when the sheet is updated.' : 'The guide change is waiting for the office to update the sheet.') : T(e.message)); }
+        if ((it.kind === 'order' || it.kind === 'qr') && !QLIST.some(function (x) { return x.uid === it.uid; })) { sync(); return; }   // replaced by a newer one meanwhile
         qPut(it).then(function () { showQ(); sync(); }); return;
       }
       if (e.pin) { SYNC.err = 'sign in to send'; showQ(); return; }
@@ -1716,7 +1805,7 @@ function mapCard() {
     (p ? podTag(p) + ' ' : s.ref === mapNext(R) ? '<span class="tag t-ok">' + T('Next stop') + '</span> ' : '') + (mapPt(s) === null ? T('Not on the map: address not found') : esc(ad)) + '</div></div>' +
     '<button class="ib" data-go="1" aria-label="' + T('Next stop') + '"' + (i < R.all.length - 1 ? '' : ' disabled') + '>' + ic('next') + '</button></div>' +
     '<div class="macts">' + (ad || s.park ? '<a class="act' + (up ? '' : ' pri') + '" target="_blank" href="' + goUrl(s) + '">' + ic('nav') + T('Directions') + '</a>' : '') +
-    (up ? '<button class="act pri" data-nx="1">' + ic('order') + T('Do this next') + '</button>' : '') + (ph ? '<a class="act sq" href="tel:' + esc(ph) + '" aria-label="' + T('Call') + '">' + ic('phone') + '</a>' : '') + (!p && !up && qrRead(s.qr) ? '<button class="act sq" data-mqr="1" aria-label="' + T('Dock QR code') + '">' + ic('qr') + '</button>' : '') + '<button class="act" data-open="1">' + T('Open') + '</button></div>';
+    (up ? '<button class="act pri" data-nx="1">' + ic('order') + T('Do this next') + '</button>' : '') + (ph ? '<a class="act sq" href="tel:' + esc(ph) + '" aria-label="' + T('Call') + '">' + ic('phone') + '</a>' : '') + (!p && !up && qrRead(codeOf(s).qr) ? '<button class="act sq" data-mqr="1" aria-label="' + T('Dock QR code') + '">' + ic('qr') + '</button>' : '') + '<button class="act" data-open="1">' + T('Open') + '</button></div>';
 }
 function mapMe() {
   var el = document.querySelector('.mme'); if (!MAP.on || !MAP.c || !LOC.pos) { if (el) el.remove(); return; }
@@ -1979,7 +2068,7 @@ document.addEventListener('visibilitychange', function () {
 });
 </script>
 <script>
-window.__drvVersion = "2026.12.30-2040";
+window.__drvVersion = "2026.12.30-2142";
 /* This page holds no secrets. The code after # in the driver's link (sheet id ~ driver key) stays on the phone. */
 (function () {
   if (window.top !== window) return;   // never inside someone else's page

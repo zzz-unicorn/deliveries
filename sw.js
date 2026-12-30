@@ -1,8 +1,8 @@
-// Page version 2026.12.30-2040
+// Page version 2026.12.30-2142
 // Keeps the driver page on the phone: opens from the phone's copy at once, and fetches any new version for next time.
 // Only this page's own files are kept. Runs, deliveries and photos never go through here.
 var NAME = 'driver-page';
-var FILES = ['./', 'manifest.json', 'icon-180.png', 'icon-192.png'];
+var FILES = ['./', 'manifest.json', 'icon-180.png', 'icon-192.png', 'read-qr.js'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(NAME).then(function (c) { return Promise.all(FILES.map(function (f) { return fetch(f, { cache: 'no-cache' }).then(function (r) { if (r.ok) return c.put(f, r); }).catch(function () {}); })); }).then(function () { return self.skipWaiting(); }));
 });
