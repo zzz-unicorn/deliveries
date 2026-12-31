@@ -56,7 +56,7 @@ header{position:sticky;top:0;z-index:5;background:var(--bar);-webkit-backdrop-fi
 [data-theme=dark] .seg button.on,[data-theme=dark] .lang button.on{background:#3a4456}
 .lang button{flex:1;padding:10px 18px;border-radius:999px;font-size:15px;font-weight:600;color:var(--mute);white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:6px}
 .lang button .i{width:17px;height:17px}
-body:has(#sheet.on) #upd{display:none!important}   /* never covers a delivery being filled in */
+body.insheet #upd{display:none!important}   /* never covers a delivery being filled in */
 .upd{position:fixed;left:14px;right:14px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:30;background:var(--btn);color:#fff;padding:14px;border-radius:16px;text-align:center;font-weight:700;font-size:15px;display:none;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .qbar{margin:6px 14px 0;padding:10px 14px;border-radius:14px;background:var(--warnbg);color:var(--warn);font-size:14px;display:none}
 .qbar.err{background:var(--badbg);color:var(--bad)}
@@ -136,7 +136,7 @@ nav.tabs button .i{width:24px;height:24px;margin:0 auto 3px}
 nav.tabs button.on{color:var(--acc)}
 .sheet{position:fixed;inset:0;z-index:20;background:var(--veil);display:none;align-items:flex-end}
 .sheet.on{display:flex}
-.panel{background:var(--bg);width:100%;max-height:94vh;overflow-y:auto;overscroll-behavior:contain;border-radius:26px 26px 0 0;padding:20px 14px calc(24px + env(safe-area-inset-bottom));animation:up .2s ease-out}
+.panel{background:var(--bg);width:100%;max-height:94vh;overflow-y:auto;overscroll-behavior:contain;border-radius:26px 26px 0 0;padding:20px 14px calc(24px + env(safe-area-inset-bottom));animation:up .12s ease-out}
 @keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
 .ph{display:flex;align-items:center;gap:10px}
 .ph h2{margin:0;font-size:22px;letter-spacing:-.02em;line-height:1.2;flex:1}
@@ -205,7 +205,7 @@ textarea.fld{min-height:64px;resize:none}
 .search{display:flex;gap:8px;padding:6px 14px 10px}
 .search input{flex:1;min-width:0;margin:0;background:var(--card)}
 .search button{background:var(--btn);color:#fff;border-radius:14px;padding:0 18px;font-weight:700}
-.hint{color:var(--mute);font-size:14px;padding:0 14px}
+.hint{color:var(--mute);font-size:14px;padding:0 14px}.fmore{text-align:center;padding:4px 0 6px}
 .toast{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:22px;font-size:15px;font-weight:600;z-index:50;display:none;width:max-content;max-width:92%;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .pin{position:fixed;inset:0;z-index:60;background:var(--bg);display:none;align-items:center;justify-content:center;padding:24px;overflow-y:auto}
 .pin.on{display:flex}
@@ -544,6 +544,8 @@ var ZH = {
   'no signal': '没有信号',
   'sign in to send': '请登录后发送',
   'Searching…': '正在查找…',
+  'Looking for newer and older ones…': '正在查找更多记录…',
+  'No signal – only what this phone has': '没有信号，只显示本机已有的记录',
   'No deliveries found for "{q}".': '没有找到“{q}”的送货记录。',
   'No deliveries found yet.': '还没有送货记录。',
   'Couldn\'t search: {e}': '无法查找：{e}',
@@ -659,6 +661,7 @@ function pruneLists(all) {
       if (k.indexOf('drvList_') !== 0) return;
       var d = dmy(k.slice(8)); if (all || !d || Date.now() - d.getTime() > 7 * 864e5) ls(k, null);
     });
+    var f = foundKept(), o = JSON.parse(ls('drvOver') || 'null'); ls('drvFound', all || !f.length ? null : JSON.stringify(f)); if (all || !o || o.day !== TODAY) ls('drvOver', null);
   } catch (e) {}
 }
 /* Phones often clear this app's own storage when it's closed (it runs inside Google's frame), so when it is opened
@@ -677,7 +680,7 @@ function needPin() {
   TOK = ''; ls('drvTok', null); toPage({ drv: 'clear' }); toPage({ drv: 'loc-stop' });
   if (typeof LOC !== 'undefined') { LOC.started = false; LOC.state = ''; }
   if ($('tabAdmin')) { $('tabAdmin').style.display = 'none'; ls('drvAdmin', null); }
-  pruneLists(true); mapForget();
+  pruneLists(true); mapForget(); picsForget(); picsAhead.had = {}; GOT = {}; $('found').innerHTML = $('aList').innerHTML = '';
   showWho();
   if ($('pin').classList.contains('on')) return;
   closeSheet();
@@ -739,6 +742,21 @@ function podTag(p) {
   return '<span class="tag t-bad">✗ ' + T('Not delivered') + w + '</span>';
 }
 
+/* Draws a list again, but only touches the rows that are different: quicker, and a button under a finger isn't swapped for a new one halfway a tap.
+   rows: [[key, html]], each html one element */
+function patch(box, rows) {
+  var was = box._rows || [], old = {}, out = [], fresh = [];
+  if (was.length && was[0].el.parentNode !== box) was = [];      // something else was written there
+  if (!was.length) box.textContent = '';
+  was.forEach(function (r) { old[r.k] = r; });
+  rows.forEach(function (x) { var r = old[x[0]]; if (r && r.h === x[1] && !r.on) r.on = true; else { r = { k: x[0], h: x[1] }; fresh.push(r); } out.push(r); });
+  var t = document.createElement('div'); t.innerHTML = fresh.map(function (r) { return r.h; }).join(''); var n = [].slice.call(t.children); fresh.forEach(function (r, i) { r.el = n[i]; });
+  was.forEach(function (r) { if (!r.on) r.el.remove(); });
+  var at = box.firstChild; out.forEach(function (r) { r.on = false; if (r.el === at) at = at.nextSibling; else box.insertBefore(r.el, at); });
+  box._rows = out;
+}
+function put(id, h) { var el = $(id); if (el._h !== h) el.innerHTML = el._h = h; }      // only for boxes nothing else writes to
+
 /* ---- the run list ---- */
 function vans() {
   var v = [];
@@ -746,35 +764,35 @@ function vans() {
   return v;
 }
 function render() {
-  $('dlabel').innerHTML = esc(niceShort(S.date)) + '<small>' + (S.date === TODAY ? T('Today') : S.date === addDays(TODAY, 1) ? T('Tomorrow') : S.date === addDays(TODAY, -1) ? T('Yesterday') : esc(S.date)) + '</small>';
+  put('dlabel', esc(niceShort(S.date)) + '<small>' + (S.date === TODAY ? T('Today') : S.date === addDays(TODAY, 1) ? T('Tomorrow') : S.date === addDays(TODAY, -1) ? T('Yesterday') : esc(S.date)) + '</small>');
   [].forEach.call(document.querySelectorAll('#seg button'), function (b) { b.classList.toggle('on', b.getAttribute('data-f') === S.filter); });
   if (!S.data) { mapRun(); return; }
   var vs = vans();
   if (vs.length && vs.indexOf(S.van) === -1) S.van = vs[0];
-  $('vans').innerHTML = vs.length < 2 ? '' : vs.map(function (v) {
+  put('vans', vs.length < 2 ? '' : vs.map(function (v) {
     var n = S.data.stops.filter(function (s) { return s.vehicle === v && kind(s).go === 1; }).length;
     return '<button class="van' + (v === S.van ? ' on' : '') + '" data-v="' + esc(v) + '">' + esc(v) + ' · ' + n + '</button>';
-  }).join('') || '';
+  }).join('') || '');
   mapRun();
   var stops = inOrder(S.van);
   var todo = stops.filter(function (s) { return kind(s).go === 1; });   // confirmed orders only
   var done = todo.filter(function (s) { var p = lastPod(s); return p && p.result !== 'Not delivered'; }).length;
   $('meter').style.width = (todo.length ? 100 * done / todo.length : 0) + '%';
   var unsure = stops.filter(function (s) { return kind(s).go === 2; }).length;
-  $('prog').innerHTML = stops.length ? (vs.length < 2 ? esc(S.van) + ' · ' : '') + T('<b>{a} of {b}</b> delivered', { a: done, b: todo.length }) + (unsure ? T(', {n} no answer', { n: unsure }) : '') : '';
+  put('prog', stops.length ? (vs.length < 2 ? esc(S.van) + ' · ' : '') + T('<b>{a} of {b}</b> delivered', { a: done, b: todo.length }) + (unsure ? T(', {n} no answer', { n: unsure }) : '') : '');
   var show = S.filter === 'all' ? stops : stops.filter(function (s) { return kind(s).go === 1 || lastPod(s); });
   if (!vs.length) { $('list').innerHTML = '<div class="empty">' + T('No runs on {d}.', { d: esc(nice(S.date)) }) + '</div>'; return; }
   if (!show.length) { $('list').innerHTML = '<div class="empty">' + T('No confirmed orders on this run yet.<br><br>Tap <b>All stops</b> to see everyone.') + '</div>'; return; }
   var nextRef = S.date === TODAY ? nextOf(show) : '';
   var od = orderOf(S.van), left = S.date === TODAY || later(S.date) ? restOf(S.van).length : 0, chg = left > 1 ? '<button class="ord" data-ord="1">' + ic('order') + T('Change order') + '</button>' : '';
-  $('list').innerHTML = (od ? '<div class="oby">' + (od.by ? T('Order changed by {n}', { n: esc(od.by) }) : T('Changed order')) + '</div>' : '') + (nextRef ? '' : chg) + show.map(function (s) {
+  patch($('list'), (od ? [['!by', '<div class="oby">' + (od.by ? T('Order changed by {n}', { n: esc(od.by) }) : T('Changed order')) + '</div>']] : []).concat(nextRef || !chg ? [] : [['!chg', chg]], show.map(function (s) {
     var k = kind(s), p = lastPod(s), quick = !p && k.go === 1 && S.date === TODAY, nx = s.ref === nextRef, over = p && p.result !== 'Not delivered', ph = nx ? accTels(s)[0] || phones(s)[0] : '';
     var cls = 'stop' + (nx ? ' next' : '') + (!k.go && !p ? ' no' : '') + (k.go === 2 ? ' unsure' : '') + (p ? (p.result === 'Handed over' ? ' done' : p.result === 'Left at premises' ? ' left' : ' fail') : '');
     var ad = [s.address, s.suburb].filter(Boolean).join(', ');
     var dn = dnotesOf(s), steps = dn.filter(isGuide).length;
     var note = [s.runNote, s.notes].concat(dn.filter(function (n) { return !isGuide(n); }).map(function (n) { return DN_ICON[n.type] + ' ' + n.text; })).filter(Boolean).join('\n');
     if (steps) note = '🧭 ' + T(steps === 1 ? 'How to find it: {n} step' : 'How to find it: {n} steps', { n: steps }) + (note ? '\n' + note : '');
-    return '<div role="button" tabindex="0" class="' + cls + '" data-ref="' + esc(s.ref) + '"><div class="st"><div class="seq">' + esc(s.seq || '–') + '</div><div class="sb"><div class="nm">' + esc(s.name) + '</div>' +
+    return [s.ref, '<div role="button" tabindex="0" class="' + cls + '" data-ref="' + esc(s.ref) + '"><div class="st"><div class="seq">' + esc(s.seq || '–') + '</div><div class="sb"><div class="nm">' + esc(s.name) + '</div>' +
       (ad && !over ? '<div class="ad">' + esc(ad) + '</div>' : '') + (nx ? parkLine(s) + accLine(s) : '') + (note && !over ? '<div class="nt">' + esc(note.length > 120 ? note.slice(0, 118) + '…' : note) + '</div>' : '') + (!nx && !p && k.go === 1 && codeAsk(s) ? '<div><button class="qrask" data-qradd="' + esc(s.ref) + '">' + ic('qr') + T('Add dock QR code') + '</button></div>' : '') + '</div>' +
       '<div class="rt">' + (p && holding(p.uid) ? '<button class="undoq" data-undo="' + esc(p.uid) + '">' + T('Undo') + '</button>' : p ? podTag(p) : k.go === 1 && S.filter !== 'all' ? '' : '<span class="tag t-' + k.c + '">' + T(k.t) + '</span>') +
       (quick && !nx ? '<button class="qd rd" data-q="' + esc(s.ref) + '" aria-label="' + T('Delivered') + '">' + ic('check') + '</button>' : '') + '</div></div>' +
@@ -782,8 +800,8 @@ function render() {
         (ph ? '<a class="act" href="tel:' + esc(ph) + '">' + ic('phone') + T('Call') + '</a>' : '') + '</div>' +
         (qrRead(codeOf(s).qr) ? '<button class="act qrb" data-qr="' + esc(s.ref) + '">' + ic('qr') + T('Dock QR code') + '</button>' : codeAsk(s) ? '<button class="act qrb ask" data-qradd="' + esc(s.ref) + '">' + ic('qr') + T('Add dock QR code') + '</button>' : '') +
         '<div class="acts" style="margin-top:8px"><button class="act lf" data-q="' + esc(s.ref) + '">' + ic('cam') + T('Left there') + '</button>' +
-        '<button class="act go qd" data-q="' + esc(s.ref) + '">' + ic('check') + T('Delivered') + '</button></div>' + chg : '') + '</div>';
-  }).join('');
+        '<button class="act go qd" data-q="' + esc(s.ref) + '">' + ic('check') + T('Delivered') + '</button></div>' + chg : '') + '</div>'];
+  })));
   var at = S.date + '|' + S.van;
   if (nextRef && render.at !== at) { if (document.querySelector('.stop.done,.stop.left,.stop.fail')) toNext(); render.at = at; }   // part-way through a run: open at the next stop
 }
@@ -882,8 +900,10 @@ function load(quiet) {
     if (!S.data) $('list').innerHTML = '<div class="empty"><span class="spin"></span> ' + T('Loading the runs…') + '</div>';
     render();
   }
-  var want = S.date;
+  var want = S.date, asked = Date.now(), me = TOK;
   return run('drvList', want).then(function (d) {
+    if (me !== TOK) return true;      // signed out meanwhile: nothing is kept
+    SENT.forEach(function (x) { if (x.at > asked && x.date === d.date) d.stops.forEach(function (s) { if (s.ref === x.ref && !(s.pods || []).some(function (p) { return p.uid === x.pod.uid; })) s.pods = (s.pods || []).concat([x.pod]); }); });
     if (d.today && d.today !== TODAY) {   // a new day (or the phone's date is wrong): the sheet's date counts
       var wasToday = S.date === TODAY; TODAY = d.today;
       if (wasToday && want === S.date && S.date !== TODAY) { S.date = TODAY; load(true); return true; }
@@ -892,17 +912,23 @@ function load(quiet) {
     S.data = d; ls('drvList_' + want, JSON.stringify(d));
     setMe(d.me); locStart();
     render(); mapWarm();
-    if (window.__drvCall && !load.ahead && want === TODAY) {   // fetch tomorrow quietly too, so › shows it straight away
-      load.ahead = true;
-      var tom = addDays(TODAY, 1);
-      setTimeout(function () { if (TOK) run('drvList', tom).then(function (x) { ls('drvList_' + tom, JSON.stringify(x)); }, function () {}); }, 1500);
-    }
+    GOT[want] = Date.now(); daysAhead(); picsAhead();
     return true;
   }, function (e) {
     if (!quiet) toast(S.data ? T('No signal – showing the list from earlier') : T('Couldn\'t load: {e}', { e: T(e.message) }));
     if (!S.data) $('list').innerHTML = '<div class="empty">' + T('Couldn\'t load the runs.') + '<br>' + esc(T(e.message)) + '<br><br><button class="lk" onclick="load()">' + T('Try again') + '</button></div>';
     return false;
   });
+}
+/* The days beside the one on screen are fetched quietly too, one after the other, so ‹ and › show them straight away */
+var GOT = {};   // day -> when its list last came from the sheet
+function daysAhead() {
+  if (!window.__drvCall || daysAhead.t || !TOK) return;
+  var d = [1, -1, 2].map(function (n) { return addDays(S.date, n); }).filter(function (x) { return !(Date.now() - GOT[x] < 36e5); })[0]; if (!d) return;
+  daysAhead.t = setTimeout(function () {
+    var me = TOK; if (!me || document.hidden || SYNC.busy) { daysAhead.t = 0; return; }      // looked at again after the next load
+    run('drvList', d).then(function (x) { daysAhead.t = 0; if (me !== TOK) return; GOT[d] = Date.now(); if (S.date !== d) ls('drvList_' + d, JSON.stringify(x)); daysAhead(); }, function () { daysAhead.t = 0; });
+  }, 900);
 }
 $('prev').onclick = function () { S.date = addDays(S.date, -1); load(); };
 $('next').onclick = function () { S.date = addDays(S.date, 1); load(); };
@@ -935,7 +961,7 @@ function holding(uid) { var now = Date.now(); return QLIST.filter(function (x) {
 function quickUndo(uid) {
   var it = holding(uid); if (!it) { render(); return; }
   if (it.hold - Date.now() > HOLD_MS - 600) return;   // the second half of a double tap on Delivered
-  qDel(uid).then(function () { render(); toast(T('Undone')); });
+  qDel(uid); render(); toast(T('Undone'));
 }
 function quickDone(ref) {
   var s = stopOf(ref); if (!s || Date.now() - (quickDone.at || 0) < 500) return;   // a double tap must not mark the next stop too
@@ -943,16 +969,15 @@ function quickDone(ref) {
   quickDone.at = Date.now();
   var it = { uid: 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), ref: ref, date: S.date, result: 'Handed over', by: '', note: '',
     at: Date.now(), driver: driver(), photos: [], name: s.name, vehicle: s.vehicle, hold: Date.now() + HOLD_MS };
-  qPut(it).then(function () {
-    render(); nextStop(ref);
-    setTimeout(render, HOLD_MS + 50);   // Undo makes way for the time
-    clearTimeout(SYNC.timer); SYNC.timer = setTimeout(sync, HOLD_MS + 300);
-  });
+  var kept = qPut(it); render(); nextStop(ref);      // on screen at once, while it's being written to the phone
+  setTimeout(render, HOLD_MS + 50);   // Undo makes way for the time
+  kept.then(function () { clearTimeout(SYNC.timer); SYNC.timer = setTimeout(sync, HOLD_MS + 300); picsAhead(); });
 }
 
 /* ---- one stop ---- */
 var F = null;   // the form being filled in
 function stopOf(ref) { return S.data && S.data.stops.filter(function (s) { return s.ref === ref; })[0]; }
+new MutationObserver(function () { document.body.classList.toggle('insheet', $('sheet').classList.contains('on')); }).observe($('sheet'), { attributes: true, attributeFilter: ['class'] });
 function closeSheet() { var o = O; $('sheet').classList.remove('on'); F = null; O = null; G = { steps: [] }; if (o) mapRun(); }
 $('sheet').onclick = function (e) { if (e.target === $('sheet') && !G.steps.length && !G.edit && !(O && O.rest.join() !== O.was)) closeSheet(); };   // a slip beside the form must not lose the steps being written
 /* Where Directions goes: the parking spot (a Google Maps link, "lat, lng" or a street address) if the office set one, else the shop */
@@ -1478,13 +1503,8 @@ function saveStop() {
   F.busy = true; $('fsave').disabled = true;
   var it = { uid: 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), ref: F.ref, date: S.date, result: F.result, by: by, note: note,
     at: Date.now(), driver: driver(), photos: F.photos.slice(), name: s ? s.name : '', vehicle: s ? s.vehicle : '' };
-  qPut(it).then(function () {
-    closeSheet();
-    render();
-    toast(it.photos.length ? T('Saved – uploading the photo…') : T('Saved'));
-    sync();
-    nextStop(it.ref);
-  });
+  var kept = qPut(it); closeSheet(); render(); nextStop(it.ref);
+  kept.then(function () { toast(it.photos.length ? T('Saved – uploading the photo…') : T('Saved')); sync(); });      // only said once it's really on the phone
 }
 function nextStop(ref) {   // scroll to the next stop still to do
   if (document.querySelector('.stop.next')) { toNext(); return; }
@@ -1496,15 +1516,47 @@ function nextStop(ref) {   // scroll to the next stop still to do
 /* ---- photos from the sheet ---- */
 var PCACHE = {};
 var PWAIT = {};   // photos on their way, so a redraw doesn't ask twice
+/* Photos that were fetched once stay on the phone (at most 7 days and 200 photos; picsForget at sign-out), so they open at once the next time */
+var PICDB = null;
+function picDb() {
+  if (!PICDB) PICDB = new Promise(function (ok) {
+    try {
+      var q = indexedDB.open('drvPics', 1); setTimeout(function () { ok(null); }, 1500);
+      q.onupgradeneeded = function () { q.result.createObjectStore('p').createIndex('at', 'at'); }; q.onerror = function () { ok(null); };
+      q.onsuccess = function () { ok(q.result);
+        try { var n = 0; q.result.transaction('p', 'readwrite').objectStore('p').index('at').openKeyCursor(null, 'prev').onsuccess = function () { var c = this.result; if (!c) return; if (++n > 200 || !(Date.now() - c.key < 7 * 864e5)) this.source.objectStore.delete(c.primaryKey); c.continue(); }; } catch (e) {} };
+    } catch (e) { ok(null); }
+  });
+  return PICDB;
+}
+function picsForget() { PCACHE = {}; PWAIT = {}; picDb().then(function (d) { try { if (d) d.transaction('p', 'readwrite').objectStore('p').clear(); } catch (e) {} }); }
 function photo(id) {
   if (PCACHE[id]) return Promise.resolve(PCACHE[id]);
-  return PWAIT[id] = PWAIT[id] || run('drvPhoto', id).then(function (u) { delete PWAIT[id]; PCACHE[id] = u; return u; }, function (e) { delete PWAIT[id]; throw e; });
+  var me = TOK, on = PWAIT;
+  return on[id] = on[id] || picDb().then(function (d) {
+    return d && new Promise(function (ok) { try { var q = d.transaction('p').objectStore('p').get(id); q.onsuccess = function () { ok(q.result && q.result.u); }; q.onerror = function () { ok(null); }; } catch (e) { ok(null); } });
+  }).then(function (kept) {
+    return kept || run('drvPhoto', id).then(function (u) {
+      if (me && me === TOK) picDb().then(function (d) { try { if (d && me === TOK) d.transaction('p', 'readwrite').objectStore('p').put({ at: Date.now(), u: u }, id); } catch (e) {} });
+      return u;
+    });
+  }).then(function (u) { delete on[id]; if (me === TOK) PCACHE[id] = u; return u; }, function (e) { delete on[id]; throw e; });
 }
+/* "How to find it" photos of the next few stops, one at a time while nothing else is being sent: they're there when the driver is */
+function picsAhead() {
+  if (picsAhead.t || !TOK || S.date !== TODAY || !S.data || !navigator.onLine || (navigator.connection && navigator.connection.saveData)) return;
+  var id = restOf(S.van).slice(0, 5).map(stopOf).reduce(function (l, s) { return l.concat.apply(l, dnotesOf(s).filter(isGuide).map(function (n) { return n.photos || []; })); }, []).filter(function (x) { return !PCACHE[x] && !picsAhead.had[x]; })[0]; if (!id) return;
+  picsAhead.t = setTimeout(function () {
+    if (SYNC.busy || document.hidden || !TOK) { picsAhead.t = 0; return; }
+    picsAhead.had[id] = 1; var end = function () { picsAhead.t = 0; picsAhead(); }; photo(id).then(end, end);
+  }, 1500);
+}
+picsAhead.had = {};
 function loadThumbs(root) {
   [].forEach.call(root.querySelectorAll('.thumbs button'), function (b) {
     var id = b.getAttribute('data-pid');
     b.onclick = function () { showBig(b); };
-    if (!id) return;
+    if (!id || b.firstChild && b.firstChild.tagName === 'IMG') return;      // already there
     if (PCACHE[id]) { b.innerHTML = '<img src="' + PCACHE[id] + '">'; return; }
     b.innerHTML = '<span class="spin"></span>';
     photo(id).then(function (u) { b.innerHTML = '<img src="' + u + '">'; }, function () { b.textContent = T('No photo'); });
@@ -1552,13 +1604,23 @@ function tx(mode, fn) {
     return new Promise(function (res) { var t = d.transaction('q', mode), st = t.objectStore('q'), out = fn(st); t.oncomplete = function () { res(out && out.result !== undefined ? out.result : out); }; t.onerror = function () { res(null); }; });
   });
 }
-function qPut(it) { MEMQ[it.uid] = it; return tx('readwrite', function (st) { if (st) st.put(it); }).then(qLoad); }
-function qDel(uid) { delete MEMQ[uid]; return tx('readwrite', function (st) { if (st) st.delete(uid); }).then(qLoad); }
+/* QLIST changes at once, so the screen can follow straight away; the promise is for when it's on the phone itself. */
+var QGONE = {};   // sent or taken back: must not come back from a read that was already on its way
+function qSet(l) { QLIST = l.sort(function (a, b) { return a.at - b.at; }); }
+function qPut(it) { MEMQ[it.uid] = it; delete QGONE[it.uid]; qSet(QLIST.filter(function (x) { return x.uid !== it.uid; }).concat([it])); return tx('readwrite', function (st) { if (st) st.put(it); }).then(function () { return QLIST; }); }
+function qDel(uid) { delete MEMQ[uid]; QGONE[uid] = 1; qSet(QLIST.filter(function (x) { return x.uid !== uid; })); return tx('readwrite', function (st) { if (st) st.delete(uid); }).then(function () { return QLIST; }); }
+/* What's waiting on the phone. The things themselves (with their photos) are only read when this page doesn't have them yet, such as at the start */
 function qLoad() {
-  return tx('readonly', function (st) { return st ? st.getAll() : null; }).then(function (all) {
-    var m = {}; (all || []).forEach(function (x) { m[x.uid] = x; }); Object.keys(MEMQ).forEach(function (k) { m[k] = MEMQ[k]; });
-    QLIST = Object.keys(m).map(function (k) { return m[k]; }).sort(function (a, b) { return a.at - b.at; });
-    return QLIST;
+  return tx('readonly', function (st) { return st ? st.getAllKeys ? st.getAllKeys() : st.getAll() : null; }).then(function (keys) {
+    if (!keys) return QLIST;
+    var on = {}, have = {}; keys.forEach(function (k) { on[k && k.uid || k] = 1; }); QLIST.forEach(function (x) { have[x.uid] = 1; });
+    var gone = QLIST.some(function (x) { return !on[x.uid] && !MEMQ[x.uid]; });      // sent by another window
+    if (gone) qSet(QLIST.filter(function (x) { return on[x.uid] || MEMQ[x.uid]; }));
+    if (Object.keys(on).every(function (k) { return have[k] || QGONE[k]; })) return QLIST;
+    return tx('readonly', function (st) { return st ? st.getAll() : null; }).then(function (all) {
+      var m = {}; (all || []).forEach(function (x) { if (!QGONE[x.uid]) m[x.uid] = x; }); QLIST.forEach(function (x) { if (MEMQ[x.uid] || m[x.uid]) m[x.uid] = x; });
+      qSet(Object.keys(m).map(function (k) { return m[k]; })); return QLIST;
+    });
   });
 }
 function pendingFor(ref) {
@@ -1575,6 +1637,7 @@ function showQ() {
   el.style.display = 'block'; el.className = 'qbar' + (SYNC.err ? ' err' : '');
   el.innerHTML = '⏳ ' + T(n === 1 ? '{n} thing saved on this phone, ' : '{n} things saved on this phone, ', { n: n }) + (SYNC.err ? T('not sent yet ({e}). Will keep trying.', { e: esc(T(SYNC.err)) }) : T('uploading…')) + ' <b>' + T('Don\'t delete this app.') + '</b>';
 }
+var SENT = [];   // the last deliveries the sheet took: a list that was already on its way doesn't have them yet
 function sync() {
   if (SYNC.busy) return;
   clearTimeout(SYNC.timer);
@@ -1588,8 +1651,8 @@ function sync() {
     SYNC.busy = true;
     var it = ready[0];
     run({ note: 'drvNote', guide: 'drvGuide', order: 'drvOrder', qr: 'drvQr' }[it.kind] || 'drvSave', it).then(function (r) {
-      return qDel(it.uid).then(function () {
-        SYNC.busy = false; SYNC.err = '';
+      qDel(it.uid); SYNC.busy = false; SYNC.err = '';      // off the waiting list and onto the stop in one go, so the stop never looks undone in between
+      {
         if (S.data && r && (r.note || r.notes)) {   // show it on every spot of that customer
           var o = stopOf(it.ref);
           S.data.stops.forEach(function (y) { if (y.ref === it.ref || (o && o.id && y.id === o.id)) y.dnotes = r.notes || (y.dnotes || []).filter(function (n) { return n.uid !== r.note.uid; }).concat([r.note]); });
@@ -1600,9 +1663,10 @@ function sync() {
         if (S.data && S.data.date === it.date && r && r.order) { S.data.orders = S.data.orders || {}; S.data.orders[r.order.v] = r.order; ls('drvList_' + S.data.date, JSON.stringify(S.data)); }
         if (S.data && S.data.date === it.date && r && r.pod) {
           var s = stopOf(it.ref); if (s) { s.pods = (s.pods || []).filter(function (p) { return p.uid !== r.pod.uid; }).concat([r.pod]); ls('drvList_' + S.data.date, JSON.stringify(S.data)); }
+          SENT.push({ at: Date.now(), date: it.date, ref: it.ref, pod: r.pod }); if (SENT.length > 40) SENT.shift();
         }
         render(); showQ(); sync();
-      });
+      }
     }, function (e) {
       SYNC.busy = false;
       if (it.kind === 'order' && /isn't on your list any more/.test(e.message)) { qDel(it.uid).then(function () { render(); showQ(); toast(T(e.message)); sync(); }); return; }
@@ -1623,17 +1687,40 @@ function sync() {
 window.addEventListener('online', function () { sync(); load(true); });
 
 /* ---- find a delivery ---- */
+/* What this phone already has shows at once: the last answer for the same words, else the deliveries on the lists it keeps. The sheet's answer (all deliveries) takes its place. */
+function foundKept() { var k = null; try { k = JSON.parse(ls('drvFound') || 'null'); } catch (e) {} return (k || []).filter(function (x) { return Date.now() - x[2] < 7 * 864e5; }); }      // [[words, answer, when]], the latest first
+function findHere(q) {
+  q = q.toLowerCase().replace(/^#/, ''); var out = [], dm = q.match(/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?$/), day = function (d) { return d.slice(6) + d.slice(3, 5) + d.slice(0, 2); };
+  try { Object.keys(localStorage).forEach(function (k) {
+    if (k.indexOf('drvList_') !== 0) return; var l = JSON.parse(ls(k)), pd = l.date.split('/');
+    if (dm && !(+pd[0] === +dm[1] && +pd[1] === +dm[2] && (!dm[3] || pd[2].slice(-dm[3].length) === dm[3]))) return;
+    l.stops.forEach(function (s) { (s.pods || []).forEach(function (p) {
+      var o = { date: l.date, vehicle: p.vehicle || s.vehicle, id: p.id || s.id, name: p.name || s.name, address: p.address || [s.address, s.suburb].filter(Boolean).join(', '), result: p.result, time: p.time, driver: p.driver, by: p.by, note: p.note, uid: p.uid, photos: p.photos || [] };
+      if (!q || dm || [o.name, o.id, o.address, o.driver, o.by, o.note, o.vehicle].some(function (x) { return String(x || '').toLowerCase().indexOf(q) !== -1; })) out.push(o);
+    }); });
+  }); } catch (e) {}
+  return out.sort(function (a, b) { var x = day(a.date) + String(a.time).slice(-5), y = day(b.date) + String(b.time).slice(-5); return x < y ? 1 : x > y ? -1 : 0; }).slice(0, 60);
+}
+function drawFound(rows, q, more) {
+  patch($('found'), (more ? [['!', more]] : []).concat(rows.length ? rows.map(function (p, i) {
+    return [p.uid || 'i' + i, '<div class="box"><div style="display:flex;gap:8px;align-items:flex-start"><div style="flex:1"><div class="nm">' + esc(p.name) + (p.id ? ' <span style="color:var(--mute);font-weight:400">#' + esc(p.id) + '</span>' : '') + '</div>' +
+      '<div class="ad">' + esc(nice(p.date)) + ' · ' + esc(p.vehicle) + (p.address ? ' · ' + esc(p.address) : '') + '</div></div></div>' + podHtml(p) + '</div>'];
+  }) : more ? [] : [['!no', '<div class="empty">' + (q ? T('No deliveries found for "{q}".', { q: esc(q) }) : T('No deliveries found yet.')) + '</div>']]));
+  loadThumbs($('found'));
+}
 function find() {
-  var q = $('q').value.trim();
-  $('found').innerHTML = '<div class="empty"><span class="spin"></span> ' + T('Searching…') + '</div>';
+  var q = $('q').value.trim(), key = q.toLowerCase(), n = find.n = (find.n || 0) + 1, me = TOK, had = foundKept().filter(function (x) { return x[0] === key; })[0], here = had ? had[1] : findHere(q);
+  if (here.length) drawFound(here, q, '<div class="hint fmore"><span class="spin"></span> ' + T('Looking for newer and older ones…') + '</div>');
+  else $('found').innerHTML = '<div class="empty"><span class="spin"></span> ' + T('Searching…') + '</div>';
   run('drvFind', q).then(function (rows) {
-    if (!rows.length) { $('found').innerHTML = '<div class="empty">' + (q ? T('No deliveries found for "{q}".', { q: esc(q) }) : T('No deliveries found yet.')) + '</div>'; return; }
-    $('found').innerHTML = rows.map(function (p) {
-      return '<div class="box"><div style="display:flex;gap:8px;align-items:flex-start"><div style="flex:1"><div class="nm">' + esc(p.name) + (p.id ? ' <span style="color:var(--mute);font-weight:400">#' + esc(p.id) + '</span>' : '') + '</div>' +
-        '<div class="ad">' + esc(nice(p.date)) + ' · ' + esc(p.vehicle) + (p.address ? ' · ' + esc(p.address) : '') + '</div></div></div>' + podHtml(p) + '</div>';
-    }).join('');
-    loadThumbs($('found'));
-  }, function (e) { $('found').innerHTML = '<div class="empty">' + T('Couldn\'t search: {e}', { e: esc(T(e.message)) }) + '</div>'; });
+    if (me !== TOK) return;      // signed out meanwhile
+    ls('drvFound', JSON.stringify([[key, rows, Date.now()]].concat(foundKept().filter(function (x) { return x[0] !== key; })).slice(0, 8)));
+    if (n === find.n) drawFound(rows, q);
+  }, function (e) {
+    if (n !== find.n || me !== TOK) return;
+    if (here.length && !e.pin) drawFound(here, q, '<div class="hint fmore">' + T('No signal – only what this phone has') + '</div>');
+    else $('found').innerHTML = '<div class="empty">' + T('Couldn\'t search: {e}', { e: esc(T(e.message)) }) + '</div>';
+  });
 }
 $('go').onclick = find;
 $('q').onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); $('q').blur(); find(); } };
@@ -1975,7 +2062,8 @@ function setMe(me) {
   if (!me) return;
   if (me.name && me.name !== ls('drvName')) { ls('drvName', me.name); showWho(); }
   ls('drvAdmin', me.admin ? '1' : null);
-  $('tabAdmin').style.display = me.admin ? '' : 'none';
+  $('tabAdmin').style.display = me.admin ? '' : 'none'; if (!me.admin) ls('drvOver', null);
+  else if (!setMe.ahead && !ADMIN.open) { setMe.ahead = 1; setTimeout(function () { if (TOK && !ADMIN.open && !document.hidden) overview(); }, 4000); }      // there when the Drivers tab is opened
 }
 function ago(ms) {
   var m = Math.round(ms / 60000);
@@ -1986,11 +2074,17 @@ function ago(ms) {
 function overview() {
   if (ADMIN.busy) return; ADMIN.busy = true;
   $('aRefresh').classList.add('busy');
-  if (!$('aList').innerHTML) $('aList').innerHTML = '<div class="empty"><span class="spin"></span> ' + T('Loading…') + '</div>';
+  var me = TOK, k = null; try { k = JSON.parse(ls('drvOver') || 'null'); } catch (e) {}
+  if (k && k.day === TODAY) drawOver(k.o, Date.now() - k.at);      // how it was last time, with its age, until the sheet answers
+  else if (!$('aList').innerHTML) $('aList').innerHTML = '<div class="empty"><span class="spin"></span> ' + T('Loading…') + '</div>';
   run('drvOverview').then(function (o) {
-    ADMIN.busy = false; $('aRefresh').classList.remove('busy');
+    ADMIN.busy = false; $('aRefresh').classList.remove('busy'); if (me !== TOK) return;
+    ls('drvOver', JSON.stringify({ day: TODAY, at: Date.now(), o: o })); drawOver(o, 0);
+  }, function (e) { ADMIN.busy = false; $('aRefresh').classList.remove('busy'); if (e.pin) return; if (k && k.day === TODAY) toast(T('No signal – showing the list from earlier')); else $('aList').innerHTML = '<div class="empty">' + T('Couldn\'t load: {e}', { e: esc(T(e.message)) }) + '</div>'; });
+}
+function drawOver(o, old) {
     $('aList').innerHTML = o.drivers.length ? o.drivers.map(function (d) {
-      var l = d.loc, age = l ? o.now - l.at : 0, cls = !l ? 'd-off' : age < 5 * 60000 ? 'd-on' : age < 60 * 60000 ? 'd-mid' : 'd-off';
+      var l = d.loc, age = l ? o.now - l.at + old : 0, cls = !l ? 'd-off' : age < 5 * 60000 ? 'd-on' : age < 60 * 60000 ? 'd-mid' : 'd-off';
       var where = l ? '<a class="lk" target="_blank" href="https://www.google.com/maps/search/?api=1&query=' + l.lat + ',' + l.lng + '">' + ic('pin') + T('Map') + '</a> <span style="color:var(--mute);font-size:14px">' + ago(age) + (l.acc ? ' · ' + T('within {n} m', { n: l.acc }) : '') + '</span>' :
         '<span style="color:var(--mute);font-size:14px">' + T('No location yet') + '</span>';
       return '<div class="box"><div style="display:flex;align-items:center;gap:8px"><div class="nm" style="flex:1"><span class="dot ' + cls + '"></span>' + esc(d.name) + (d.admin ? ' <span class="tag t-grey">' + T('admin') + '</span>' : '') + '</div></div>' +
@@ -1999,7 +2093,6 @@ function overview() {
         '<div style="margin-top:8px;font-size:14px">' + (d.ordered !== null ? T('<b>{a}</b> of {b} delivered today', { a: d.delivered, b: d.ordered }) : T('<b>{a}</b> delivered today', { a: d.delivered })) + (d.notDelivered ? ' · <span style="color:var(--bad)">' + T('{n} not delivered', { n: d.notDelivered }) + '</span>' : '') +
         (d.last ? '<br><span style="color:var(--mute)">' + T('Last: ') + esc(d.last.time) + ' ' + esc(d.last.name) + ' (' + esc(T(d.last.result)) + ')</span>' : '') + '</div></div>';
     }).join('') : '<div class="empty">' + T('No drivers on the Drivers tab.') + '</div>';
-  }, function (e) { ADMIN.busy = false; $('aRefresh').classList.remove('busy'); if (!e.pin) $('aList').innerHTML = '<div class="empty">' + T('Couldn\'t load: {e}', { e: esc(T(e.message)) }) + '</div>'; });
 }
 $('aRefresh').onclick = overview;
 setInterval(function () { if (ADMIN.open && !document.hidden) overview(); }, 60000);
@@ -2114,13 +2207,13 @@ document.addEventListener('visibilitychange', function () {
   if (document.hidden) return;
   if (window.__drvToday && !$('sheet').classList.contains('on') && !$('pin').classList.contains('on')) {   // left open overnight: go to the new day
     var t = window.__drvToday();
-    if (t !== TODAY) { if (S.date === TODAY) S.date = t; TODAY = t; load.ahead = false; }
+    if (t !== TODAY) { if (S.date === TODAY) S.date = t; TODAY = t; GOT = {}; }
   }
   load(true); sync();
 });
 </script>
 <script>
-window.__drvVersion = "2026.12.31-1157";
+window.__drvVersion = "2026.12.31-2015";
 /* This page holds no secrets. The code after # in the driver's link (sheet id ~ driver key) stays on the phone. */
 (function () {
   if (window.top !== window) return;   // never inside someone else's page
