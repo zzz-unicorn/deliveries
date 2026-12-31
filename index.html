@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Deliveries</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' data: blob: https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' data: blob: https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; frame-src 'self'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#111827">
@@ -231,6 +231,8 @@ body.mapon #vMap{flex:1;min-height:0;display:flex;flex-direction:column}
 body.mapon #qbar{display:none!important}   /* said on the map itself, so the map keeps its size */
 #mMap{flex:1;min-height:0;position:relative;overflow:hidden;background:#e8eaed;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #mPics,#mLines,#mPins{position:absolute;inset:0}
+#mPics{isolation:isolate}
+#mSyd{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:4;background:var(--bg)}#mSyd[hidden],#mKind[hidden]{display:none}#mKind{display:block;margin-top:8px;pointer-events:auto;font-weight:600}body.ordering #mKind{display:none}
 #mPics img{position:absolute;display:block;max-width:none;pointer-events:none}
 #mLines{width:100%;height:100%;pointer-events:none}
 .mp{position:absolute;transform:translate(-50%,-50%);min-width:32px;height:32px;padding:0 7px;border:2px solid #fff;border-radius:16px;background:#1a3fd6;color:#fff;font-weight:700;font-size:14px;line-height:27px;text-align:center;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.35)}
@@ -288,7 +290,8 @@ body.mapon.ordering .panel{height:100%;max-height:none;border-radius:0;border-to
     <div class="seg" id="seg"><button data-f="run" class="on" data-i18n="Orders">Orders</button><button data-f="all" data-i18n="All stops">All stops</button></div></div>
   <main id="list"><div class="empty"><span class="spin"></span> <bdi data-i18n="Loading the runs…">Loading the runs…</bdi></div></main>
   <div id="vMap"><div id="mMap"><div id="mPics"></div><svg id="mLines" aria-hidden="true"></svg><div id="mPins"></div>
-    <div class="mover"><div class="mrow"><div class="mchip" id="mSum"></div><button class="mchip" id="mChg"></button></div><div class="mchip" id="mMsg"></div></div>
+    <iframe id="mSyd" title="Sydney map" hidden></iframe>
+    <div class="mover"><div class="mrow"><div class="mchip" id="mSum"></div><button class="mchip" id="mChg"></button></div><button class="mchip" id="mKind" hidden></button><div class="mchip" id="mMsg"></div></div>
     <div class="mbtn"><button id="mFit"><svg class="i" aria-hidden="true"><use href="#i-fit"/></svg></button><button id="mMe"><svg class="i" aria-hidden="true"><use href="#i-me"/></svg></button></div></div>
     <div id="mCard"></div></div>
 </div>
@@ -590,6 +593,12 @@ var ZH = {
   'same time': '时间相同',
   'All done ✓': '全部完成 ✓',
   'Finding the stops…': '正在查找站点…',
+  'Loading the map…': '正在加载地图…',
+  'Try the Sydney map': '试用悉尼地图', 'Back to Google map': '返回谷歌地图', 'Save the Sydney map on this device?': '把悉尼地图保存到这台设备？', 'Save the map': '保存地图', 'Try again': '重试',
+  '{n} MB, once only. Best on Wi-Fi. After that the map opens without waiting, also without signal.': '{n} MB，只需一次，建议使用 Wi-Fi。之后打开地图无需等待，没有信号也能用。',
+  'Saving the Sydney map…': '正在保存悉尼地图…', '{a} of {b} MB': '{a} / {b} MB', 'The Sydney map couldn’t be saved.': '悉尼地图未能保存。', 'There isn’t enough free space on this device.': '这台设备的存储空间不足。',
+  'Check the connection and try again. It carries on with what’s missing.': '请检查网络后重试，会接着下载剩下的部分。', 'This phone is too old for the Sydney map.': '这台手机太旧，无法使用悉尼地图。',
+  '{n} pins are only rough': '{n} 个位置只是大概','1 pin is only rough': '1 个位置只是大概', 'Rough pin: check the address': '位置只是大概，请核对地址',
   'Open': '打开',
   'Previous stop': '上一站',
   'Next stop': '下一站',
@@ -1646,7 +1655,7 @@ document.querySelector('nav.tabs').onclick = function (e) {
    Numbers are the office's, as on the list. The line shows the driver's order: what's done in grey, what's left in blue.
    Google's rules: these places may only be drawn on Google's own map, with its logo at the bottom in view. So nothing is ever put over the bottom of the map.
    Places and roads are kept in localStorage, pictures in IndexedDB, for a day; mapForget clears them at sign-out. */
-var MAP = { on: false, sel: '', at: '', c: null, z: 11, fit: true, pics: [], groups: [], pic: {}, wait: {}, bad: {}, asking: false, err: '', noPic: false, timer: 0, ask: 0, tok: 0, kept: null, db: null }, MDAY = 864e5;
+var MAP = { on: false, sel: '', at: '', c: null, z: 11, fit: true, pics: [], groups: [], pic: {}, wait: {}, bad: {}, asking: false, err: '', noPic: false, loading: false, timer: 0, ask: 0, tok: 0, kept: null, db: null }, MDAY = 864e5;
 function mapKept() {
   if (MAP.kept) return MAP.kept;
   var k = null, now = Date.now(); try { k = JSON.parse(ls('drvMapKept') || 'null'); } catch (e) {}
@@ -1657,6 +1666,7 @@ function mapKept() {
 }
 function mapForget() {
   if (!MAP) return;
+  ls('drvStart', null); if (SYD.win()) SYD.win().forget();
   ls('drvMapKept', null); MAP.kept = null; MAP.pic = {}; MAP.bad = {}; MAP.tok++;
   mapDb().then(function (d) { try { if (d) d.transaction('pics', 'readwrite').objectStore('pics').clear(); } catch (e) {} });
 }
@@ -1684,7 +1694,7 @@ function mapPt(s) { var p = mapKept().p[[s.address, s.suburb, s.park].map(functi
 /* The way through these stops, from and back to the start: { pts, at: how many of its stretches are done, legs, min, km (what's left), ready } */
 function mapWay(R) {
   var k = mapKept(), dep = k.d && k.d[1], has = function (s) { return !!mapPt(s); }, done = R.done.filter(has), rest = R.rest.filter(has);
-  var p = [dep].concat(done.concat(rest).map(mapPt), [dep]).filter(Boolean), at = done.length ? done.length - (dep ? 0 : 1) : 0, w = { pts: p, at: rest.length ? at : p.length, legs: [], min: 0, km: 0, ready: p.length > 1 && !!k.d };
+  var p = [dep].concat(done.concat(rest).map(mapPt), [dep]).filter(Boolean), at = done.length ? done.length - (dep ? 0 : 1) : 0, w = { pts: p, at: rest.length ? at : p.length, legs: [], min: 0, km: 0, ready: p.length > 1 && !!k.d && !R.rest.some(function (s) { return mapPt(s) === undefined; }) };
   for (var i = 1; i < p.length; i++) { var l = k.l[[p[i - 1][0], p[i - 1][1]].join() + '|' + [p[i][0], p[i][1]].join()]; w.legs.push(l || null); if (!l) w.ready = false; else if (i > w.at) { w.min += l[1]; w.km += l[2]; } }
   return w;
 }
@@ -1692,7 +1702,7 @@ function mapMissing(R) { return !!R.all.length && (!mapKept().d || R.all.some(fu
 /* Asks the sheet for places and roads this phone doesn't have yet */
 function mapAsk() {
   var R = mapStops(), sig = S.date + '|' + S.van + '|' + R.all.map(function (s) { return s.ref + [s.address, s.suburb, s.park].join(); }).join(' '), tok = MAP.tok, me = TOK;
-  if (MAP.asking || !TOK || !mapMissing(R)) return;
+  if (SYD.on || MAP.asking || !TOK || !mapMissing(R)) return;
   if (Date.now() - (MAP.bad[sig] || 0) < 60000) return;
   MAP.asking = true; if (MAP.on) mapText();
   var end = function (err, again) { MAP.asking = false; MAP.err = err; if (!again) MAP.bad[sig] = Date.now(); if (MAP.on) mapDraw(); mapAsk(); };
@@ -1701,7 +1711,7 @@ function mapAsk() {
     var k = mapKept(), now = Date.now(), fresh = false;
     Object.keys(r.pts).forEach(function (x) { if (!k.p[r.pts[x][0]]) fresh = true; k.p[r.pts[x][0]] = [now, r.pts[x][1]]; });
     Object.keys(r.legs).forEach(function (x) { k.l[x] = [now].concat(r.legs[x]); });
-    if (r.depot || !r.left) k.d = [now, r.depot];
+    if (r.depot || !r.left) k.d = [now, r.depot]; if (r.start !== undefined) ls('drvStart', r.start);
     ls('drvMapKept', JSON.stringify(k));
     if (MAP.on && MAP.fit) mapFit();
     end(r.error ? 'Google Maps didn\'t answer. Tap refresh to try again.' : '', !r.error && r.left && fresh);
@@ -1758,26 +1768,66 @@ function mapPics(views, step) {
     return Promise.all(jobs.map(function (w) { return w.then(step); })).then(function () { return keys.every(have); });
   });
 }
+/* The Sydney map (trial): kept on the phone, drawn in its own frame by sydney-map.html (tools/sydney-map). It finds the addresses and roads itself.
+   Google's rules: nothing found by Google (places, roads, times) may be handed to it, so it only gets the addresses. */
+var SYD = { on: ls('drvMapKind') === 'sydney' && !!window.__drvVersion, look: '', info: null, sig: '', dark: null, win: function () { try { return $('mSyd').contentWindow.sydney || null; } catch (e) { return null; } }, how: function (s) { return SYD.info ? SYD.info.how(s.ref) : ''; } };
+function sydRuns() {
+  var R = mapStops(), nx = mapNext(R);
+  return [{ key: S.date + '|' + S.van, name: S.van || '', col: '#1a3fd6', on: true, stops: R.all.map(function (s) { var p = lastPod(s); return { k: s.ref, seq: String(s.seq || ''), name: s.name, address: s.address || '', suburb: s.suburb || '', park: s.park || '', state: p ? (p.result === 'Not delivered' ? 'fail' : 'done') : s.ref === nx ? 'next' : '' }; }) }];
+}
+function sydShow() {
+  var b = $('mKind'), f = $('mSyd'), dark = document.documentElement.getAttribute('data-theme') === 'dark'; b.hidden = !window.__drvVersion; b.textContent = T(SYD.on ? 'Back to Google map' : 'Try the Sydney map'); f.hidden = !SYD.on;
+  if (!SYD.on) { if (f.getAttribute('src')) { f.removeAttribute('src'); SYD.info = null; SYD.sig = ''; } return; }
+  if (f.getAttribute('src') && SYD.dark === dark) return;
+  SYD.dark = dark; SYD.info = null; SYD.sig = '';
+  window.__sydney = { runs: [], start: ls('drvStart') || '', noToll: true, dark: dark, bare: true, t: T, pick: function (k) { mapPick(k); }, sum: function (i) { SYD.info = i; if (MAP.on) { mapText(); mapCard(); } } };
+  f.setAttribute('src', 'sydney-map.html?' + (dark ? 'd' : 'l'));
+  if (ls('drvStart') === null && TOK && S.van) run('drvMap', { date: S.date, vehicle: S.van, refs: [] }).then(function (r) { if (r.start === undefined) return; ls('drvStart', r.start); if (SYD.on) { SYD.sig = ''; mapDraw(); } }, function () {});      // where the run starts
+}
+function sydDraw() {
+  var R = mapStops(), sel = O ? MAP.sel : (mapSel(R) || {}).ref || '', runs = sydRuns(), sig = JSON.stringify(runs) + (ls('drvStart') || '') + sel, H = window.__sydney; if (!H) return;
+  H.runs = runs; H.start = ls('drvStart') || ''; var w = SYD.win(), look = SYD.look; SYD.look = ''; if (!w) return;
+  if (sig !== SYD.sig) { var was = SYD.at; SYD.sig = sig; SYD.at = runs[0].key; w.update().then(function () { if (was && was !== SYD.at) w.fit(); }); w.pick(sel); } if (look) w.look(look); mapMe();
+}
+function sydText() {
+  var R = mapStops(), i = SYD.info || {}, t = !R.all.length ? (S.data ? T('No ticked orders on this run.') : '<span class="spin"></span>') : !R.rest.length ? T('All done ✓') : (S.date === TODAY ? T('<b>{n}</b> to go', { n: R.rest.length }) : T(R.rest.length === 1 ? '<b>{n}</b> stop' : '<b>{n}</b> stops', { n: R.rest.length })) + (i.time ? ' · ' + esc(i.time) : i.busy ? ' <span class="spin" style="width:14px;height:14px"></span>' : '');
+  $('mSum').innerHTML = t; var msg = [i.lost ? T(i.lost === 1 ? '{n} stop not on the map: address not found' : '{n} stops not on the map: address not found', { n: i.lost }) : '', i.rough ? T(i.rough === 1 ? '1 pin is only rough' : '{n} pins are only rough', { n: i.rough }) : ''].filter(Boolean).join(' · ');
+  if (SYNC.err && QLIST.length) msg = '⏳ ' + T('waiting to upload') + (msg ? ' · ' + msg : '');
+  $('mMsg').textContent = msg; $('mMsg').style.display = msg ? '' : 'none';
+  $('mChg').style.display = R.rest.length > 1 && (S.date === TODAY || later(S.date)) ? '' : 'none'; $('mChg').innerHTML = ic('order') + T('Change order'); $('mFit').style.display = i.moved ? '' : 'none';
+}
+$('mKind').onclick = function () { SYD.on = !SYD.on; ls('drvMapKind', SYD.on ? 'sydney' : null); $('mLines').innerHTML = $('mPins').innerHTML = $('mPics').innerHTML = ''; MAP.pics = []; MAP.groups = []; MAP.fit = true; mapRun(); };
+new MutationObserver(function () { if (SYD.on && MAP.on) sydShow(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });      // light or dark changed
+$('mSyd').addEventListener('load', function () { if (SYD.on) { SYD.sig = ''; mapDraw(); } });
 var mapPicTok = 0;
-/* Shows what's here at once, asks for the rest when the map stops moving. Older pieces stay underneath until the new ones are all in */
+/* Shows what's here at once, asks for the rest when the map stops moving. Older pieces stay underneath until the new ones are all in, sharper ones on top.
+   Pieces for a view the finger has already left are shown too: a map that is still loading may be moved without staying white. */
 function mapFetch() {
-  clearTimeout(MAP.timer); if (!MAP.on || !MAP.c) return;
-  var tok = ++mapPicTok, V = mapViews(MAP.c, MAP.z, mapSize()), old = MAP.pics, mine = [], ready = V.every(function (a) { return MAP.pic[a.v]; });
+  clearTimeout(MAP.timer); if (!MAP.on || !MAP.c || SYD.on) return;
+  var tok = ++mapPicTok, V = mapViews(MAP.c, MAP.z, mapSize()), mine = [], ready = V.every(function (a) { return MAP.pic[a.v]; });
+  MAP.pics.forEach(function (a) { a.im.style.zIndex = a.z; });
   var show = function () {
-    if (tok !== mapPicTok) return;
-    V.forEach(function (a, i) { if (mine[i] || !MAP.pic[a.v]) return; var im = document.createElement('img'); im.alt = ''; im.src = MAP.pic[a.v]; mine[i] = { x: a.x, y: a.y, w: a.w, h: a.h, im: im }; $('mPics').appendChild(im); });
-    var got = mine.filter(Boolean); MAP.pics = old.concat(got); mapPicAt(); if (got.length < V.length) return;
-    var gone = old; old = []; MAP.pics = got;
-    Promise.all(got.map(function (a) { return a.im.decode ? a.im.decode().catch(function () {}) : 0; })).then(function () { gone.forEach(function (a) { a.im.remove(); }); });
+    var now = tok === mapPicTok; if (!now && (!MAP.loading || !MAP.c)) return;
+    V.forEach(function (a, i) {
+      if (mine[i] || !MAP.pic[a.v]) return; var im = document.createElement('img'); im.alt = ''; im.src = MAP.pic[a.v]; im.style.zIndex = now ? 30 : a.v[2];
+      mine[i] = { x: a.x, y: a.y, w: a.w, h: a.h, z: a.v[2], im: im }; MAP.pics.push(mine[i]); $('mPics').appendChild(im);
+    });
+    mapPicAt(); if (!now) return; if (mine.filter(Boolean).length < V.length) return;
+    var gone = MAP.pics.filter(function (a) { return mine.indexOf(a) === -1; }); MAP.pics = mine.slice(); MAP.loading = false;
+    Promise.all(mine.map(function (a) { return a.im.decode ? a.im.decode().catch(function () {}) : 0; })).then(function () { gone.forEach(function (a) { a.im.remove(); }); });
   };
+  MAP.loading = !ready;
   MAP.timer = setTimeout(function () {
-    mapPics(V.map(function (a) { return a.v; }), show).then(function (all) { if (tok !== mapPicTok) return; MAP.noPic = !all; mapText(); });
-  }, ready || !old.length ? 0 : 400);
+    if (!ready) mapText();
+    mapPics(V.map(function (a) { return a.v; }), show).then(function (all) { if (tok !== mapPicTok) return; MAP.loading = false; MAP.noPic = !all; mapText(); });
+  }, ready || !(MAP.pics.length || Object.keys(MAP.wait).length) ? 0 : 400);      // the first view at once; after that only when the finger rests, or every move would ask Google again
 }
 function mapHm(m) { m = Math.round(m); return m < 60 ? T('{m} min', { m: m }) : T('{h} h {m} min', { h: Math.floor(m / 60), m: m % 60 }); }
 function mapText() {
+  if (SYD.on) { sydText(); return; }
   var R = mapStops(), w = mapWay(R), lost = mapLost(), t = '';
-  var time = w.ready && R.rest.length ? ' · ' + mapHm(w.min) + ' · ' + Math.round(w.km) + ' km' : MAP.asking ? ' <span class="spin" style="width:14px;height:14px"></span>' : '';
+  var time = w.ready && R.rest.length ? ' · ' + mapHm(w.min) + ' · ' + Math.round(w.km) + ' km' : MAP.asking || MAP.loading ? ' <span class="spin" style="width:14px;height:14px"></span>' : '';
+  if (w.ready && R.rest.length && MAP.loading) time += ' <span class="spin" style="width:14px;height:14px"></span>';
   if (O && O.rest.join() !== O.was) {
     var a = mapWay(mapStops(O.was.split(','))), d = Math.round(w.min) - Math.round(a.min);
     t = w.ready ? '<b>' + mapHm(w.min) + '</b>' + (a.ready ? ' · ' + (d ? '<span class="' + (d < 0 ? 'less' : 'more') + '">' + T(d < 0 ? '{t} less' : '{t} more', { t: mapHm(Math.abs(d)) }) + '</span>' : T('same time')) : '') : '';
@@ -1786,7 +1836,7 @@ function mapText() {
   else if (!R.rest.length) t = T('All done ✓');
   else t = (S.date === TODAY ? T('<b>{n}</b> to go', { n: R.rest.length }) : T(R.rest.length === 1 ? '<b>{n}</b> stop' : '<b>{n}</b> stops', { n: R.rest.length })) + time;
   $('mSum').innerHTML = t;
-  var none = !w.pts.length && R.all.length && MAP.asking, msg = MAP.err && mapMissing(R) ? T(MAP.err) : none ? T('Finding the stops…') : MAP.noPic && MAP.c ? T(navigator.onLine ? 'Google Maps didn\'t answer. Tap refresh to try again.' : 'No signal – the map may be missing parts') :
+  var none = !w.pts.length && R.all.length && MAP.asking, msg = MAP.err && mapMissing(R) ? T(MAP.err) : none ? T('Finding the stops…') : MAP.loading && MAP.c && !MAP.pics.length ? T('Loading the map…') : MAP.noPic && MAP.c ? T(navigator.onLine ? 'Google Maps didn\'t answer. Tap refresh to try again.' : 'No signal – the map may be missing parts') :
     lost ? T(lost === 1 ? '{n} stop not on the map: address not found' : '{n} stops not on the map: address not found', { n: lost }) : '';
   if (SYNC.err && QLIST.length) msg = '⏳ ' + T('waiting to upload') + (msg ? ' · ' + msg : '');
   $('mMsg').textContent = msg; $('mMsg').style.display = msg ? '' : 'none';
@@ -1802,18 +1852,18 @@ function mapCard() {
   if (!s) { $('mCard').innerHTML = ''; return; }
   var i = R.all.indexOf(s), k = kind(s), p = lastPod(s), ad = [s.address, s.suburb].filter(Boolean).join(', '), up = S.date === TODAY && R.rest.indexOf(s) > 0, ph = p || up ? '' : accTels(s)[0] || phones(s)[0];
   $('mCard').innerHTML = '<div class="st"><button class="ib" data-go="-1" aria-label="' + T('Previous stop') + '"' + (i ? '' : ' disabled') + '>' + ic('prev') + '</button><div class="sb" data-open="1"><div class="nm">' + esc(s.seq ? s.seq + '. ' : '') + esc(s.name) + '</div><div class="ad">' +
-    (p ? podTag(p) + ' ' : s.ref === mapNext(R) ? '<span class="tag t-ok">' + T('Next stop') + '</span> ' : '') + (mapPt(s) === null ? T('Not on the map: address not found') : esc(ad)) + '</div></div>' +
+    (p ? podTag(p) + ' ' : s.ref === mapNext(R) ? '<span class="tag t-ok">' + T('Next stop') + '</span> ' : '') + (SYD.on && SYD.how(s) === 'none' || !SYD.on && mapPt(s) === null ? T('Not on the map: address not found') : (SYD.on && /check|street|suburb/.test(SYD.how(s)) ? '<b>' + T('Rough pin: check the address') + '</b> · ' : '') + esc(ad)) + '</div></div>' +
     '<button class="ib" data-go="1" aria-label="' + T('Next stop') + '"' + (i < R.all.length - 1 ? '' : ' disabled') + '>' + ic('next') + '</button></div>' +
     '<div class="macts">' + (ad || s.park ? '<a class="act' + (up ? '' : ' pri') + '" target="_blank" href="' + goUrl(s) + '">' + ic('nav') + T('Directions') + '</a>' : '') +
     (up ? '<button class="act pri" data-nx="1">' + ic('order') + T('Do this next') + '</button>' : '') + (ph ? '<a class="act sq" href="tel:' + esc(ph) + '" aria-label="' + T('Call') + '">' + ic('phone') + '</a>' : '') + (!p && !up && qrRead(codeOf(s).qr) ? '<button class="act sq" data-mqr="1" aria-label="' + T('Dock QR code') + '">' + ic('qr') + '</button>' : '') + '<button class="act" data-open="1">' + T('Open') + '</button></div>';
 }
 function mapMe() {
-  var el = document.querySelector('.mme'); if (!MAP.on || !MAP.c || !LOC.pos) { if (el) el.remove(); return; }
+  var el = document.querySelector('.mme'); if (SYD.on && MAP.on) { if (el) el.remove(); if (SYD.win() && LOC.pos) SYD.win().me(LOC.pos); return; } if (!MAP.on || !MAP.c || !LOC.pos) { if (el) el.remove(); return; }
   if (!el) { el = document.createElement('div'); el.className = 'mme'; $('mMap').appendChild(el); }
   var q = mapAt(mapX([LOC.pos.lat, LOC.pos.lng])); el.style.left = q[0] + 'px'; el.style.top = q[1] + 'px';
 }
 function mapDraw() {
-  mapText(); mapCard();
+  mapText(); mapCard(); if (SYD.on) { sydDraw(); return; }
   if (!MAP.c) { $('mLines').innerHTML = $('mPins').innerHTML = ''; MAP.groups = []; mapMe(); return; }
   mapPicAt();
   var R = mapStops(), w = mapWay(R), size = mapSize(), dep = mapKept().d && mapKept().d[1], nx = mapNext(R), sel = O ? { ref: MAP.sel } : mapSel(R) || {}, groups = [], lines = ['', ''], arrows = '';
@@ -1848,6 +1898,7 @@ function mapRun() {
   document.documentElement.style.setProperty('--nav', document.querySelector('nav.tabs').offsetHeight + 'px');
   document.body.classList.toggle('ordering', !!O);
   var at = S.date + '|' + S.van + '|' + !!O; if (at !== MAP.at) { if (at.replace(/\|\w+$/, '') !== MAP.at.replace(/\|\w+$/, '')) { MAP.sel = ''; MAP.c = null; $('mPics').innerHTML = ''; MAP.pics = []; } MAP.at = at; MAP.fit = true; }
+  sydShow(); if (SYD.on) { mapDraw(); return; }
   if (MAP.fit || !MAP.c) mapFit();
   clearTimeout(MAP.ask); MAP.ask = setTimeout(mapAsk, O ? 500 : 0);
   mapDraw(); mapFetch();
@@ -1861,7 +1912,7 @@ function mapOpen(on) {
 /* Once a phone has used the map, today's run is fetched ahead, so it opens at once */
 function mapWarm() {
   var s = null; try { s = JSON.parse(ls('drvMapUsed') || 'null'); } catch (e) {}
-  if (!s || MAP.on || S.date !== TODAY || !S.data) return;
+  if (!s || SYD.on || MAP.on || S.date !== TODAY || !S.data) return;
   mapAsk();
   setTimeout(function () { var R = mapStops(), f = !MAP.on && !mapMissing(R) && mapFitOf(mapWay(R), s, mapLost()); if (f && TOK) mapPics(mapViews(f.c, f.z, s).map(function (a) { return a.v; }), function () {}); }, 6000);
 }
@@ -1874,8 +1925,8 @@ function mapTap(g) { var i = g.l.map(function (s) { return s.ref; }).indexOf(MAP
 $('mCard').onclick = function (e) {
   var R = mapStops(), s = mapSel(R), b = e.target.closest('[data-go]'); if (!s || e.target.closest('a')) return;
   if (b) {   // steps through the run; brings the stop into view
-    var n = R.all[R.all.indexOf(s) + +b.getAttribute('data-go')], p = n && mapPt(n); if (!n) return;
-    if (p && MAP.c) { var q = mapAt(mapX(p)), z = mapSize(); if (q[0] < 30 || q[1] < 60 || q[0] > z[0] - 30 || q[1] > z[1] - 40) { MAP.c = mapX(p); MAP.fit = false; mapFetch(); } }
+    var n = R.all[R.all.indexOf(s) + +b.getAttribute('data-go')], p = n && !SYD.on && mapPt(n); if (!n) return;
+    if (SYD.on) SYD.look = n.ref; else if (p && MAP.c) { var q = mapAt(mapX(p)), z = mapSize(); if (q[0] < 30 || q[1] < 60 || q[0] > z[0] - 30 || q[1] > z[1] - 40) { MAP.c = mapX(p); MAP.fit = false; mapFetch(); } }
     mapPick(n.ref); return;
   }
   if (e.target.closest('[data-mqr]')) { showQr(s.ref); return; }
@@ -1883,9 +1934,10 @@ $('mCard').onclick = function (e) {
   if (e.target.closest('[data-open]')) openStop(s.ref);
 };
 $('mChg').onclick = function () { MAP.sel = ''; openOrder(); };
-$('mFit').onclick = function () { mapFit(); mapDraw(); mapFetch(); };
+$('mFit').onclick = function () { if (SYD.on) { if (SYD.win()) SYD.win().fit(); return; } mapFit(); mapDraw(); mapFetch(); };
 if (window.ResizeObserver) new ResizeObserver(function () { var n = mapSize().join(); if (MAP.on && MAP.size !== n) { MAP.size = n; mapRun(); } }).observe($('mMap'));
 $('mMe').onclick = function () {
+  if (SYD.on && LOC.pos) { if (SYD.win()) SYD.win().go(LOC.pos); return; }
   if (!LOC.pos || !MAP.c) { toast(T('No location yet. Allow location for this app.')); return; }
   MAP.c = mapX([LOC.pos.lat, LOC.pos.lng]); MAP.z = Math.max(MAP.z, 14); MAP.fit = false; mapDraw(); mapFetch();
 };
@@ -2068,7 +2120,7 @@ document.addEventListener('visibilitychange', function () {
 });
 </script>
 <script>
-window.__drvVersion = "2026.12.30-2142";
+window.__drvVersion = "2026.12.31-1157";
 /* This page holds no secrets. The code after # in the driver's link (sheet id ~ driver key) stays on the phone. */
 (function () {
   if (window.top !== window) return;   // never inside someone else's page
