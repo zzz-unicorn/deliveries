@@ -198,8 +198,8 @@ textarea.fld{min-height:64px;resize:none}
 .qrf .pic{flex:0 1 auto;min-height:0;width:min(100%,72vh);display:flex;justify-content:center}.qrf .pic svg,.qrf .pic img{display:block;width:100%;max-height:72vh;object-fit:contain}
 .qrf b{font-size:20px;overflow-wrap:anywhere}.qrf .c{font:600 17px ui-monospace,Menlo,monospace;overflow-wrap:anywhere}.qrf .h{color:#4b5563;font-size:15px}
 .qrf .x{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;width:48px;height:48px;background:#eceff3;color:#111}
-.act.qrb{width:100%;margin-top:8px}.act.qrb.ask{background:var(--accbg);color:var(--acc)}
-.qrask{display:inline-flex;align-items:center;gap:7px;min-height:44px;margin-top:8px;padding:0 14px;border-radius:12px;background:var(--accbg);color:var(--acc);font-weight:650;font-size:15px}.qrask .i{width:18px;height:18px}
+.act.qrb{width:100%;margin-top:8px}.act.qrb.ask,.lk.ask{background:var(--warnbg);color:var(--warn)}.qrask span,.act.qrb.ask span,.lk.ask span{flex:1;text-align:left}.qrask b,.act.qrb.ask b,.lk.ask b{flex:none;padding:5px 12px;border-radius:999px;background:var(--card)}.act.qrb.ask{padding:0 12px}
+.qrask{display:flex;width:100%;align-items:center;gap:7px;min-height:44px;margin-top:8px;padding:0 8px 0 12px;border-radius:12px;background:var(--warnbg);color:var(--warn);font-weight:650;font-size:15px}.qrask .i{width:18px;height:18px}
 .qrf .a{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.qrf .a button{min-height:46px;padding:0 18px;border-radius:12px;background:#eceff3;color:#111;font-weight:650;font-size:15px}
 .ct{display:contents}
 .search{display:flex;gap:8px;padding:6px 14px 10px}
@@ -390,7 +390,6 @@ var ZH = {
   'No answer': '未回复',
   'Left': '已放置',
   'Left at premises': '放在客户处',
-  'Handed over': '当面交付',
   'Left there': '放在现场',
   'Not delivered': '未送达',
   'Delivered': '已送达',
@@ -497,6 +496,10 @@ var ZH = {
   'Call on arrival: {p}': '到达后致电：{p}',
   'Call for access': '致电开门',
   'Dock QR code': '装卸区二维码',
+  'QR code not attached yet': '还没有添加二维码',
+  'Add': '添加',
+  ', {n} QR code missing': '，缺 {n} 个二维码',
+  ', {n} QR codes missing': '，缺 {n} 个二维码',
   'Add dock QR code': '添加装卸区二维码',
   'New code': '换新码',
   'Remove': '删除',
@@ -735,6 +738,8 @@ function kind(s) {
   return { c: 'warn', t: 'No answer', go: 2 };
 }
 function lastPod(s) { var p = (s.pods || []).concat(pendingFor(s.ref)); return p[p.length - 1] || null; }
+/* 'Handed over' is only the code between the app and the sheet's script (and in lists saved on phones). People see "Delivered" */
+function resName(r) { return T(r === 'Handed over' ? 'Delivered' : r); }
 function podTag(p) {
   var w = p.pending ? ' ⏳' : '';
   if (p.result === 'Handed over') return '<span class="tag t-done">✓ ' + esc(p.time.slice(-5)) + (p.photos && p.photos.length ? ' 📷' : '') + w + '</span>';
@@ -779,7 +784,8 @@ function render() {
   var done = todo.filter(function (s) { var p = lastPod(s); return p && p.result !== 'Not delivered'; }).length;
   $('meter').style.width = (todo.length ? 100 * done / todo.length : 0) + '%';
   var unsure = stops.filter(function (s) { return kind(s).go === 2; }).length;
-  put('prog', stops.length ? (vs.length < 2 ? esc(S.van) + ' · ' : '') + T('<b>{a} of {b}</b> delivered', { a: done, b: todo.length }) + (unsure ? T(', {n} no answer', { n: unsure }) : '') : '');
+  var noQr = todo.filter(function (s) { return !lastPod(s) && codeAsk(s); }).length;
+  put('prog', stops.length ? (vs.length < 2 ? esc(S.van) + ' · ' : '') + T('<b>{a} of {b}</b> delivered', { a: done, b: todo.length }) + (unsure ? T(', {n} no answer', { n: unsure }) : '') + (noQr ? T(noQr === 1 ? ', {n} QR code missing' : ', {n} QR codes missing', { n: noQr }) : '') : '');
   var show = S.filter === 'all' ? stops : stops.filter(function (s) { return kind(s).go === 1 || lastPod(s); });
   if (!vs.length) { $('list').innerHTML = '<div class="empty">' + T('No runs on {d}.', { d: esc(nice(S.date)) }) + '</div>'; return; }
   if (!show.length) { $('list').innerHTML = '<div class="empty">' + T('No confirmed orders on this run yet.<br><br>Tap <b>All stops</b> to see everyone.') + '</div>'; return; }
@@ -793,12 +799,12 @@ function render() {
     var note = [s.runNote, s.notes].concat(dn.filter(function (n) { return !isGuide(n); }).map(function (n) { return DN_ICON[n.type] + ' ' + n.text; })).filter(Boolean).join('\n');
     if (steps) note = '🧭 ' + T(steps === 1 ? 'How to find it: {n} step' : 'How to find it: {n} steps', { n: steps }) + (note ? '\n' + note : '');
     return [s.ref, '<div role="button" tabindex="0" class="' + cls + '" data-ref="' + esc(s.ref) + '"><div class="st"><div class="seq">' + esc(s.seq || '–') + '</div><div class="sb"><div class="nm">' + esc(s.name) + '</div>' +
-      (ad && !over ? '<div class="ad">' + esc(ad) + '</div>' : '') + (nx ? parkLine(s) + accLine(s) : '') + (note && !over ? '<div class="nt">' + esc(note.length > 120 ? note.slice(0, 118) + '…' : note) + '</div>' : '') + (!nx && !p && k.go === 1 && codeAsk(s) ? '<div><button class="qrask" data-qradd="' + esc(s.ref) + '">' + ic('qr') + T('Add dock QR code') + '</button></div>' : '') + '</div>' +
+      (ad && !over ? '<div class="ad">' + esc(ad) + '</div>' : '') + (nx ? parkLine(s) + accLine(s) : '') + (note && !over ? '<div class="nt">' + esc(note.length > 120 ? note.slice(0, 118) + '…' : note) + '</div>' : '') + (!nx && !p && k.go === 1 && codeAsk(s) ? '<div><button class="qrask" data-qradd="' + esc(s.ref) + '">' + codeNo() + '</button></div>' : '') + '</div>' +
       '<div class="rt">' + (p && holding(p.uid) ? '<button class="undoq" data-undo="' + esc(p.uid) + '">' + T('Undo') + '</button>' : p ? podTag(p) : k.go === 1 && S.filter !== 'all' ? '' : '<span class="tag t-' + k.c + '">' + T(k.t) + '</span>') +
       (quick && !nx ? '<button class="qd rd" data-q="' + esc(s.ref) + '" aria-label="' + T('Delivered') + '">' + ic('check') + '</button>' : '') + '</div></div>' +
       (nx ? '<div class="acts">' + (ad || s.park ? '<a class="act" target="_blank" href="' + goUrl(s) + '">' + ic('nav') + T('Directions') + '</a>' : '') +
         (ph ? '<a class="act" href="tel:' + esc(ph) + '">' + ic('phone') + T('Call') + '</a>' : '') + '</div>' +
-        (qrRead(codeOf(s).qr) ? '<button class="act qrb" data-qr="' + esc(s.ref) + '">' + ic('qr') + T('Dock QR code') + '</button>' : codeAsk(s) ? '<button class="act qrb ask" data-qradd="' + esc(s.ref) + '">' + ic('qr') + T('Add dock QR code') + '</button>' : '') +
+        (qrRead(codeOf(s).qr) ? '<button class="act qrb" data-qr="' + esc(s.ref) + '">' + ic('qr') + T('Dock QR code') + '</button>' : codeAsk(s) ? '<button class="act qrb ask" data-qradd="' + esc(s.ref) + '">' + codeNo() + '</button>' : '') +
         '<div class="acts" style="margin-top:8px"><button class="act lf" data-q="' + esc(s.ref) + '">' + ic('cam') + T('Left there') + '</button>' +
         '<button class="act go qd" data-q="' + esc(s.ref) + '">' + ic('check') + T('Delivered') + '</button></div>' + chg : '') + '</div>'];
   })));
@@ -954,7 +960,7 @@ $('list').onclick = function (e) {
   var b = e.target.closest('.stop'); if (!b) return; openStop(b.getAttribute('data-ref'));
 };
 $('list').onkeydown = function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('stop')) { e.preventDefault(); openStop(e.target.getAttribute('data-ref')); } };
-/* One tap "✓ Delivered" (handed over, no photo) from the list. It waits 5 seconds before uploading; until then
+/* One tap "✓ Delivered" (no photo, no name) from the list. It waits 5 seconds before uploading; until then
    the stop itself shows Undo in place of the time, so nothing covers the list and every stop just tapped keeps its own Undo. */
 var HOLD_MS = 5000;
 function holding(uid) { var now = Date.now(); return QLIST.filter(function (x) { return x.uid === uid && !x.kind && x.hold > now; })[0]; }
@@ -1108,9 +1114,10 @@ function codeOf(s) {
   return q ? { qr: q.qr, qrd: 1, qra: 1 } : s;
 }
 function codeAsk(s) { var c = codeOf(s); return !!c.qra && !qrRead(c.qr) && codeOpen(); }      // this customer's dock gives a new code each time, and today's isn't in yet
+function codeNo() { return ic('qr') + '<span>' + T('QR code not attached yet') + '</span><b>' + T('Add') + '</b>'; }
 function codePanel(ref) {         // the buttons inside the open stop; the rest of the form stays as it is
   var s = stopOf(ref); if (!s || !F || F.ref !== ref || !$('oQrL')) return; var has = qrRead(codeOf(s).qr), ask = codeAsk(s);
-  $('oQrL').innerHTML = has ? '<button class="lk">' + ic('qr') + T('Dock QR code') + '</button>' : ask ? '<button class="lk">' + ic('qr') + T('Add dock QR code') + '</button>' : '';
+  $('oQrL').innerHTML = has ? '<button class="lk">' + ic('qr') + T('Dock QR code') + '</button>' : ask ? '<button class="lk ask">' + codeNo() + '</button>' : '';
   $('oQrA').innerHTML = has || ask || !codeOpen() ? '' : '<button class="lk">' + ic('qr') + T('Add dock QR code') + '</button>';
   $('oQrL').onclick = function (e) { if (e.target.closest('button')) { if (has) showQr(ref); else codePick(ref); } }; $('oQrA').onclick = function (e) { if (e.target.closest('button')) codePick(ref); };
 }
@@ -1164,7 +1171,7 @@ function undoPod(ref, uid, b) {
   }, function (e) { b.disabled = false; b.classList.remove('sure'); b.textContent = T('Undo this delivery'); if (!e.pin) toast(T(e.message)); });
 }
 function podHtml(p) {
-  return '<div class="pod"><b>' + esc(T(p.result)) + '</b> · ' + esc(p.time) + (p.driver ? ' · ' + esc(p.driver) : '') + (p.pending ? ' · <i>' + T('waiting to upload') + '</i>' : '') +
+  return '<div class="pod"><b>' + esc(resName(p.result)) + '</b> · ' + esc(p.time) + (p.driver ? ' · ' + esc(p.driver) : '') + (p.pending ? ' · <i>' + T('waiting to upload') + '</i>' : '') +
     (p.by ? '<br>' + (p.result === 'Handed over' ? T('Received by: ') : p.result === 'Left at premises' ? T('Left at: ') : T('Why: ')) + esc((CHIPS[p.result] || []).indexOf(p.by) !== -1 ? T(p.by) : p.by) : '') +
     (p.note ? '<br>' + esc(p.note) : '') +
     ((p.photos && p.photos.length) || (p.local && p.local.length) ? '<div class="thumbs">' + (p.local || []).map(function (u) { return '<button data-src="' + u + '"><img src="' + u + '"></button>'; }).join('') +
@@ -1192,7 +1199,7 @@ function openStop(ref) {
     (pods.length ? '<div class="box" id="recs"><div class="lbl">' + T('Recorded') + '</div>' + pods.map(function (p) {
       return podHtml(p) + (canUndo(p) ? '<button class="lk undo2" data-u="' + esc(p.uid) + '">' + T('Undo this delivery') + '</button>' : ''); }).join('') + '</div>' : '') +
     '<div class="box"><div class="lbl">' + (pods.length ? T('Record again') : T('What happened?')) + '</div>' +
-      '<div class="res" id="res"><button data-r="Handed over">' + ic('hand') + T('Handed over') + '</button><button data-r="Left at premises">' + ic('box') + T('Left there') + '</button><button data-r="Not delivered">' + ic('x') + T('Not delivered') + '</button></div>' +
+      '<div class="res" id="res"><button data-r="Handed over">' + ic('hand') + resName('Handed over') + '</button><button data-r="Left at premises">' + ic('box') + T('Left there') + '</button><button data-r="Not delivered">' + ic('x') + T('Not delivered') + '</button></div>' +
       '<div class="chips" id="chips" style="display:none"></div><input class="fld" id="by" style="display:none">' +
       '<div id="fmore" style="display:none"><div class="lbl" style="margin-top:14px">' + T('Photos') + ' <span id="pneed"></span></div>' +
       '<div class="cam" id="cam"></div>' +
@@ -1939,7 +1946,7 @@ function mapCard() {
   if (!s) { $('mCard').innerHTML = ''; return; }
   var i = R.all.indexOf(s), k = kind(s), p = lastPod(s), ad = [s.address, s.suburb].filter(Boolean).join(', '), up = S.date === TODAY && R.rest.indexOf(s) > 0, ph = p || up ? '' : accTels(s)[0] || phones(s)[0];
   $('mCard').innerHTML = '<div class="st"><button class="ib" data-go="-1" aria-label="' + T('Previous stop') + '"' + (i ? '' : ' disabled') + '>' + ic('prev') + '</button><div class="sb" data-open="1"><div class="nm">' + esc(s.seq ? s.seq + '. ' : '') + esc(s.name) + '</div><div class="ad">' +
-    (p ? podTag(p) + ' ' : s.ref === mapNext(R) ? '<span class="tag t-ok">' + T('Next stop') + '</span> ' : '') + (SYD.on && SYD.how(s) === 'none' || !SYD.on && mapPt(s) === null ? T('Not on the map: address not found') : (SYD.on && /check|street|suburb/.test(SYD.how(s)) ? '<b>' + T('Rough pin: check the address') + '</b> · ' : '') + esc(ad)) + '</div></div>' +
+    (p ? podTag(p) + ' ' : s.ref === mapNext(R) ? '<span class="tag t-ok">' + T('Next stop') + '</span> ' : '') + (!p && k.go === 1 && codeAsk(s) ? '<span class="tag t-warn">' + T('QR code not attached yet') + '</span> ' : '') + (SYD.on && SYD.how(s) === 'none' || !SYD.on && mapPt(s) === null ? T('Not on the map: address not found') : (SYD.on && /check|street|suburb/.test(SYD.how(s)) ? '<b>' + T('Rough pin: check the address') + '</b> · ' : '') + esc(ad)) + '</div></div>' +
     '<button class="ib" data-go="1" aria-label="' + T('Next stop') + '"' + (i < R.all.length - 1 ? '' : ' disabled') + '>' + ic('next') + '</button></div>' +
     '<div class="macts">' + (ad || s.park ? '<a class="act' + (up ? '' : ' pri') + '" target="_blank" href="' + goUrl(s) + '">' + ic('nav') + T('Directions') + '</a>' : '') +
     (up ? '<button class="act pri" data-nx="1">' + ic('order') + T('Do this next') + '</button>' : '') + (ph ? '<a class="act sq" href="tel:' + esc(ph) + '" aria-label="' + T('Call') + '">' + ic('phone') + '</a>' : '') + (!p && !up && qrRead(codeOf(s).qr) ? '<button class="act sq" data-mqr="1" aria-label="' + T('Dock QR code') + '">' + ic('qr') + '</button>' : '') + '<button class="act" data-open="1">' + T('Open') + '</button></div>';
@@ -2091,7 +2098,7 @@ function drawOver(o, old) {
         '<div class="ad">' + esc(T(d.runs)) + (d.vansToday && d.vansToday.length ? ' · ' + T('Today') + ': ' + esc(d.vansToday.join(', ')) : '') + '</div>' +
         '<div style="margin-top:8px">' + where + '</div>' +
         '<div style="margin-top:8px;font-size:14px">' + (d.ordered !== null ? T('<b>{a}</b> of {b} delivered today', { a: d.delivered, b: d.ordered }) : T('<b>{a}</b> delivered today', { a: d.delivered })) + (d.notDelivered ? ' · <span style="color:var(--bad)">' + T('{n} not delivered', { n: d.notDelivered }) + '</span>' : '') +
-        (d.last ? '<br><span style="color:var(--mute)">' + T('Last: ') + esc(d.last.time) + ' ' + esc(d.last.name) + ' (' + esc(T(d.last.result)) + ')</span>' : '') + '</div></div>';
+        (d.last ? '<br><span style="color:var(--mute)">' + T('Last: ') + esc(d.last.time) + ' ' + esc(d.last.name) + ' (' + esc(resName(d.last.result)) + ')</span>' : '') + '</div></div>';
     }).join('') : '<div class="empty">' + T('No drivers on the Drivers tab.') + '</div>';
 }
 $('aRefresh').onclick = overview;
@@ -2213,7 +2220,7 @@ document.addEventListener('visibilitychange', function () {
 });
 </script>
 <script>
-window.__drvVersion = "2026.12.31-2015";
+window.__drvVersion = "2026.12.31-2337";
 /* This page holds no secrets. The code after # in the driver's link (sheet id ~ driver key) stays on the phone. */
 (function () {
   if (window.top !== window) return;   // never inside someone else's page
